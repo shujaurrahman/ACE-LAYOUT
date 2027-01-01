@@ -13,10 +13,10 @@ import { AutoPixelRatio, screenPeriod } from './engine/pace.js';
 import { Steady } from './engine/steady.js';
 import { Lens, LENS, LENS_ON } from './engine/lens.js';
 
-const V = (...a) => new THREE.Vector3(...a), CUT = 2.695, MAIN = 0, ECHO = 1, PROBE = 2, PANE = 3, FULL = 4, CALM = 18, NEAR = 4.5, MID = 10, smooth = t => t * t * (3 - 2 * t), clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const V = (...a) => new THREE.Vector3(...a), CUT = 2.695, MAIN = 0, ECHO = 1, PROBE = 2, PANE = 3, FULL = 4, CALM = 18, NEAR = 4.5, MID = 10, LIMIT = [232, 1.1e6], smooth = t => t * t * (3 - 2 * t), clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const QUALITY = {
-  desktop: { ratio: 1.5, mirror: .5, taps: 1, near: 1, anisotropy: 8, still: 16, steady: true }, film: { ratio: 2, mirror: 1, taps: 3, near: 99, anisotropy: 16, still: 32, live: true },
-  phone: { ratio: 1.5, mirror: .34, taps: 0, near: .5, anisotropy: 4, still: 8, small: true },
+  desktop: { ratio: 1.5, mirror: .5, taps: 1, near: 1.5, pane: .6, panes: 3, anisotropy: 8, still: 16, steady: true }, film: { ratio: 2, mirror: 1, taps: 3, near: 99, pane: 1, panes: 4, anisotropy: 16, still: 32, live: true },
+  phone: { ratio: 1.5, mirror: .34, taps: 0, near: 1, pane: .4, panes: 1, anisotropy: 4, still: 16, small: true, steady: true },
 };
 // Strength of the two bakes per time of day. Day keeps the lamps a little lower; evening and night tint what is left of the daylight.
 const TINT = { day: [1, 1, 1], sunset: [1.28, .95, .72], night: [.62, .92, 1.5] };
@@ -49,7 +49,7 @@ export class Office {
       ...Object.entries(sky).map(async ([k, s]) => { const t = await loader.load(D + (q.small ? s.small : s.file)); U.uSkyBand.value.set(...s.band); t.wrapS = THREE.RepeatWrapping; t.needsUpdate = true; this.sky[k] = { tex: t, gain: S.look.sky.seen * S.look.states[k].seen * Math.PI / s.mean }; tell(4.2e5); }),
     ]);
     loader.dispose(); tell(0, 'building'); await new Promise(r => setTimeout(r));
-    this.#light(); this.#pieces(files, tex, maps); this.images = new PaneMirrors(panePlanes(this.panes), PANE); this.#doors(); this.#seats(files, tex); this.#background(tex); this.#closures(); await this.#drawing();
+    this.#light(); this.#pieces(files, tex, maps); this.images = new PaneMirrors(panePlanes(this.panes), PANE, this.Q.live ? PANE : PROBE); this.#doors(); this.#seats(files, tex); this.#background(tex); this.#closures(); await this.#drawing();
     this.probes = new RoomProbes(this.renderer, this.scene, R.map(r => ({ name: r.id, min: V(...r.min), max: V(...r.max), position: V(...r.at) })), { size: q.small ? 128 : 256, layer: PROBE, array: true }); U.uRooms.value = this.probes.array.texture;
     this.probes.before = i => { U.uExposure.value = 2 ** this.#roomEv(i); this.#sort(R[i].at[0], R[i].at[2]); this.#show(null, R[i].at[0], R[i].at[2]); };
     this.resize(); if (this.model.sun) { this.sun = new Sun(this.renderer, this.scene, this.model.sun, new THREE.Box3(V(-.5, -.05, -.5), V(21.8, 3.45, 25.8)), this.model.cells.map(c => c.ring), q.small); this.#mix(); }
@@ -118,7 +118,8 @@ export class Office {
       const list = seats.map(s => ({ m: M.makeTranslation(...s.at).multiply(one.makeRotationY(s.turn)).multiply(one.makeTranslation(...m.at)).multiply(one.makeScale(m.step, m.step, m.step)).toArray(), first: s.first, room: s.room, x: s.at[0], z: s.at[2], rects: [[s.at[0] - r, s.at[2] - r, s.at[0] + r, s.at[2] + r]] }));
       const group = (parts, layers, level = null) => { const g = { matrix: new THREE.InstancedBufferAttribute(new Float32Array(list.length * 16), 16), seat: new THREE.InstancedBufferAttribute(new Float32Array(list.length * 2), 2), key: null, meshes: [] }; g.matrix.setUsage(THREE.DynamicDrawUsage); g.seat.setUsage(THREE.DynamicDrawUsage);
         for (const p of parts) { const all = made.get(p) || made.set(p, geometry(files[p.file], p, m.at, m.step)).get(p), geo = new THREE.BufferGeometry(); for (const k in all.attributes) geo.setAttribute(k, all.attributes[k]); geo.setIndex(all.index); if (level != null) geo.setDrawRange(...p.lod[level]); geo.setAttribute('seat', g.seat); const mesh = new THREE.InstancedMesh(geo, mat(p), list.length); mesh.instanceMatrix = g.matrix; mesh.frustumCulled = false; mesh.matrixAutoUpdate = mesh.matrixWorldAutoUpdate = false; mesh.layers.disableAll(); layers.forEach(l => mesh.layers.enable(l)); if (p.mat != null && S.materials[p.mat].cover) mesh.renderOrder = -1000; g.meshes.push(mesh); this.scene.add(mesh); } return g; };
-      this.chairs.push({ name, list, near: group(m.parts, [MAIN]), mid: group([m.low], [MAIN], 0), far: group([m.low], [MAIN, PANE], 1), echo: group([m.low], [ECHO, PROBE, FULL], this.Q.live ? 1 : 2) });
+      const net = p => p.mat != null && !!S.materials[p.mat].cover; // the woven back is missing in the light copies: it is drawn whole at every distance
+      this.chairs.push({ name, list, net: group(m.parts.filter(net), [MAIN, PANE, ECHO, PROBE, FULL]), near: group(m.parts.filter(p => !net(p)), [MAIN]), mid: group([m.low], [MAIN], 0), far: group([m.low], [MAIN, PANE], 1), echo: group([m.low], [ECHO, PROBE, FULL], this.Q.live ? 1 : 2) });
     }
   }
   #background(tex) {
@@ -150,12 +151,15 @@ export class Office {
   #levels(name) { const s = this.model.look.states[name], t = TINT[name]; return { day: t.map(v => v * s.sky), lamps: s.lamps, sun: s.sun ?? 0, name }; }
   #state(name) { const a = this.#levels(name); this.clock = { from: a, to: a, t: 1, span: 1 }; this.#mix(); }
   #mix() {
-    const c = this.clock, k = smooth(c.t), d = c.from.day.map((v, i) => v + (c.to.day[i] - v) * k), l = c.from.lamps + (c.to.lamps - c.from.lamps) * k; U.uDay.value.set(...d); U.uLamps.value.set(l, l, l); this.sunNow = c.from.sun + (c.to.sun - c.from.sun) * k; this.sun?.strength(this.sunNow); const w = this.model.look.states, pane = n => w[n].window ?? 1; U.uWindow.value = pane(c.from.name) + (pane(c.to.name) - pane(c.from.name)) * k; if (this.images) this.images.dark = { day: 0, sunset: .4, night: 1 }[c.to.name] ?? 0;
+    const c = this.clock, k = smooth(c.t), soft = (a, b) => (Math.sqrt(a) + (Math.sqrt(b) - Math.sqrt(a)) * k) ** 2, d = c.from.day.map((v, i) => soft(v, c.to.day[i])), l = soft(c.from.lamps, c.to.lamps); // mixed the way the eye sees: strong daylight does not jump in with the first picture
+    U.uDay.value.set(...d); U.uLamps.value.set(l, l, l); this.sunNow = soft(c.from.sun, c.to.sun); this.sun?.strength(this.sunNow); const w = this.model.look.states, pane = n => w[n].window ?? 1; U.uWindow.value = pane(c.from.name) + (pane(c.to.name) - pane(c.from.name)) * k; if (this.images) { const dark = { day: 0, sunset: .4, night: 1 }, a = dark[c.from.name] ?? 0; this.images.dark = a + ((dark[c.to.name] ?? 0) - a) * k; }
     const a = this.sky?.[c.from.name], b = this.sky?.[c.to.name]; if (a) { U.uSkyA.value = a.tex; U.uSkyB.value = b.tex; U.uSkyGain.value.set(a.gain, b.gain); U.uSkyMix.value = c.from === c.to ? 0 : k; }
   }
   setTime(name, seconds = 1.2) {
-    if (!this.model) { this.time = name; return; } if (name === this.time && this.clock.t >= 1) return; this.time = name; const now = { day: U.uDay.value.toArray(), lamps: U.uLamps.value.x, sun: this.sunNow, name: this.clock.t < .5 ? this.clock.from.name : this.clock.to.name };
-    this.clock = { from: now, to: this.#levels(name), t: seconds > 0 ? 0 : 1, span: Math.max(seconds, .01) }; if (seconds <= 0) { this.clock.from = this.clock.to; this.#mix(); this.ev = null; this.#passes(() => this.probes.captureAll(2)); } this.emit('time', name);
+    if (!this.model) { this.time = name; return; } if (name === this.time && this.clock.t >= 1) return; this.time = name;
+    if (seconds <= 0) { this.#state(name); this.ev = null; this.#passes(() => this.probes.captureAll(2)); } else if (this.clock.t >= 1) this.#turn(name, seconds); this.emit('time', name); // during a change the next one waits for its end
+  }
+  #turn(name, seconds = 1.2) { this.clock = { from: this.clock.to, to: this.#levels(name), t: 0, span: seconds }; this.probes.invalidate(2);
   }
   #roomEv(i) { const c = this.clock, r = this.model.rooms[i].ev; return r[c.from.name] + (r[c.to.name] - r[c.from.name]) * smooth(c.t); }
   #wantEv(x, z) { // mean of the rooms around the camera, so that it changes softly in a doorway
@@ -192,7 +196,7 @@ export class Office {
   // ------------------------------------------------------------------ every picture
   #sort(x, z) { for (const p of this.panes) { const b = p.userData.c.box, dx = Math.max(b[0] - x, 0, x - b[3]), dz = Math.max(b[2] - z, 0, z - b[5]); p.renderOrder = 1000 - Math.hypot(dx, dz); } }
   #show(camera, x, z, all = false, side = null) { // all = seen from above, nothing hides anything; side = mirror image in a pane: only what stands before it. x, z = where the eye is
-    const v = this.vis, sees = side ? r => before(r, side) && v.sees(r) : r => v.sees(r), any = side ? it => it.rects.some(sees) : it => v.any(it), k = this.Q.near * (this.still.n > CALM ? 2.5 : 1), [one, two] = this.model.lod, up = all ? Math.max(camera.matrixWorld.elements[13] - CUT, 0) : 0;
+    const v = this.vis, sees = side ? r => before(r, side) && v.sees(r) : r => v.sees(r), any = side ? it => it.rects.some(sees) : it => v.any(it), k = this.Q.near * (side && !side.silver ? this.Q.side ?? 1 : 1), [one, two] = this.model.lod, up = all ? Math.max(camera.matrixWorld.elements[13] - CUT, 0) : 0;
     if (side) v.before(camera, side); else if (!all) v.look(camera, x, z);
     for (const m of this.joins) m._multiDrawCount = 0;
     for (const it of this.items) { // the nearest part in view decides how fine a piece is drawn
@@ -203,50 +207,54 @@ export class Office {
     for (const m of this.joins) m.visible = m._multiDrawCount > 0;
     for (const c of this.chairs) {
       const near = [], mid = [], far = [], echo = []; c.list.forEach((s, i) => { if (!all && !any(s)) return; echo.push(i); const d = Math.hypot(s.x - x, s.z - z, up); (!camera || side ? far : d < NEAR * k ? near : d < MID * k ? mid : far).push(i); });
-      this.#fill(c.near, c.list, near); this.#fill(c.mid, c.list, mid); this.#fill(c.far, c.list, far); this.#fill(c.echo, c.list, echo);
+      this.#fill(c.near, c.list, near); this.#fill(c.mid, c.list, mid); this.#fill(c.far, c.list, far); this.#fill(c.echo, c.list, echo); this.#fill(c.net, c.list, echo);
     }
   }
   #fill(g, list, on) { const key = on.join(); if (key === g.key) return; g.key = key; on.forEach((i, k) => { const s = list[i]; g.matrix.array.set(s.m, k * 16); g.seat.array[k * 2] = s.first; g.seat.array[k * 2 + 1] = s.room; }); g.matrix.needsUpdate = g.seat.needsUpdate = true; for (const m of g.meshes) { m.count = on.length; m.visible = on.length > 0; } }
   #sunlight() { // all pieces in their finest form, the ceilings are replaced by one flat roof
     if (!this.sun) return; this.sunOld = false; const near = this.Q.near, sky = this.skyBox, on = sky.visible, lid = this.lid.visible; this.Q.near = 99; sky.visible = this.lid.visible = false;
-    this.#passes(() => { this.#show(this.sun.camera, 10.6, 12.6, true); this.sun.draw(); }); this.Q.near = near; sky.visible = on; this.lid.visible = lid;
+    this.#aside(() => this.#passes(() => { this.#show(this.sun.camera, 10.6, 12.6, true); this.sun.draw(); })); this.Q.near = near; sky.visible = on; this.lid.visible = lid; this.ease = 40;
   }
   #passes(draw) { const e = U.uExposure.value, p = U.uPaper.value.w, g = U.uGrow.value, c = this.covers.map(m => m.visible), info = this.mirror.uniforms.uMirrorInfo.value, on = info.z, panes = U.uPanePlane.value, w = panes.map(q => q.w); info.z = 0; panes.forEach(q => { q.w = 0; }); U.uPaper.value.w = 0; U.uGrow.value = 1; this.covers.forEach(m => { m.visible = false; }); draw(); panes.forEach((q, i) => { q.w = w[i]; }); U.uExposure.value = e; U.uPaper.value.w = p; U.uGrow.value = g; info.z = on; this.covers.forEach((m, i) => { m.visible = c[i]; }); }
   render(dt = 0) {
-    if (!this.ready) return; const t0 = performance.now(), R = this.renderer, c = this.camera, info = R.info; info.reset(); let busy = false;
+    if (!this.ready) return; const t0 = performance.now(), R = this.renderer, c = this.camera, info = R.info; info.reset(); this.besides = [0, 0]; let busy = false, light = 0;
     if (this.still.n === 0 && !this.busy) this.pace?.tick(dt * 1000); // before drawing: a new size wipes the picture
-    for (const m of this.movers) if (m.open !== m.target) { const w = m.kind === 'lift' ? 3.2 : 4.4, h = Math.min(dt, .05); m.speed += ((m.target - m.open) * w * w - 2 * w * m.speed) * h; m.open += m.speed * h; if (Math.abs(m.open - m.target) < .002 && Math.abs(m.speed) < .02) { m.open = m.target; m.speed = 0; this.sunOld = true; } m.open = clamp(m.open, 0, 1); this.#place(m); this.#walls(); busy = true; }
-    if (this.sunOld && this.sunNow > 0 && !busy) this.#sunlight();
-    if (this.clock.t < 1) { this.clock.t = Math.min(1, this.clock.t + dt / this.clock.span); if (this.clock.t >= 1) { this.clock.from = this.clock.to; this.probes.invalidate(); } this.#mix(); busy = true; }
+    for (const m of this.movers) if (m.open !== m.target) { const w = m.kind === 'lift' ? 3.2 : 4.4, h = Math.min(dt, .05); m.speed += ((m.target - m.open) * w * w - 2 * w * m.speed) * h; m.open += m.speed * h; if (Math.abs(m.open - m.target) < .0004 && Math.abs(m.speed) < .004) { m.open = m.target; m.speed = 0; this.sunOld = true; } m.open = clamp(m.open, 0, 1); this.#place(m); this.#walls(); busy = true; }
+    if (this.sunOld && (this.sunNow > 0 || this.clock.to.sun > 0) && !busy) this.#sunlight();
+    if (this.clock.t < 1) { this.clock.t = Math.min(1, this.clock.t + dt / this.clock.span); if (this.clock.t >= 1) { this.clock.from = this.clock.to; if (this.clock.to.name !== this.time) this.#turn(this.time); } this.#mix(); light = 1; }
     c.updateMatrixWorld(); const p = c.matrixWorld.elements, x = p[12], y = p[13], z = p[14], above = y > CUT && (this.planView || this.grow < 1), want = above || this.grow < 1 ? this.#topEv() : this.#wantEv(x, z);
-    this.ev = this.ev == null || this.cut || this.fixed ? want : this.ev + (want - this.ev) * (1 - Math.exp(-dt / .45)); const calm = !above && this.grow >= 1, S = calm && this.Q.steady ? this.steady ||= new Steady(R) : null; if (this.cut || !calm || Math.hypot(x - this.at.x, z - this.at.z) > .8) this.steady?.forget(); this.at.set(x, y, z); this.cut = false; U.uExposure.value = 2 ** this.ev;
-    if (this.probes.dirty.size) { const i = this.cellRoom(x, z); this.#passes(() => this.probes.update(Math.max(i, 0))); busy = true; }
-    const key = `${Array.from(p, v => v.toFixed(5))}${c.fov.toFixed(3)}${R.domElement.width}${this.grow}${this.ev.toFixed(4)}`, rest = !busy && key === this.still.key && !this.fixed; this.still.key = key; this.still.n = rest ? this.still.n + 1 : 0;
-    this.covers.forEach(m => { m.visible = above; }); this.lid.visible = !above && this.grow >= 1; this.#images(c, x, z, above); this.#sort(x, z); this.#show(c, x, z, above);
+    this.ev = this.ev == null || this.cut || this.fixed ? want : this.ev + (want - this.ev) * (1 - Math.exp(-dt / .45)); const S = this.Q.steady && !this.Q.live ? this.steady ||= new Steady(R) : null; if (this.cut || above !== this.wasAbove || Math.hypot(x - this.at.x, z - this.at.z) > Math.max(.8, y / 3)) this.steady?.forget(); this.wasAbove = above; this.at.set(x, y, z); const cut = this.cut; this.cut = false; U.uExposure.value = 2 ** this.ev;
+    if (this.probes.dirty.size) { const q = this.clock, t = q.t; q.t = 1; this.#mix(); this.#aside(() => this.#passes(() => this.probes.update(x, z))); q.t = t; this.#mix(); } if (this.probes.way.size) { this.#aside(() => this.probes.fade(dt)); light = 1; } // the reflections of the new time are taken at once and faded in
+    const key = `${Array.from(p, v => v.toFixed(5))}${c.fov.toFixed(3)}${R.domElement.width}${this.grow}${this.ev.toFixed(4)}`, rest = !busy && !light && !this.drift && key === this.still.key && !this.fixed; this.still.key = key; this.still.n = rest ? this.still.n + 1 : 0;
+    this.covers.forEach(m => { m.visible = above; }); this.lid.visible = !above && this.grow >= 1; this.#images(c, x, z, above, cut || this.fixed ? 9 : dt); this.#sort(x, z); this.#show(c, x, z, above);
     const paper = clamp(above ? 1 : (1 - this.grow) * 4, 0, 1), s = this.sheet; U.uPaper.value.set(.957, .945, .922, paper); s.visible = this.grow < .62; s.material.uniforms.strength.value = 1 - smooth(clamp((this.grow - .1) / .5, 0, 1));
-    this.busy = busy; if (this.still.n > CALM) this.#refine(above, S); else if (S) S.walk((jx, jy, to) => this.#frame(false, jx, jy, to), c); else this.#frame(above, 0, 0, null);
-    const st = this.stats; if (this.still.n <= 4) { st.calls = info.render.calls; st.triangles = info.render.triangles; } st.ms += (performance.now() - t0 - st.ms) * .1;
+    this.busy = busy || light > 0; if (this.still.n > CALM) this.#refine(above, S); else if (S) this.#steady(S, c, busy || this.grow < 1 ? 1 : 0, above, light); else this.#frame(above, 0, 0, null);
+    const st = this.stats; if (this.still.n <= 4) { st.calls = info.render.calls; st.triangles = info.render.triangles; const q = this.besides ||= [0, 0]; if (!above) this.weighs = [st.calls - q[0], st.triangles - q[1]]; } st.ms += (performance.now() - t0 - st.ms) * .1;
   }
-  #frame(above, jx, jy, target, number = null) { // jx, jy: shift by parts of a pixel, number: which of the pictures that become one
+  #steady(S, c, alive, above, light) { const ease = alive || !this.ease ? 0 : (this.ease--, 1); // glass leaves its share in alpha, so that the steady picture knows where two things lie over each other
+    const mark = on => { for (const m of this.panes) m.material.blendDstAlpha = on ? THREE.OneMinusSrcAlphaFactor : THREE.OneFactor; }; S.walk((jx, jy, to) => { this.#frame(above, jx, jy, to, null, mark); }, c, alive, above ? { P: this.#slant(this.slanted = (this.slanted || new THREE.Matrix4()).copy(c.projectionMatrix), c.matrixWorldInverse), far: Math.max(4, c.matrixWorld.elements[13]), plain: true, ease, light } : { ease });
+  }
+  #slant(P, inverse) { // near plane = the cut through the walls (Lengyel, oblique near plane)
+    const k = new THREE.Plane(V(0, -1, 0), CUT * U.uGrow.value).applyMatrix4(inverse), a = P.elements, v = new THREE.Vector4(k.normal.x, k.normal.y, k.normal.z, k.constant), q = new THREE.Vector4((Math.sign(v.x) + a[8]) / a[0], (Math.sign(v.y) + a[9]) / a[5], -1, (1 + a[10]) / a[14]); v.multiplyScalar(2 / v.dot(q)); a[2] = v.x; a[6] = v.y; a[10] = v.z + 1; a[14] = v.w; return P;
+  }
+  #frame(above, jx, jy, target, number = null, mark = null) { // jx, jy: shift by parts of a pixel, number: which of the pictures that become one
     const e = this.eye, c = this.camera, R = this.renderer, P = e.projectionMatrix, w = R.domElement.width, h = R.domElement.height; e.matrixWorld.copy(c.matrixWorld); e.matrixWorldInverse.copy(c.matrixWorldInverse); e.near = c.near; e.far = c.far; e.fov = c.fov; e.aspect = c.aspect; P.copy(c.projectionMatrix); P.elements[8] += jx * 2 / w; P.elements[9] += jy * 2 / h; e.projectionMatrixInverse.copy(P).invert();
-    if (above) { // near plane = the cut through the walls (Lengyel, oblique near plane)
-      const k = new THREE.Plane(V(0, -1, 0), CUT * U.uGrow.value).applyMatrix4(e.matrixWorldInverse), a = P.elements, v = new THREE.Vector4(k.normal.x, k.normal.y, k.normal.z, k.constant), q = new THREE.Vector4((Math.sign(v.x) + a[8]) / a[0], (Math.sign(v.y) + a[9]) / a[5], -1, (1 + a[10]) / a[14]); v.multiplyScalar(2 / v.dot(q)); a[2] = v.x; a[6] = v.y; a[10] = v.z + 1; a[14] = v.w; e.projectionMatrixInverse.copy(P).invert();
-    }
-    if (number != null && !above && this.grow >= 1) this.#again(number, e);
-    this.mirror.enabled = !above && this.grow >= 1; this.mirror.camera.layers.set(this.Q.live || this.still.n > CALM ? FULL : ECHO); this.mirror.update(R, this.scene, e); R.setRenderTarget(target); R.render(this.scene, e);
+    if (above) { this.#slant(P, e.matrixWorldInverse); e.projectionMatrixInverse.copy(P).invert(); }
+    if (!above && this.grow >= 1) if (number != null) this.#again(number, e); else if (!this.Q.live) this.#now(e);
+    this.mirror.enabled = !above && this.grow >= 1; this.mirror.camera.layers.set(this.Q.live ? FULL : ECHO); this.mirror.update(R, this.scene, e); mark?.(true); R.setRenderTarget(target); R.render(this.scene, e); mark?.(false);
   }
   #image(s, c, k) { this.#passes(() => this.images.draw(s, this.renderer, this.scene, c, k, (e, side) => { const at = e.matrixWorld.elements; this.#sort(at[12], at[14]); this.#show(e, at[12], at[14], false, side); })); }
   /** The mirror images once more, shifted by a part of a pixel: in the film all of them by the shift of picture number n, else in turn, each with an evenly spread series of its own (every fourth shift of the common series falls into the same quarter of a pixel, and thin lights break into dashes). */
-  #again(n, e) { const on = this.images.slots.filter(s => s.drawn && s.weight > 0), p = this.camera.matrixWorld.elements; if (!on.length) return;
+  #again(n, e) { const on = this.images.slots.filter(s => s.weight > 0 && (s.drawn || this.Q.live)), p = this.camera.matrixWorld.elements; if (!on.length) return;
     if (this.Q.live) for (const s of on) this.#image(s, e, 1);
     else { const k = on.length, two = k > 2 ? 2 : 1, a = e.projectionMatrix.elements, x = a[8], y = a[9], R = this.renderer.domElement, [nx, ny] = shift(n); for (let i = n * two; i < (n + 1) * two; i++) { const [jx, jy] = shift(Math.floor(i / k)); a[8] = x + (jx - nx) * 2 / R.width; a[9] = y + (jy - ny) * 2 / R.height; e.projectionMatrixInverse.copy(e.projectionMatrix).invert(); this.#image(on[i % k], e, 1); } a[8] = x; a[9] = y; e.projectionMatrixInverse.copy(e.projectionMatrix).invert(); }
     this.#sort(p[12], p[14]); this.#show(this.camera, p[12], p[14]); }
-  #images(c, x, z, above) { // mirror images in glass (panes.js): walking only the toilet mirrors, at rest and in the film the best panes
-    const I = this.images, n = this.still.n, draw = (s, k) => { s.fresh = true; this.#image(s, c, k); };
-    if (above || this.grow < 1) return I.off(); const pick = silver => I.assign(I.choose(c, this.vis.look(c, x, z), silver));
-    if (this.Q.live) { pick(false); for (const s of I.slots) if (s.want || s.weight > 0) draw(s, 1); I.fade(1 / 15); }
-    else if (n < 5) { if (I.planes.some(p => p.silver)) { pick(true); for (const s of I.slots) if (s.want) draw(s, .75); } else I.assign([]); I.fade(.25); }
-    else if (n <= CALM) { if (n === 5) { pick(false); for (const s of I.slots) s.fresh = false; } const s = I.slots.find(s => s.want && !s.fresh); if (s) draw(s, 1); I.fade(.1); }
+  /** While walking: every chosen pane, from the same shifted eye as the picture itself. */
+  #now(e) { const on = this.images.slots.filter(s => s.weight > 0), p = this.camera.matrixWorld.elements; if (!on.length) return; this.#aside(() => { for (const s of on) { this.#image(s, e, this.Q.pane); if (!s.drawn) U.uPanePlane.value[s.i].w = 0; } }); this.#sort(p[12], p[14]); this.#show(this.camera, p[12], p[14]); }
+  #aside(draw) { const i = this.renderer.info.render, a = i.calls, b = i.triangles, q = this.besides ||= [0, 0]; draw(); q[0] += i.calls - a; q[1] += i.triangles - b; } // what is drawn besides the picture itself: the images in glass get only the room that the picture leaves under the limits
+  #images(c, x, z, above, dt) { // mirror images in glass (panes.js): the same ones walking and standing, so that nothing appears or disappears when one stops
+    const I = this.images; if (above || this.grow < 1) { this.drift = false; return I.off(); } const [n, t] = this.weighs || [0, 0]; this.drift = I.aim(c, this.vis.look(c, x, z), dt, this.Q.panes, this.Q.live ? 9 : Math.min((LIMIT[0] - n) / 38, (LIMIT[1] - t) / 2e5));
+    if (this.Q.live) for (const s of I.slots) if (s.weight > 0) this.#image(s, c, 1);
   }
   /** nothing moves and the picture is finished */
   get settled() { return this.still.n > CALM + 1 + this.Q.still; }

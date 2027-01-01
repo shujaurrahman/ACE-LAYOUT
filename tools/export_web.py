@@ -73,16 +73,37 @@ def triangles(P, N, L=None):
 
 def write(F, cols, P, N, L=None, lod=None):
     """Weld, index and store one chunk. cols: {name: (m*4,k) array}. lod = levels of detail, all of them lists of triangles over the same corners, one after the other in the index:
-    dict(P places per corner, A attributes per corner, body per face, steps=[(weights, errors in metres, prune)])."""
+    dict(P places per corner, A attributes per corner, body per face, lit = column of the light in A, grain = columns of the picture's place in metres, steps=[(weights, errors in metres, prune)])."""
     t = triangles(P, N, L); face = t[:, 0] // 4; first, inv = weld(list(cols.values()) + ([np.repeat(lod["body"], 4)[:, None]] if lod else [])); t = inv[t]; q = cols["pos"][first][:, :3]      # no corner belongs to two bodies
     a, b, c = (q[t[:, i]] for i in range(3)); ok = ~((a == b).all(1) | (b == c).all(1) | (a == c).all(1)); t = t[ok]; parts = [t]
     if lod:
         parts = []; body = lod["body"][face[ok]]; X, A = lod["P"][first], lod["A"][first]
         for w, error, prune in lod["steps"]: parts += LIGHTER(X, A, w, t, body, error, prune); t = parts[-1]; body = np.zeros(len(first), np.int64) if not len(t) else near_body(first, lod["body"])[t[:, 0]]
-    used = np.unique(parts[0]); r = np.full(len(first), -1); r[used] = np.arange(len(used)); first = first[used]; ix = r[np.concatenate(parts)].reshape(-1); assert ix.min(initial=0) >= 0; ix = ix.astype(np.uint16 if len(first) < 65536 else np.uint32); n = np.cumsum([0] + [p.size for p in parts])
-    o = dict(v=len(first), i=len(ix), wide=int(ix.dtype == np.uint32), at={**{k: F.add(c[first]) for k, c in cols.items()}, "index": F.add(ix)})
+    src = first                                                            # corners whose place comes from one corner and everything else from another
+    if lod: parts, first, src = upright(parts, first, lod)
+    used = np.unique(np.concatenate([p.reshape(-1) for p in parts])); r = np.full(len(first), -1); r[used] = np.arange(len(used)); first, src = first[used], src[used]; ix = r[np.concatenate(parts)].reshape(-1); assert ix.min(initial=0) >= 0; ix = ix.astype(np.uint16 if len(first) < 65536 else np.uint32); n = np.cumsum([0] + [p.size for p in parts])
+    o = dict(v=len(first), i=len(ix), wide=int(ix.dtype == np.uint32), at={**{k: F.add(c[first if k == "pos" else src]) for k, c in cols.items()}, "index": F.add(ix)})
     if len(parts) > 1: o["lod"] = [[int(n[i]), int(p.size)] for i, p in enumerate(parts)]
     return o
+
+
+def upright(parts, first, lod):
+    """The simplifier sometimes lets a flat front share a corner with its narrow side or its bevel: the front then takes the light and the gloss of the side and flashes white or black.
+    Such a corner keeps its place and takes everything else from the nearest corner of the same body whose own face looks the way the new triangle does."""
+    from scipy.spatial import cKDTree
+    P = lod["P"].reshape(-1, 4, 3); own = np.cross(P[:, 2] - P[:, 0], P[:, 3] - P[:, 1]); own /= np.maximum(np.linalg.norm(own, axis=1), 1e-15)[:, None]; P = lod["P"]; A = lod["A"]; lit = A[:, lod["lit"]]; uv = A[:, lod["grain"]] if lod.get("grain") else None; body = lod["body"]; c4 = np.arange(len(P)) // 4
+    X, out, place, rest, n, turn = P[first], [], [first], [first], len(first), .2; tree = cKDTree(np.concatenate([P, own[c4] * turn, body[c4][:, None] * 10.], 1))
+    for t in parts:
+        t = t.copy().reshape(-1, 3); fn = np.cross(X[t[:, 1]] - X[t[:, 0]], X[t[:, 2]] - X[t[:, 0]]); ar = np.linalg.norm(fn, axis=1); fn /= np.maximum(ar, 1e-15)[:, None]; v = t.reshape(-1); g = np.repeat(fn, 3, 0); o = first[v]
+        c = tree.query(np.concatenate([X[v], g * turn, body[c4[o]][:, None] * 10.], 1))[1]; fits = (body[c4[c]] == body[c4[o]]) & ((own[c4[c]] * g).sum(1) > .94) & (np.linalg.norm(P[c] - X[v], axis=1) < .05) & (np.repeat(ar, 3) > 1e-7)
+        side, now = (A[o, :3] * g).sum(1), (A[c, :3] * g).sum(1); off = np.linalg.norm(P[c] - X[v], axis=1); cut = np.zeros(len(v), bool) if uv is None else np.linalg.norm(uv[o] - uv[c], axis=1) > off * 1.5 + .02
+        wrong = fits & ((cut & (now > side - .02)) | ((side < .35) & (now > side + .2)) | ((abs(lit[o] - lit[c]) > .06) & (now > side - .02))); k = np.flatnonzero(wrong)
+        if len(k): u, w = np.unique(np.stack([o[k], c[k]], 1), axis=0, return_inverse=True); v = v.copy(); v[k] = n + w.ravel(); n += len(u); place.append(u[:, 0]); rest.append(u[:, 1]); FIXED[0] += len(u)
+        FIXED[1] += len(v); out.append(v.reshape(-1, 3))
+    return out, np.concatenate(place), np.concatenate(rest)
+
+
+FIXED = [0, 0]                                                            # corners put right, corners looked at
 
 
 def near_body(first, body): return body[first // 4]                       # a corner belongs to the body of its face
@@ -178,7 +199,7 @@ def echo(F, f, S, P, N, col, rough, L, slot, maps, field=.6, bevel=.010, error=.
         X.append(mix(P[s])); M.append(np.repeat(N[s], i * j, 0)); E.append(lt); I.append(g)
     X, M, E, I = (np.concatenate(v) for v in (X, M, E, I)); q = np.round((X - ORIGIN) / STEP); c = len(I); rep = lambda v: np.repeat(v, 4, 0); E = E.reshape(-1, 6)
     cols = dict(pos=np.concatenate([q.reshape(-1, 3).astype(np.uint16), rep(slot[I])[:, None]], 1), nor=octa(M.reshape(-1, 3)), tint=rep(np.concatenate([u8(np.sqrt(np.minimum(col[I], 1))), np.zeros((c, 1), np.uint8)], 1)), rm=rep(rough[I]), day=rgb9e5(E[:, :3]), lamps=rgb9e5(E[:, 3:]))
-    lt = np.sqrt(lum(E[:, :3] + E[:, 3:])); return write(F, cols, X, M, lt.reshape(-1, 4) ** 2, dict(P=q.reshape(-1, 3) * STEP, A=np.concatenate([M.reshape(-1, 3), lt[:, None], rep(np.sqrt(lum(col[I])))[:, None]], 1), body=body[I], steps=[([.012] * 3 + [.14, .05], [error], [1])]))
+    lt = np.sqrt(lum(E[:, :3] + E[:, 3:])); return write(F, cols, X, M, lt.reshape(-1, 4) ** 2, dict(P=q.reshape(-1, 3) * STEP, A=np.concatenate([M.reshape(-1, 3), lt[:, None], rep(np.sqrt(lum(col[I])))[:, None]], 1), body=body[I], lit=3, steps=[([.012] * 3 + [.14, .05], [error], [1])]))
 
 
 def seat_bytes(F, D, A, seats, order):
@@ -263,7 +284,7 @@ def main():
         lod = None
         if k == 2 and not isplan and k_[f[0]] != "leaf":                     # levels of detail for everything with light per corner
             lit = [np.sqrt(np.maximum(lum(v[0][f] + v[1][f]), 0)).reshape(-1, 1) for v in ((L, L1) if ismv else (L,))]; grain = [(UV[f] * size[f][:, None]).reshape(-1, 2)] if si >= 0 else []; w = lambda light: [.012] * 3 + [light] * len(lit) + [.05] + [.1] * (2 * len(grain))
-            lod = dict(P=q.reshape(-1, 3) * STEP, A=np.concatenate([N[f].reshape(-1, 3), *lit, rep(np.sqrt(lum(C[f])))[:, None], *grain], 1), body=body[f], steps=[(w(.1), [.0003], [0]), (w(.2), [.003, .006], [1, 1])])
+            lod = dict(P=q.reshape(-1, 3) * STEP, A=np.concatenate([N[f].reshape(-1, 3), *lit, rep(np.sqrt(lum(C[f])))[:, None], *grain], 1), body=body[f], lit=3, grain=[4 + len(lit), 5 + len(lit)] if grain else None, steps=[(w(.1), [.0003], [0]), (w(.2), [.003, .006], [1, 1])])
         o.update(write(F, cols, P[f], N[f], lv, lod)); o.update({a: 1 for a, v in (("movers", ismv), ("plan", isplan), ("mirror", mirror), ("ceiling", ceil)) if v}); o["box"] = [round(float(v), 3) for v in (*P[f].min((0, 1)), *P[f].max((0, 1)))]
         if ismv: o["rects"] = [[*ways[i], int(home[i])] for i in np.unique(mover[f])]
         elif not isplan: o["rects"] = [[*box(P[f[cell[f] == ce]]), int(ce)] for ce in np.unique(cell[f])]
@@ -276,7 +297,9 @@ def main():
     print("coarse copies, triangles:", count, "levels:", [sum(o["lod"][i][1] for o in chunks if "lod" in o) // 3 for i in range(3)])
     line = {mo: along(g["P"], g["N"]) for mo, g in G["models"].items()}; rank = {mo: np.argsort(v) for mo, v in line.items()}      # light points in the order of the file
     # chairs
-    seats = []; models = {}; F = files["seats"] = File("seats"); first = D["first"]
+    seats = []; models = {}; F = files["seats"] = File("seats"); first = D["first"]; until = [*first[1:len(J["seats"])], int(first[-1]) if len(first) > len(J["seats"]) else len(D["seats"])]
+    def shade(mo):  # how light falls on a chair of this kind, mean of all places in the office: root of the share of its brightest point
+        y = [lum((D["seats"][a:b] * WINDOW + A["seats"][a:b]).astype(np.float64))[line[mo]] for s, a, b in zip(J["seats"], first, until) if s["model"] == mo]; return np.mean([np.sqrt(v / max(np.percentile(v, 99), 1e-6)).clip(0, 1) for v in y], 0)
     for s, e in enumerate(J["seats"]): at = t3(e["at"]); c = cell_at(at[0], at[2]); seats.append(dict(id=e["id"], model=e["model"], at=[round(float(v), 4) for v in at], turn=round(e["turn"], 5), first=int(first[s]), cell=c, room=int(probe[c])))
     for mo, ml in J["seat_mats"].items():
         p, no, uv, mi = t3(H[mo + "_P"]).astype(np.float64), t3(H[mo + "_N"]).astype(np.float64), H[mo + "_UV"].astype(np.float64), H[mo + "_mat"]; p0 = t3(H[mo + "_P0"]).astype(np.float64); no /= np.maximum(np.linalg.norm(no, axis=-1, keepdims=True), 1e-9); ix = rank[mo][G["models"][mo]["index"]]; lo, hi = p.min((0, 1)), p.max((0, 1)); step = float((hi - lo).max() / 65000); parts = []; md = [made[m] for m in ml]; sid = np.array([sets.of(m, d) for m, d in zip(ml, md)]); lk = [look_of(d, m, sid[i] >= 0) for i, (m, d) in enumerate(zip(ml, md))]
@@ -284,10 +307,10 @@ def main():
         for si in np.unique(sid):
             f = np.flatnonzero(sid[mi] == si); rep = lambda a: np.repeat(a, 4, 0); g = lambda i: np.array([l[i] for l in lk])[mi[f]]; pos = np.concatenate([np.round((quad(p[f]).reshape(-1, 3) - lo) / step).astype(np.uint16), np.zeros((len(f) * 4, 1), np.uint16)], 1); cols = dict(pos=pos, nor=octa(quad(no[f]).reshape(-1, 3))); o = dict(file="seats", form="seat_tex" if si >= 0 else "seat_pal")
             if si >= 0:
-                sz = np.array([np.broadcast_to(d.get("size", [1, 1]), 2) for d in md], float)[mi[f]]; w = quad(uv[f]) / sz[:, None]; w[..., 1] = 1 - w[..., 1]; w -= np.floor(w.min((0, 1))); R = np.maximum(np.ceil(w.max((0, 1)) - 1e-3), 1); cols["uv"] = np.round(np.clip(w.reshape(-1, 2) / R, 0, 1) * 65535).astype(np.uint16); o.update(mat=int(si), uv=[int(v) for v in R]); cols["tint"] = rep(np.concatenate([u8(np.sqrt(np.minimum(g(0), 4) / 4)), u8(g(1) / 2)[:, None]], 1))
+                sz = np.array([np.broadcast_to(d.get("size", [1, 1]), 2) for d in md], float)[mi[f]]; w = quad(uv[f]) / sz[:, None]; w[..., 1] = 1 - w[..., 1]; w -= np.floor(w.min((0, 1))); R = np.maximum(np.ceil(w.max((0, 1)) - 1e-3), 1); cols["uv"] = np.round(np.clip(w.reshape(-1, 2) / R, 0, 1) * 65535).astype(np.uint16); o.update(mat=int(si), uv=[int(v) for v in R]); cols["tint"] = rep(np.concatenate([u8(np.sqrt(np.minimum(g(0), 6) / 6)), u8(g(1) / 2)[:, None]], 1))
             else: cols["tint"] = rep(np.concatenate([u8(np.sqrt(np.minimum(g(0), 1))), np.zeros((len(f), 1), np.uint8)], 1)); cols["rm"] = rep(np.stack([u8(g(1)), u8(g(2)), np.zeros(len(f), np.uint8), u8(g(4))], 1))
             cols["pid"] = quad(ix[f][..., None]).reshape(-1).astype(np.uint32); o.update(write(F, cols, quad(p[f]), quad(no[f]))); parts.append(o)
-        models[mo] = dict(at=[round(float(v), 5) for v in lo], step=step, box=[round(float(v), 4) for v in (*lo, *hi)], parts=parts, points=len(G["models"][mo]["P"]), low=low(F, p, p0, no, mi, ix, lo, step, md, ml))
+        models[mo] = dict(at=[round(float(v), 5) for v in lo], step=step, box=[round(float(v), 4) for v in (*lo, *hi)], parts=parts, points=len(G["models"][mo]["P"]), low=low(F, p, p0, no, mi, ix, lo, step, md, ml, shade(mo)))
         print(f"{mo:13s} {sum(o['i'] for o in parts) // 3:6d} triangles in {len(parts)} parts, lighter {[c // 3 for _, c in models[mo]['low']['lod']]}, light points {models[mo]['points']}")
     F = files["seatlight"] = File("seatlight"); count, (day, lamps) = seat_bytes(F, D, A, J["seats"], line); seatlight = dict(file="seatlight", n=count, w=2048, h=math.ceil(count / 2048), first=[int(v) for v in first[:len(seats)]], day=day, lamps=lamps)
     # reflection rooms: the box, and a free place near its middle to look from
@@ -313,16 +336,20 @@ def main():
     table = {k: F.close() for k, F in files.items()}; zones = [dict(id=z, **{k: f"lm/{z}_{k}.exr" for k in ("day", "lamps")}, **{"small_" + k: f"lm/s/{z}_{k}.exr" for k in ("day", "lamps")}) for z in J["zones"]]
     cs = [dict(id=c, room=int(probe[i]), region=rn[region[i]], zone=int(J["zone_of"][i]) if isinstance(J["zone_of"], list) else J["zone_of"][c], ceil=shape[c][1], ring=[[round(float(a), 3) for a in q] for q in shape[c][0].exterior.coords[:-1]]) for i, c in enumerate(cells)]
     json.dump(dict(version=1, fingerprint=J["fingerprint"], grid=dict(at=ORIGIN.tolist(), step=STEP), look=look, sun=dict(json.load(open("build/bake/sun.json")), solid=[[round(v / 1000, 3) for v in ((a[0] - g, a[1] - g, a[2] + g, a[3] + g))] for s in json.load(open("plan/ace_plan.json"))["shafts_closed"] for a, g in [(s["inner"], 40) if "inner" in s else (s["outer"], -60)]]), files=table, regions=rn, rooms=rooms, cells=cs, zones=zones, materials=sets.list, chunks=chunks, lod=LOD, movers=movers, models=models, seats=seats, seatlight=seatlight), open("web/data/scene.json", "w"), separators=(",", ":"))
-    LIGHTER.close(); tot = lambda d: sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(d) for f in fs if "/s" != r[-2:]) / 1e6
+    print("corners of the coarser copies: put right, looked at", FIXED); LIGHTER.close(); tot = lambda d: sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(d) for f in fs if "/s" != r[-2:]) / 1e6
     print("rooms", [(r["id"], r["at"][0], r["at"][2], r["ev"]["day"], r["ev"]["night"]) for r in rooms]); print("files", {k: f"{v['bytes'] / 1e6:.1f}>{v['packed'] / 1e6:.2f}" for k, v in table.items()}); print(f"MB: geo {tot('web/data/geo'):.1f}, tex {tot('web/data/tex'):.1f}, light maps {tot('web/data/lm'):.1f}, scene.json {os.path.getsize('web/data/scene.json') / 1e6:.2f}"); print(f"EXPORT OK {time.time() - t0:.0f} s")
 
 
-def low(F, p, p0, no, mi, pid, lo, step, md, ml):
+LIGHT = .03   # metres of error that count as much as light against full shade
+
+
+def low(F, p, p0, no, mi, pid, lo, step, md, ml, light):
     """Light copies of a chair as one piece without pictures, three levels: some metres away, far away, for the floor's image and the reflection pictures.
-    Measured on p0, the places before front and back of thin cloth were moved apart, so that both collapse alike."""
+    The light counts too, so that the shading in the folds stays and the change from one copy to the next is not seen. Measured on p0, the places before front and back of thin cloth were moved apart, so that both collapse alike."""
+    solid = ~np.array([bool(d.get("alpha_map")) for d in md])[mi]; p, p0, no, mi, pid = (v[solid] for v in (p, p0, no, mi, pid))      # the woven back is drawn whole at every distance: never a second time as a solid sheet
     quad = lambda a: np.concatenate([a, a[:, 2:]], 1); rep = lambda a: np.repeat(a, 4, 0); m = len(p); col = np.array([np.minimum(lin(d.get("color", "#888888")), 1) for d in md])[mi]; q = np.array([look_of(d, k, False)[1:5] for k, d in zip(ml, md)], float)[mi]
     cols = dict(pos=np.concatenate([np.round((quad(p).reshape(-1, 3) - lo) / step).astype(np.uint16), np.zeros((m * 4, 1), np.uint16)], 1), nor=octa(quad(no).reshape(-1, 3)), tint=rep(np.concatenate([u8(np.sqrt(col)), np.zeros((m, 1), np.uint8)], 1)), rm=rep(np.stack([u8(q[:, 0]), u8(q[:, 1]), np.zeros(m, np.uint8), u8(q[:, 3])], 1)), pid=quad(pid[..., None]).reshape(-1).astype(np.uint32))
-    return dict(file="seats", form="seat_pal", **write(F, cols, quad(p), quad(no), None, dict(P=quad(p0).reshape(-1, 3), A=np.concatenate([quad(no).reshape(-1, 3), rep(np.sqrt(lum(col)))[:, None]], 1), body=mi.astype(np.int64), steps=[([.012] * 3 + [.05], [.0018, .005, .014], [1, 1, 1])])))
+    return dict(file="seats", form="seat_pal", **write(F, cols, quad(p), quad(no), None, dict(P=quad(p0).reshape(-1, 3), A=np.concatenate([quad(no).reshape(-1, 3), rep(np.sqrt(lum(col)))[:, None], light[quad(pid[..., None]).reshape(-1)][:, None]], 1), body=mi.astype(np.int64), lit=4, steps=[([.012] * 3 + [.05, LIGHT], [.0018, .005, .014], [1, 1, 1])])))
 
 
 if __name__ == "__main__": main()

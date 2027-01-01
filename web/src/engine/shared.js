@@ -35,7 +35,7 @@ vec3 noise() {
   vec3 h = fract(vec3(gl_FragCoord.xyx) * .1031); h += dot(h, h.yzx + 33.33); vec3 a = fract((h.xxy + h.yzz) * h.zyx);
   h = fract(vec3(gl_FragCoord.yxy + 71.7) * .0973); h += dot(h, h.yzx + 19.19); return (a + fract((h.xxy + h.yzz) * h.zyx) - 1.) * uDither / 255.;
 }
-vec3 finish(vec3 c) { return uView < .5 ? min(c, vec3(uView < -.5 ? 6. : 400.)) : toView(c) + noise(); }
+vec3 finish(vec3 c) { return uView < .5 ? min(c, vec3(uView < -.5 ? 1.5 : 400.)) : toView(c) + noise(); }
 `;
 
 // Reflection pictures: octahedral maps with one texel border, one layer per room, mips = roughness.
@@ -62,7 +62,7 @@ export const SKY = /* glsl */`
 uniform sampler2D uSkyA, uSkyB; uniform vec2 uSkyGain; uniform float uSkyMix; uniform vec2 uSkyBand; uniform vec4 uPaper;
 vec3 skyLook(vec3 d, float lod) {
   d = normalize(d); vec2 uv = vec2(atan(d.z, d.x) * .15915494 + .5, clamp((.5 - asin(clamp(d.y, -1., 1.)) * .31830989 - uSkyBand.x) / uSkyBand.y, .001, .999));
-  vec3 c = textureLod(uSkyA, uv, lod).rgb * uSkyGain.x; if (uSkyMix > .001) c = mix(c, textureLod(uSkyB, uv, lod).rgb * uSkyGain.y, uSkyMix); return c / uExposure;
+  vec3 c = textureLod(uSkyA, uv, lod).rgb * uSkyGain.x; if (uSkyMix > .001) { c = mix(sqrt(c), sqrt(textureLod(uSkyB, uv, lod).rgb * uSkyGain.y), uSkyMix); c *= c; } return c / uExposure;
 }
 `;
 export const OCTA_IN = /* glsl */`

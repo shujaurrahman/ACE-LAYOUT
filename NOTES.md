@@ -168,3 +168,12 @@ Newest at the bottom of each section. Facts about the drawing are in `plan/ace_p
 **End of the critique loop (1 January, 19:30).** Round 8 came out at 27.07 %, worse than round 5 (16.68 %). Each round has a new critic who marks the photographs and our pictures afresh, so the numbers swing by several points. No ninth round was asked for: the plan allows eight, and asking again until the number looks better would be dishonest. The report gives the last round and all others.
 
 **Reflections in glass (1 January, 19:31).** Panes are drawn again with small shifts to smooth edges. Each pane got only every fourth shift of one common series, always the same quarter of a pixel, so thin lights broke into dashes. Now every pane counts through its own evenly spread series.
+
+**Flicker, second round (2 January, 01:50).** The owner still saw flicker. Causes found and removed:
+- *Time of day* changed in jumps (up to 48 of 255 from one picture to the next): the two states are now mixed in root space, reflections fade (`engine.js #mix`, `probes.js fade`).
+- *Standing, starting, stopping:* the steady picture grows on without a break, 16 shifts, new shadows come in slowly (`steady.js`).
+- *Chairs* near the visitor were 1.5 times too bright (colour stored for factor 4, read with factor 6) and changed when they switched to the light copy. The woven backs were drawn twice in the light copy (`tools/export_web.py low()`).
+- *Coarser copies* of blind rails, mullions and door heads took direction, light or picture place from the narrow side: `upright()` in `tools/export_web.py` gives every corner the values of the face it lies on.
+- *Trails:* far things hardly move in the picture while one walks, so they counted as standing still and kept colours of a frame or leaf that had passed (`steady.js walks`). Found before it was published; `web/tests/ghost.test.mjs` looks for it from now on.
+- *Thin lamps mirrored in glass* broke into dashes: brightness in the mirror images limited to 1.5, read with four reads (`shared.js finish`, `panes.js paneSoft`).
+Tests: `calm` (standing, starting, stopping), `change` (time of day), `doors`, `pops` (switch of detail), `shimmer` and `ghost` (real walk), `budget` (limits of draw calls and triangles).

@@ -85,3 +85,5 @@ node web/film/record.mjs tour|highlight OUT.mp4 [--tall] [--samples=8] [--only=P
 - 1 January, 20:31: version 4 pushed to ACE-LAYOUT.
 - 1 January, 20:34 to 20:54: films recorded picture by picture: `highlight_16x9.mp4` and `highlight_9x16.mp4` (79.5 s each), `tour_1080p.mp4` (273 s). The portrait film was recorded twice, because the reception shots cut off the company name; `web/film/shots.json` now has its own camera for the tall format.
 - 1 January, 21:04: tests 1 to 3 run once more, tests 4 (phone size, without the long door check), 5 and 6 on the packed site: all pass.
+- 2 January, 01:50: flicker, second round (owner still saw it). Delivered version against the new one: start of a step 5.06 % of the picture changed, now 0.000; standing 0.149 -> 0.000; stopping 2.83 -> 0.18; day/night change up to 47.9 of 255 -> 0.65; walking, pixels off by more than 8: 0.93 -> 0.63 %. Tests 5 and 6 PASS, test 4 passes in both sizes (without the long door check; the sound check failed once while three browsers ran, passes alone). Packed: 79.7 MB.
+- Next: real view outside (the landscape is mirrored), then the critic's list, new critic round.

@@ -1,0 +1,32 @@
+// Does anything in the picture change by itself when one starts or stops walking?   node web/tests/calm.test.mjs [OUT.json] [--n=45] [--ratio=1] [--size=1280x720] [--time=day] [--quality=desktop] [--only=12,40] [--above] [--shots=FOLDER] [--eval=JS] [--url=]
+// At n places along the tour: 1. stand until the picture is finished, 2. "walk" 45 pictures in steps of 0.02 mm (for the engine this is walking, for the eye nothing moves), 3. stand again until it is finished.
+// Nothing moves, so every change from one picture to the next is flicker:
+//   start / stop = largest change between two pictures that follow each other, % of the pixels by more than 4 of 255;   hum = the same while "walking" goes on
+//   gap          = finished standing picture against walking picture, % of the pixels by more than 8 of 255
+import { chromium } from 'playwright-core';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+const o = Object.fromEntries(process.argv.slice(2).filter(a => a.startsWith('--')).map(a => a.slice(2).split(/=(.*)/s))), out = process.argv.slice(2).find(a => !a.startsWith('--')), [w, h] = (o.size || '1280x720').split('x').map(Number);
+const tour = JSON.parse(readFileSync('build/tour_camera.json', 'utf8')), n = +(o.n || 45), step = tour.poses.length / n, only = o.only?.split(',').map(Number);
+const browser = await chromium.launch({ headless: false, args: ['--hide-scrollbars', '--disable-infobars'] }), page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: +(o.ratio || 1) });
+page.on('pageerror', e => console.log('page error: ' + e.message.slice(0, 300))); page.on('console', m => { if (m.type() === 'error') console.log(m.text().slice(0, 300)); });
+await page.goto(`${o.url || 'http://localhost:8090/'}?opening=off&quality=${o.quality || 'desktop'}`); await page.waitForFunction(() => window.app?.office?.ready, null, { timeout: 90000 });
+await page.addStyleTag({ content: 'body *:not(#view) { visibility: hidden !important }' }); if (o.time) await page.evaluate(t => app.office.setTime(t, 0), o.time);
+await page.evaluate(() => {
+  const f = app.office; app.pilot.update = () => {}; app.ui.frame = () => {}; f.pace = null; f.fovAcross(84); window.loop = f.render.bind(f); f.render = () => {};
+  const grab = () => { const g = f.renderer.getContext(), W = g.drawingBufferWidth, H = g.drawingBufferHeight, b = new Uint8Array(W * H * 4); g.bindFramebuffer(g.FRAMEBUFFER, null); g.readPixels(0, 0, W, H, g.RGBA, g.UNSIGNED_BYTE, b); return { W, H, b }; };
+  const gap = (a, b, t) => { let n = 0; for (let i = 0; i < a.b.length; i += 4) if (Math.max(Math.abs(a.b[i] - b.b[i]), Math.abs(a.b[i + 1] - b.b[i + 1]), Math.abs(a.b[i + 2] - b.b[i + 2])) > t) n++; return n / a.b.length * 400; };
+  const tiles = (a, b) => { const T = 40, { W, H } = a, t = []; for (let y = 0; y + T <= H; y += T) for (let x = 0; x + T <= W; x += T) { let s = 0; for (let j = 0; j < T; j++) for (let i = 0; i < T; i++) { const q = ((y + j) * W + x + i) * 4; s += Math.abs(a.b[q + 1] - b.b[q + 1]); } t.push([x + T / 2, H - y - T / 2, +(s / T / T).toFixed(1)]); } return t.sort((p, q) => q[2] - p[2]).slice(0, 4); };
+  window.calm = (p, shots) => {
+    const c = f.camera; f.cut = true; let k = 0; const pose = () => { if (p.above) { const b = f.plan.bounds, X = (b[0] + b[2]) / 2, Z = -(b[1] + b[3]) / 2, [turn, tilt, far] = p.above; f.planView = true; c.position.set(X + Math.sin(turn) * Math.cos(tilt) * far + k * 2e-5, Math.sin(tilt) * far, (f.plan.bounds[1] + f.plan.bounds[3]) / 2 * (window.flip ?? 1) + Math.cos(turn) * Math.cos(tilt) * far); c.lookAt(X, 0, (f.plan.bounds[1] + f.plan.bounds[3]) / 2 * (window.flip ?? 1)); return; } c.position.set(p[0] + k * 2e-5, 1.6, -p[1]); c.rotation.set(p[3], p[2] - Math.PI / 2, 0); f.setVisitor(c.position.x, c.position.z); }, rest = all => { const r = []; for (let i = 0; i < 90 && !(f.settled && i > 30); i++) { loop(1 / 60); if (all) r.push(grab()); } return r; };
+    pose(); for (let i = 0; i < 60; i++) { k++; pose(); loop(1 / 60); } rest(); const stand = grab(), change = (list, first) => { let m = 0, at = 0, prev = first; list.forEach((q, i) => { const d = gap(prev, q, 4); if (d > m) { m = d; at = i; } prev = q; }); return [+m.toFixed(3), at]; };
+    const go = []; for (let i = 0; i < 45; i++) { k++; pose(); loop(1 / 60); go.push(grab()); } const walk = go.at(-1), stop = rest(true), end = stop.at(-1);
+    const r = { start: change(go.slice(0, 20), stand), hum: change(go.slice(21), go[20]), stop: change(stop, walk), gap: +gap(end, walk, 8).toFixed(3), tiles: tiles(end, walk), W: walk.W };
+    if (shots) { const { W, H } = walk, e = document.createElement('canvas'); e.width = W * 2; e.height = H * 2; const g = e.getContext('2d'), put = (v, x, y) => { const d = g.createImageData(W, H); for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const q = (j * W + i) * 4; for (let m = 0; m < 3; m++) d.data[q + m] = v(((H - 1 - j) * W + i) * 4 + m); d.data[q + 3] = 255; } g.putImageData(d, x, y); }; put(q => walk.b[q], 0, 0); put(q => end.b[q], W, 0); put(q => Math.abs(end.b[q] - walk.b[q]) * 8, 0, H); const a = go.at(-1), b = go.at(-2); put(q => Math.abs(a.b[q] - b.b[q]) * 30, W, H); r.shot = e.toDataURL('image/jpeg', .9); }
+    return r;
+  };
+});
+if (o.eval) await page.evaluate(o.eval); if (o.shots) mkdirSync(o.shots, { recursive: true });
+const all = []; for (let i = 0; i < n; i++) { if (only && !only.includes(i)) continue; const frame = Math.floor((i + .5) * step), p = 'above' in o ? { above: [[0, .9, 34], [1, .7, 30], [2.2, 1.1, 26], [3.5, .6, 24], [4.4, .9, 18], [5.5, 1.3, 30]][i % 6] } : tour.poses[frame], r = await page.evaluate(([p, s]) => calm(p, s), [p, !!o.shots]); if (r.shot) { writeFileSync(`${o.shots}/${i}.jpg`, Buffer.from(r.shot.split(',')[1], 'base64')); delete r.shot; } all.push({ i, frame, ...r }); }
+await browser.close(); const v = (r, k) => Array.isArray(r[k]) ? r[k][0] : r[k], mean = k => (all.reduce((s, r) => s + v(r, k), 0) / all.length).toFixed(3), worst = k => [...all].sort((a, b) => v(b, k) - v(a, k)).slice(0, 6).map(r => `${r.i}: ${v(r, k)}${Array.isArray(r[k]) ? '@' + r[k][1] : ' ' + r.tiles.slice(0, 2).map(q => `(${q})`).join('')}`).join('  ');
+if (out) writeFileSync(out, JSON.stringify(all));
+console.log(`${all.length} places, width ${all[0].W}`); for (const k of ['start', 'hum', 'stop', 'gap']) console.log(`${k.padEnd(5)} mean ${mean(k)} %   worst ${worst(k)}`);

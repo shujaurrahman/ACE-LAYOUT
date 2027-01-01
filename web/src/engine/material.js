@@ -63,6 +63,9 @@ void main() {
     vUvLight = uvLight;
   #endif
   vec4 mvPosition = viewMatrix * p; gl_Position = projectionMatrix * mvPosition;
+  #ifdef BODY                                        // dark backs lie 4 mm deeper: in thin things (a blind is 1 mm) back and front are nearer to each other than the depth can tell
+    if (dot(n, cameraPosition - p.xyz) < 0.) { vec4 q = projectionMatrix * vec4(mvPosition.xyz * (1. + .004 / max(-mvPosition.z, .05)), 1.); gl_Position.z = q.z / q.w * gl_Position.w; }
+  #endif
   #include <clipping_planes_vertex>
 }`;
 

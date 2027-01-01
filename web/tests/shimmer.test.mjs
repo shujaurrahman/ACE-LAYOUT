@@ -1,0 +1,35 @@
+// Does anything shimmer while one really walks?   node web/tests/shimmer.test.mjs [OUT.json] [--n=16] [--ratio=1] [--size=1280x720] [--time=day] [--quality=desktop] [--only=1,8] [--shots=FOLDER] [--eval=JS] [--url=]
+// The walk of the tour in real steps of 1/60 s. Every picture is compared with a fine one (16 pictures in one). A soft edge that travels along is no flicker, so the difference is followed on its way:
+//   shimmer = |difference now - difference of the same spot of the same thing one picture earlier|, mean in steps of 255, and % of the pixels above 8 and above 20
+//   off     = mean |difference|: softness and trails
+import { chromium } from 'playwright-core';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+const o = Object.fromEntries(process.argv.slice(2).filter(a => a.startsWith('--')).map(a => a.slice(2).split(/=(.*)/s))), out = process.argv.slice(2).find(a => !a.startsWith('--')), [w, h] = (o.size || '1280x720').split('x').map(Number);
+const tour = JSON.parse(readFileSync('build/tour_camera.json', 'utf8')), n = +(o.n || 16), step = tour.poses.length / n, only = o.only?.split(',').map(Number), S = 6, RUN = 24;
+const browser = await chromium.launch({ headless: false, args: ['--hide-scrollbars', '--disable-infobars'] }), page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: +(o.ratio || 1) });
+page.on('pageerror', e => console.log('page error: ' + e.message.slice(0, 300))); page.on('console', m => { if (m.type() === 'error') console.log(m.text().slice(0, 300)); });
+await page.goto(`${o.url || 'http://localhost:8090/'}?opening=off&quality=${o.quality || 'desktop'}`); await page.waitForFunction(() => window.app?.office?.ready, null, { timeout: 90000 });
+await page.addStyleTag({ content: 'body *:not(#view) { visibility: hidden !important }' }); if (o.time) await page.evaluate(t => app.office.setTime(t, 0), o.time);
+await page.evaluate(({ S, RUN }) => {
+  const f = app.office, R = f.renderer, g = R.getContext(), c = f.camera; app.pilot.update = () => {}; app.ui.frame = () => {}; f.pace = null; f.fovAcross(84); window.loop = f.render.bind(f); f.render = () => {}; let far = null;
+  const grab = () => { const W = g.drawingBufferWidth, H = g.drawingBufferHeight, b = new Uint8Array(W * H * 4), y = new Float32Array(W * H); g.bindFramebuffer(g.FRAMEBUFFER, null); g.readPixels(0, 0, W, H, g.RGBA, g.UNSIGNED_BYTE, b); for (let i = 0; i < y.length; i++) y[i] = .3 * b[i * 4] + .59 * b[i * 4 + 1] + .11 * b[i * 4 + 2]; return { W, H, y }; };
+  const depth = (W, H) => { const s = f.steady; if (!far) { far = { t: new s.one.constructor(W, H, { type: 1015, depthBuffer: false }), m: s.blend.clone() }; far.m.uniforms = { d: { value: s.one.depthTexture } }; far.m.fragmentShader = 'uniform highp sampler2D d; void main() { gl_FragColor = vec4(texelFetch(d, ivec2(gl_FragCoord.xy), 0).r, 0., 0., 1.); }'; far.m.needsUpdate = true; } s.quad.material = far.m; R.setRenderTarget(far.t); R.render(s.scene, s.cam); const a = new Float32Array(W * H * 4); R.readRenderTargetPixels(far.t, 0, 0, W, H, a); R.setRenderTarget(null); const z = new Float32Array(W * H); for (let i = 0; i < z.length; i++) z[i] = a[i * 4]; return z; };
+  const M = () => f.eye.projectionMatrix.clone().copy(c.projectionMatrix).multiply(c.matrixWorldInverse);
+  window.look = (path, shots) => {
+    f.cut = true; f.fixed = true; const go = k => { const p = path[k]; c.position.set(p[0], 1.6, -p[1]); c.rotation.set(p[3], p[2] - Math.PI / 2, 0); f.setVisitor(c.position.x, c.position.z); loop(1 / 60); }; for (let k = 0; k < RUN; k++) go(k);
+    let P = null, W, H, sum = 0, a8 = 0, a20 = 0, all = 0, off = 0, heat, last; for (let k = 0; k < S; k++) {
+      go(RUN + k); const a = grab(), vp = M(); f.exact(16); const b = grab(), z = depth(a.W, a.H); ({ W, H } = a); const e = new Float32Array(W * H); for (let i = 0; i < e.length; i++) { e[i] = a.y[i] - b.y[i]; off += Math.abs(e[i]) / e.length / S; } heat ||= new Float32Array(W * H);
+      if (P) { const B = P.vp.clone().multiply(vp.clone().invert()).elements; for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x, X = (x + .5) / W * 2 - 1, Y = (y + .5) / H * 2 - 1, Z = z[i] * 2 - 1, q = B[3] * X + B[7] * Y + B[11] * Z + B[15], u = ((B[0] * X + B[4] * Y + B[8] * Z + B[12]) / q * .5 + .5) * W - .5, v = ((B[1] * X + B[5] * Y + B[9] * Z + B[13]) / q * .5 + .5) * H - .5, x0 = Math.floor(u), y0 = Math.floor(v); if (x0 < 0 || y0 < 0 || x0 > W - 2 || y0 > H - 2) continue;
+        const j = y0 * W + x0, zz = (B[2] * X + B[6] * Y + B[10] * Z + B[14]) / q * .5 + .5, lin = t => 1 / (1.00083 - t), d0 = lin(zz), d1 = lin(P.z[Math.round(v) * W + Math.round(u)]); all++; if (Math.abs(d1 / d0 - 1) > .05) continue; const s = u - x0, t = v - y0, was = (P.e[j] * (1 - s) + P.e[j + 1] * s) * (1 - t) + (P.e[j + W] * (1 - s) + P.e[j + W + 1] * s) * t, r = Math.abs(e[i] - was); sum += r; heat[i] += r / (S - 1); if (r > 8) a8++; if (r > 20) a20++; } }
+      P = { e, z, vp }; last = a; }
+    const T = 40, t = []; for (let y = 0; y + T <= H; y += T) for (let x = 0; x + T <= W; x += T) { let s = 0; for (let j = 0; j < T; j++) for (let i = 0; i < T; i++) s += heat[(y + j) * W + x + i]; t.push([x + T / 2, H - y - T / 2, +(s / T / T).toFixed(1)]); } t.sort((p, q) => q[2] - p[2]);
+    const r = { mean: +(sum / all).toFixed(3), a8: +(a8 / all * 100).toFixed(3), a20: +(a20 / all * 100).toFixed(3), off: +off.toFixed(3), tiles: t.slice(0, 4) };
+    if (shots) { const e = document.createElement('canvas'); e.width = W; e.height = H * 2; const k = e.getContext('2d'), put = (v, y, m) => { const d = k.createImageData(W, H); for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const q = (j * W + i) * 4; d.data[q] = d.data[q + 1] = d.data[q + 2] = v[(H - 1 - j) * W + i] * m; d.data[q + 3] = 255; } k.putImageData(d, 0, y); }; put(last.y, 0, 1); put(heat, H, 8); r.shot = e.toDataURL('image/jpeg', .9); }
+    return r;
+  };
+}, { S, RUN });
+if (o.eval) await page.evaluate(o.eval); if (o.shots) mkdirSync(o.shots, { recursive: true });
+const path = f => Array.from({ length: RUN + S }, (_, k) => { const t = Math.min(f + k / 2, tour.poses.length - 2), i = Math.floor(t), a = tour.poses[i], b = tour.poses[i + 1]; return a.map((v, j) => { let d = b[j] - v; if (j === 2) d = Math.atan2(Math.sin(d), Math.cos(d)); return v + d * (t - i); }); });
+const all = []; for (let i = 0; i < n; i++) { if (only && !only.includes(i)) continue; const r = await page.evaluate(([p, s]) => look(p, s), [path(Math.floor((i + .5) * step)), !!o.shots]); if (r.shot) { writeFileSync(`${o.shots}/${i}.jpg`, Buffer.from(r.shot.split(',')[1], 'base64')); delete r.shot; } all.push({ i, ...r }); }
+await browser.close(); const mean = k => (all.reduce((s, r) => s + r[k], 0) / all.length).toFixed(3); if (out) writeFileSync(out, JSON.stringify(all));
+console.log(`${all.length} places: shimmer mean ${mean('mean')}, above 8: ${mean('a8')} %, above 20: ${mean('a20')} %, off ${mean('off')}   worst ${[...all].sort((a, b) => b.a8 - a.a8).slice(0, 4).map(r => `${r.i}: ${r.a8} (${r.tiles[0]})`).join('  ')}`);

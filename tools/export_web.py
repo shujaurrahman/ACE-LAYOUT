@@ -3,6 +3,7 @@
 .venv/bin/python -W ignore tools/export_web.py"""
 import gzip, json, math, os, sys, time, hashlib
 import numpy as np
+import own_cut
 from scipy.spatial import cKDTree
 import shapely
 from shapely.geometry import Point, Polygon
@@ -222,7 +223,7 @@ def main():
     # materials
     sets = Sets(T); name = J["materials"]; made = J["made"]; setof = np.array([sets.of(m, made[m]) for m in name]); looks = [look_of(made[m], m, setof[i] >= 0) for i, m in enumerate(name)]; kind = np.array([made[m].get("kind", "solid") for m in name]); mat = S["mat"]
     C = np.array([l[0] for l in looks])[mat] * S["T"]; ro, me, gl, sp = (np.array([l[i] for l in looks])[mat] for i in (1, 2, 3, 4)); textured = setof[mat] >= 0; k_ = kind[mat]
-    size = np.array([[1, 1] if made[m].get("unit") or not made[m].get("size") else np.broadcast_to(made[m]["size"], 2) for m in name], float)[mat]; UV = S["UV"].astype(np.float64) / size[:, None]; UV[..., 1] = 1 - UV[..., 1]
+    size = np.array([[1, 1] if made[m].get("unit") or not made[m].get("size") else np.broadcast_to(made[m]["size"], 2) for m in name], float)[mat]; UV = S["UV"].astype(np.float64); wood = np.where(np.isin(np.array([m.split("|")[0] for m in name])[mat], own_cut.WOOD))[0]; UV[wood] = own_cut.shift(S["P"][wood], S["N"][wood], UV[wood], S["T"][wood], S["thing"][wood].astype(np.int64)); UV /= size[:, None]; UV[..., 1] = 1 - UV[..., 1]
     plan_part = coll == "PLANVIEW"; glass = np.isin(k_, ("glass", "mirror")); keep = (light > 0) | np.isin(k_, ("glow", "glass", "mirror", "screen")) | plan_part
     # what no light reaches and no eye either (open_faces() in soup.py) is left out; the dark strip behind a joint stays
     dark = (light == 2) & (mover < 0) & (L.max((0, 2, 3)) <= 1e-6) & ~np.isin(k_, ("glow", "screen", "glass", "mirror")); ch = np.load("build/ready/_charts.npz")["charts"]; top = np.zeros(len(ch))

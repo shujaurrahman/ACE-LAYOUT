@@ -9,7 +9,7 @@ from sky_web import read_hdr
 ONLY = next((a[7:].split(",") for a in sys.argv if a.startswith("--only=")), ["day", "sunset", "night"]); W = next((int(a[4:]) for a in sys.argv if a.startswith("--w=")), 4096); H = W // 2; K = W / 4096        # the day is made with --w=8192 --only=day
 D = W / 360; EL = 90 - (np.arange(H) + .5) / H * 180; AZ = (np.arange(W) + .5) / W * 360; LUM = np.array([.2126, .7152, .0722], np.float32)
 # from (degrees in the finished picture: west 0, north 90, east 180, south 270), what stands there in the photograph, 1 or -1 = mirrored
-PIECES = [(30, 176, -1), (114, 63, 1), (231, 233, 1), (312, 8, 1)]
+PIECES = [(5, 168, -1), (108, 65, 1), (211, 168, -1), (314, 65, 1)]        # the wide view from above on all sides; mirrored where two pieces meet, the one open joint lies in the west, where no window is
 # parts of the photograph laid over others: (from, to, top, bottom) in degrees, then how far away the cover is taken from
 COVER = [((66, 103, -5.2, -19.), (38, 0.)), ((62, 184, -12.2, -40.), (9, 6.6)), ((298.6, 304.4, -6.4, -13.5), (-6.2, 0.)), ((331, 342, .8, -18.), (-12.5, 0.)), ((231, 238, -5., -14.), (9., 0.))]
 
@@ -59,8 +59,11 @@ def main():
     tall = (m * ((EL > .35) & (EL < 9))[:, None]).max(0); near = blur(smooth(.35, .8, tall)[None].astype(np.float32), 1.2 * D)[:1]; near = near * .85; fog = far * (1 - near[..., None])             # a tree that rises above the horizon stands near: no haze in front of it
     row = np.searchsorted(-EL, -2.5); air = np.where((EL < 2.5)[:, None, None], hz[row][None], hz)
     grey = np.array([.97, 1., 1.05], np.float32); lum = (a @ LUM)[..., None]
-    # day: a clear morning after rain. Clouds with body, blue between them, trees with light and shade; haze only far away
-    s = lum * grey + (a - lum) * 1.55; s = s / (s @ LUM)[..., None].clip(1e-5) * (.93 * lum.clip(1e-5) ** 1.5 + .05); g = lum + (a - lum) * 1.12; g = 1.18 * g * (lum / .35).clip(.05, 3) ** .18
+    # day: a sunny morning. White clouds with body, blue between them, a wide glow round the sun, hills with light and shade; haze only far away
+    low = np.exp(-np.maximum(EL, 0) / 8.)[:, None, None].astype(np.float32); soft = blur(lum[..., 0], 2 * K)[..., None]; cloud = smooth(.74, 1.16, soft).astype(np.float32); blue = np.array([.10, .36, .88], np.float32) * (1 - low) + np.array([.50, .76, 1.04], np.float32) * low
+    up, turn = np.radians(EL)[:, None], np.radians(AZ - 210)[None]; d = np.degrees(np.arccos(np.clip(np.sin(up) * np.sin(np.radians(25)) + np.cos(up) * np.cos(np.radians(25)) * np.cos(turn), -1, 1)))[..., None].astype(np.float32); glow = .55 * np.exp(-d / 16) + .35 * np.exp(-d / 45)
+    white = np.array([1.16, 1.15, 1.13], np.float32) * (lum / .95).clip(.3, 1.6) ** .9; s = blue * (1 - cloud) + white * cloud; s = s * (1 + .35 * glow) + glow * np.array([.62, .56, .46], np.float32) * .8
+    g = lum + (a - lum) * 1.2; g = 1.75 * g * (lum / .30).clip(.05, 3) ** .30 * np.array([1.07, 1.02, .86], np.float32)
     day = s * (1 - m[..., None]) + g * m[..., None]; veil = (.015 + .30 * fog ** 1.5) * m[..., None] + .10 * far * (1 - m[..., None]); day = day * (1 - veil) + air * np.array([.99, 1., 1.02], np.float32) * veil
     os.makedirs(os.path.join(ROOT, "assets/sky"), exist_ok=True); "day" in ONLY and save("day", day)
     # sunset and night: another sky behind the same trees

@@ -33,3 +33,4 @@ What gave it away most often, and what is done about it:
 | 2 | 0.50 % | 26.44 % | 6.06 | 8.24 | 11 of 12 | live sun, clear windows with the room in the panes, plain frosted band, sheen on stone, lens glow, repaired seams; trial light bake with 32 samples |
 | 3 | 0.50 % | 22.80 % | 6.24 | 8.04 | 11 of 12 | live sun, clear landscape, reception ceiling, 128-sample light, smears taken out, closed stair well |
 | 4 | 0.50 % | 18.74 % | 6.77 | 8.26 | 11 of 12 | new light calculation with finer contact shadows; sun shadows without steps; leaves turned up; rounder parts; veneer without seam; softer sun, brightness per room; new picture on the wall screens |
+| 5 | 0.50 % | 16.68 % | 6.73 | 7.97 | 11 of 12 | New outside view on all sides, crown-cut veneer, open pores in the stone, polished floors, lighter privacy bands, cap on the sun highlight |

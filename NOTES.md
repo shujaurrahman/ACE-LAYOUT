@@ -155,3 +155,10 @@ Newest at the bottom of each section. Facts about the drawing are in `plan/ace_p
 - **Brightness per room** comes from the baked light, plus a small correction per room under `auto.trim` in `model/look.json`.
 - **Time limit from the owner, 1 January, 17:27:** finish within 4 hours. Decision: the light calculation of 17:30 is the last full one, and there are at most two more critic rounds (4 and 5). If no stop rule of section 9 is reached by then, the owner's limit ends the rounds and the report says so.
 - **Pushes:** the owner asked on 1 January to keep pushing. Every checked version goes to ACE-LAYOUT, not only the last one.
+- **Outside view:** one photo panorama (Poly Haven, CC0) cut into four wide pieces, so that every side shows the city from above and no side shows trees at eye level. It is a stand-in, not the real site. Sky, clouds and the glow round the sun are made by `tools/sky_make.py`; the sun stands where the sun patches in the rooms come from.
+- **Veneer:** every second leaf is crown-cut (long arches), the others straight-grained. **Brand wall:** small open pores along the veins. Both in `tools/tune_textures.py`.
+- **Sun highlight** on mat and satin surfaces is capped in the browser, so that a desk in the sun never burns out (`material.js`).
+- **Floors** of limestone and terrazzo are polished: roughness .11 to .12, was .16 to .17. **Privacy band** covers 54 %, was 74 %.
+- **Materials changed after the scene was packed:** the stills and `deliver/office.blend` read the current lines of `model/materials.json` again (`Library.refresh()`), the geometry is the same.
+
+**Last improvement before the hand-over (1 January, 18:45).** `tools/own_cut.py` moves the veneer picture for every board and every rib, so that no two neighbours show the same grain; the web export, the stills and the hand-over file all use it. The critic's remaining wishes that were not followed: chairs turned a little (rule 1: the drawing wins), creases in the upholstery (the makers' files have none). After round 5 the critic rounds ended because the owner set a limit of 3 to 4 hours at 17:25, not because one of the stop rules of section 9 was reached.

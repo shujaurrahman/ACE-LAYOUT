@@ -76,3 +76,6 @@ node web/film/record.mjs tour|highlight OUT.mp4 [--tall] [--samples=8] [--only=P
 - 1 January, 16:20: all three repaired. `model/check.py` now tests that every spot of every room has a floor and a ceiling. Geometry: layout delta 0.50 %, PASS, same-place faces 0. Bake with 128 samples started (`build/chain2.out`).
 - 1 January, 17:05: critic round 3: look delta 22.80 %. Its list of faults worked through: sun shadows, veneer seam, black leaves, round parts, lobby relief, lift lining, exposure.
 - 1 January, 17:30: geometry: layout delta 0.50 %, PASS, same-place faces 0. Last full light calculation started (128 samples).
+- 1 January, 18:07: light calculation done (37 min). Critic round 4: look delta 18.74 %. Version 2 pushed to ACE-LAYOUT at 18:16. Flicker: moving 0.37 %, standing 0.20 % of the picture (before 0.70 and 0.39).
+- 1 January, 18:27: new outside view, crown-cut veneer, pores in the stone, polished floors, lighter privacy bands, no burnt desk. Critic round 5 (the last) started.
+- 1 January, 18:45: critic round 5: look delta 16.68 % (ours 6.73, benchmark 7.97). Last improvement without a new light calculation: every board and rib has its own cut of veneer (`tools/own_cut.py`), calmer grain, lighter teal cloth, calmer wall screen, sharper view, faint reflections in the windows. Next: stills, films, `office.blend`, the six tests, report, push.

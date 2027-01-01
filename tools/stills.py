@@ -8,7 +8,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import office_lib as ol
 A = sys.argv[sys.argv.index("--") + 1:]; opt = dict((a[2:].split("=", 1) + ["1"])[:2] for a in A if a.startswith("--")); out = os.path.abspath([a for a in A if not a.startswith("--")][0]); os.makedirs(out, exist_ok=True)
 MATS = json.load(open(ol.path("model/materials.json"))); CUT, GROUND = 2.695, (.957, .945, .918)                                                    # cut of the plan view as in the browser; its calm background
-L = ol.look(); S = bpy.context.scene; S.timeline_markers.clear(); state = opt.get("time", "day"); W, H = (int(v) for v in opt.get("size", "2560x1440").split("x")); ol.setup_render(int(opt.get("samples", 256)), L, texture_limit="2048" if opt.get("quick") else None)
+ol.Library().refresh(); import own_cut; own_cut.scene(); L = ol.look(); S = bpy.context.scene; S.timeline_markers.clear(); state = opt.get("time", "day"); W, H = (int(v) for v in opt.get("size", "2560x1440").split("x")); ol.setup_render(int(opt.get("samples", 256)), L, texture_limit="2048" if opt.get("quick") else None)
 S.render.use_simplify = bool(opt.get("quick")); S.render.use_persistent_data = True; S.cycles.adaptive_threshold = .02 if opt.get("quick") else .008; EV = json.load(open(ol.path("model/exposures.json"))) if os.path.exists(ol.path("model/exposures.json")) else {}
 
 

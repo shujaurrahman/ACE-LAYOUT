@@ -40,7 +40,7 @@ def wall():
         t = (y - top[None]) / np.maximum(low - top, .02)[None]; d = np.minimum(y - top[None], low[None] - y); inside = np.clip(d * H / 1.5 + .5, 0, 1); glow = .30 + .70 * np.exp(-np.clip(t, 0, 1) * 2.6)
         shade = np.exp(-np.clip(y - low[None], 0, 1) * 26) * (y > low[None]) * .38; a = a * (1 - shade[..., None]); fine = np.abs(((t * 26) % 1) - .5) * 2; line = np.clip((fine - .86) / .14, 0, 1) * .20 * np.clip(1 - t, 0, 1)
         col = np.minimum(np.array(c, float) * (glow + line)[..., None] * 1.12, 246); a = a * (1 - (inside * .93)[..., None]) + col * (inside * .93)[..., None]
-    return a
+    g = a @ np.array([.2126, .7152, .0722]); return np.clip(g[..., None] + (a - g[..., None]) * .55, 0, 255) * np.array([1.02, 1., .965])      # calm: little colour
 
 
 for n, f in (("dunes", dunes), ("rings", rings), ("mist", mist), ("wall", wall)):

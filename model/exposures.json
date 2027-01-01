@@ -1,16 +1,16 @@
 {
  "day": {
-  "01_lobby": 2.086,
-  "02_reception": 1.959,
-  "03_passage": 1.12,
-  "04_collab": 1.137,
-  "05_conference_door": 1.178,
-  "06_conference_tv": 1.145,
-  "07_desks_nw": 1.333,
-  "08_desks_ne": 1.157,
-  "09_cabin04": 1.566,
-  "10_headcabin02": 1.128,
-  "11_cafeteria": 1.334,
-  "12_plan3d": 1.388
+  "01_lobby": 1.822,
+  "02_reception": 1.75,
+  "03_passage": 0.932,
+  "04_collab": 0.906,
+  "05_conference_door": 1.01,
+  "06_conference_tv": 1.025,
+  "07_desks_nw": 1.116,
+  "08_desks_ne": 0.945,
+  "09_cabin04": 1.551,
+  "10_headcabin02": 1.077,
+  "11_cafeteria": 1.04,
+  "12_plan3d": 1.248
  }
 }

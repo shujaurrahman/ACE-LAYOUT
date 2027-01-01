@@ -37,11 +37,34 @@ def pores(shape, seed):
     return np.clip(n - .9, 0, 2) * band
 
 
+def crowns(a, seed, leaves=9):
+    """Crown-cut leaves between the straight-grained ones: in every third leaf the grain runs in long nested arches, as on a sliced log. The joints between the leaves stay straight and the picture stays endless along the grain."""
+    n, m = a.shape[:2]; rng = np.random.default_rng(seed + 40); out = a.copy(); cut = np.linspace(0, n, leaves + 1).astype(int); x = np.arange(m) / m * 2 * np.pi
+    for i in range(leaves):
+        y0, y1 = cut[i], cut[i + 1]; h = (y1 - y0) / 2; mid = y0 + h * (1 + rng.uniform(-.25, .25)); p = rng.uniform(0, 2 * np.pi, 3)
+        wave = np.sin(x + p[0]) + .3 * np.sin(2 * x + p[1]) + .1 * np.sin(3 * x + p[2]); wave = (wave - wave.min()) / np.ptp(wave)
+        y = np.arange(y0, y1)[:, None] + .5 - mid
+        if i % 3 == seed % 3: r = np.sqrt(y * y + (wave[None] * h * .9) ** 2) + .22 * y   # arches
+        else: r = y + (wave[None] - .5) * h * .22 * np.clip(1.2 - np.abs(y) / h, 0, 1)                                              # slow wander
+        q = (mid + r + rng.integers(0, n)) % n; f = np.floor(q).astype(int); t = (q - f)[..., None].astype(np.float32); c = np.arange(m)[None]
+        out[y0:y1] = a[f % n, c] * (1 - t) + a[(f + 1) % n, c] * t
+    return out
+
+
+def travertine(f, seed=5, depth=.42):
+    """Small open pores along the veins, 3 to 20 mm long, in loose bands, with a light lower lip."""
+    b = load(f); rng = np.random.default_rng(seed); s = b.shape[:2]; lay = soft(rng.normal(size=s).astype(np.float32), 90, axis=1, mode="wrap"); lay = soft(lay, 7, axis=0, mode="wrap"); lay /= lay.std()
+    k = 0
+    for sx, sy, lim, w in ((3.2, .8, 2.35, 1.), (1.3, .7, 2.9, .7)): n = soft(soft(rng.normal(size=s).astype(np.float32), sx, axis=1, mode="wrap"), sy, axis=0, mode="wrap"); k = k + w * np.clip((n / n.std() + .55 * np.clip(lay, -1.5, 1.8) - lim) / .5, 0, 1)
+    k = np.clip(k, 0, 1); lip = np.clip(np.roll(k, 2, 0) - k, 0, 1); save(f, b * (1 - depth * k + .07 * lip)[..., None], b)
+
+
 def veneer(f, leaf, grain, seed=1, pore=.085):
-    for g in ("normal", "rough"): h = f.replace("color", g); a = endless(load(h)); save(h, a, a.copy())
-    b = endless(load(f)); b = b * (1 - pore * pores(b.shape[:2], seed))[..., None]; row = b.mean(1, keepdims=True); slow = soft(row, 12, axis=0, mode="wrap"); m = b.mean((0, 1), np.float64).astype(np.float32); save(f, m + (slow - m) * leaf + (b - slow) * grain, b)
+    for g in ("normal", "rough"): h = f.replace("color", g); a = crowns(endless(load(h)), seed); save(h, a, a.copy())
+    b = crowns(endless(load(f)), seed); b = b * (1 - pore * pores(b.shape[:2], seed))[..., None]; row = b.mean(1, keepdims=True); slow = soft(row, 12, axis=0, mode="wrap"); m = b.mean((0, 1), np.float64).astype(np.float32); save(f, m + (slow - m) * leaf + (b - slow) * grain, b)
 
 
 if __name__ == "__main__":
     slabs("limestone/color_slabs.jpg", 4); slabs("limestone/color_slabs_entry.jpg", 9)
-    veneer("oak_smoked/color_veneer.jpg", 1.45, 1.35, 1); veneer("oak_light/color_veneer.jpg", 1.4, 1.35, 2, .06); veneer("oak_light_b/color_veneer.jpg", 1.3, 1.2, 3, .06)
+    travertine("stone_slab/color_vein.jpg")
+    veneer("oak_smoked/color_veneer.jpg", 1.3, 1.1, 1); veneer("oak_light/color_veneer.jpg", 1.3, 1.15, 2, .06); veneer("oak_light_b/color_veneer.jpg", 1.3, 1.2, 3, .06)

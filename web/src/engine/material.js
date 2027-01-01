@@ -204,7 +204,7 @@ void main() {
     #endif
     if (share > 0. && nl > 0.) {
       vec3 H = normalize(V + uSunDir); float a = max(rough, .16); a *= a; float a2 = a * a, nh = max(dot(N, H), 0.), vh = max(dot(V, H), 0.), q = nh * nh * (a2 - 1.) + 1., vis = .5 / max(mix(2. * nl * nv, nl + nv, a), 1e-3), fr = pow(1. - vh, 5.);
-      shine = uSunLight * share * nl * (a2 / (q * q)) * vis * (f0 + (1. - f0) * fr); shine = min(shine, vec3(12. / uExposure));
+      shine = uSunLight * share * nl * (a2 / (q * q)) * vis * (f0 + (1. - f0) * fr); shine = min(shine, vec3(mix(12., .35, smoothstep(.16, .4, rough)) / uExposure));
     }
   }
   #ifdef UNLIT

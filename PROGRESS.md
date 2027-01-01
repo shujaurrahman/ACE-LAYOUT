@@ -9,16 +9,12 @@ A new session starts here: read `MASTER_PROMPT.md`, this file and `NOTES.md`, th
 | 2 Finished slice (lift lobby, reception, collab, conference) | done. First blind critic: 29.25 % behind the benchmarks (`CRITIC.md`), his list of faults is worked in. Page around the viewer (`web/src/ui/`) merged |
 | 3 Whole floor | done. All rooms built and dressed: 1,095 things, same-place faces 0, layout delta 0.50 %, PASS. Walking tests 1 to 3, test 5 and test 6 passed on the whole floor |
 | 4 Quick bake, first complete walk | done. Quick bake 1 January 11:16, 12 views shot without console errors, walked in the real page, link and double-click starter (`deliver/walkthrough/start.command`) given to the owner |
-| 5 Critique loop | running: round 1 look 27.10 %, round 2 look 26.44 %, layout 0.50 % (`CRITIC.md`). List of round 2 worked in, geometry through the gate, bake with 128 samples for round 3 |
-| 6 Final bake, stills, film, tests, hand over | open |
+| 5 Critique loop | closed after 8 rounds (two stop rules of section 9 reached). Layout 0.50 %. Look: last round 27.07 %, best round 16.68 %. **The target of under 2 % was missed.** All rounds in `CRITIC.md` |
+| 6 Final bake, stills, film, tests, hand over | stills, `office.blend`, walkthrough, `FURNITURE.md`, `REPORT.md` done, all six tests passed, three films recorded and looked through |
 
 ## Next steps
 
-Time limit from the owner: everything done by about 21:20 on 1 January.
-
-1. Light calculation of 17:30 (last full one), then 12 views, flicker check, first push to ACE-LAYOUT.
-2. Critic rounds 4 and 5, with fixes that need no new light calculation.
-3. 12 stills, both films, all six tests, `deliver/` with `tools/make_walkthrough.sh`, `tools/furniture_list.py`, `office.blend`, `REPORT.md`, last push.
+All stages are worked through. Open questions for the owner stand in `deliver/REPORT.md` under "Please check with the client". Improvements that would bring the look nearer to photographs, in this order: real chair files (Kokuyo) with creased upholstery; plants, wood grain and screens; photographs of the real view outside.
 
 ## Commands
 
@@ -82,3 +78,9 @@ node web/film/record.mjs tour|highlight OUT.mp4 [--tall] [--samples=8] [--only=P
 - 1 January, 18:48: version 3 pushed to ACE-LAYOUT. Critic round 6: 18.15 % (ours 6.83, benchmark 8.23).
 - 1 January, 19:10: critic round 7: 18.15 % (ours 6.46, benchmark 7.86). Rounds 6 and 7 together gain nothing over round 5: stop rule of section 9 reached.
 - 1 January, 19:25: look fixes after round 7 (see `NOTES.md`), 12 views shot again, round 8 and the 12 final stills started. Next: films, final tests, report, push.
+- 1 January, 19:28: critic round 8: 27.07 % (ours 5.86, benchmark 8.03). Eight rounds done, loop closed. The look target is missed.
+- 1 January, 19:49: 12 final stills (2560 x 1440) and `deliver/office.blend` written.
+- 1 January, 19:31: reflections in the glass no longer break thin lights into dashes (`web/src/engine.js`). Flicker: moving 0.37 %, standing 0.18 %.
+- 1 January, 20:30: all six tests of section 10 passed on the final data, numbers in `deliver/REPORT.md`. Walkthrough packed: 75.6 MB.
+- 1 January, 20:31: version 4 pushed to ACE-LAYOUT.
+- 1 January, 20:34 to 20:54: films recorded picture by picture: `highlight_16x9.mp4` and `highlight_9x16.mp4` (79.5 s each), `tour_1080p.mp4` (273 s). The portrait film was recorded twice, because the reception shots cut off the company name; `web/film/shots.json` now has its own camera for the tall format.

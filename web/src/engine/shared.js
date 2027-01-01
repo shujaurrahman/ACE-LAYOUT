@@ -22,12 +22,13 @@ export function viewTable(buffer) {
   const t = new THREE.Data3DTexture(a, n, n, n); t.format = THREE.RGBAFormat; t.type = THREE.HalfFloatType; t.minFilter = t.magFilter = THREE.LinearFilter; t.unpackAlignment = 8; t.needsUpdate = true; U.uLut.value = t; return t;
 }
 
+// vec3(.95, 1., 1.08) is the white balance of the camera, set a little cooler than the room, as for a photograph.
 // The table runs over log2 of linear FilmLight E-Gamut, 2^-12 to 2^5, and holds display light ^ (1 / 2.4). Dither: triangular noise of one step, hides bands on walls.
 export const VIEW = /* glsl */`
 uniform highp sampler3D uLut; uniform float uExposure, uView, uDither;
 vec3 toView(vec3 c) {
   const mat3 M = mat3(.5593711, .0762207, .0655267, .3047833, .7879718, .1645468, .1358456, .1358075, .7699265);
-  vec3 x = clamp((log2(max(M * c * uExposure, vec3(1e-10))) + 12.) / 17., 0., 1.); float n = float(textureSize(uLut, 0).x);
+  vec3 x = clamp((log2(max(M * (c * vec3(.95, 1., 1.08)) * uExposure + .0048, vec3(1e-10))) + 12.) / 17., 0., 1.); float n = float(textureSize(uLut, 0).x);
   vec3 p = textureLod(uLut, (x * (n - 1.) + .5) / n, 0.).rgb; return mix(1.055 * p - .055, 12.92 * pow(p, vec3(2.4)), vec3(lessThan(p, vec3(.0904))));
 }
 vec3 noise() {

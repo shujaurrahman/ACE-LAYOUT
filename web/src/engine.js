@@ -20,6 +20,7 @@ const QUALITY = {
 };
 // Strength of the two bakes per time of day. Day keeps the lamps a little lower; evening and night tint what is left of the daylight.
 const TINT = { day: [1, 1, 1], sunset: [1.28, .95, .72], night: [.62, .92, 1.5] };
+const radical = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; }, shift = i => [radical(i + 1, 2) - .5, radical(i + 1, 3) - .5];   // evenly spread places inside a pixel
 const inside = (ring, x, z) => { let c = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [ax, az] = ring[i], [bx, bz] = ring[j]; if (az > z !== bz > z && x < (bx - ax) * (z - az) / (bz - az) + ax) c = !c; } return c; };
 
 export class Office {
@@ -235,8 +236,11 @@ export class Office {
     this.mirror.enabled = !above && this.grow >= 1; this.mirror.camera.layers.set(this.Q.live || this.still.n > CALM ? FULL : ECHO); this.mirror.update(R, this.scene, e); R.setRenderTarget(target); R.render(this.scene, e);
   }
   #image(s, c, k) { this.#passes(() => this.images.draw(s, this.renderer, this.scene, c, k, (e, side) => { const at = e.matrixWorld.elements; this.#sort(at[12], at[14]); this.#show(e, at[12], at[14], false, side); })); }
-  /** The mirror images once more, shifted by the same part of a pixel as picture number n: in the film all of them, else one after the other. */
-  #again(n, e) { const on = this.images.slots.filter(s => s.drawn && s.weight > 0), p = this.camera.matrixWorld.elements; if (!on.length) return; for (const s of this.Q.live ? on : [on[n % on.length]]) this.#image(s, e, 1); this.#sort(p[12], p[14]); this.#show(this.camera, p[12], p[14]); }
+  /** The mirror images once more, shifted by a part of a pixel: in the film all of them by the shift of picture number n, else in turn, each with an evenly spread series of its own (every fourth shift of the common series falls into the same quarter of a pixel, and thin lights break into dashes). */
+  #again(n, e) { const on = this.images.slots.filter(s => s.drawn && s.weight > 0), p = this.camera.matrixWorld.elements; if (!on.length) return;
+    if (this.Q.live) for (const s of on) this.#image(s, e, 1);
+    else { const k = on.length, two = k > 2 ? 2 : 1, a = e.projectionMatrix.elements, x = a[8], y = a[9], R = this.renderer.domElement, [nx, ny] = shift(n); for (let i = n * two; i < (n + 1) * two; i++) { const [jx, jy] = shift(Math.floor(i / k)); a[8] = x + (jx - nx) * 2 / R.width; a[9] = y + (jy - ny) * 2 / R.height; e.projectionMatrixInverse.copy(e.projectionMatrix).invert(); this.#image(on[i % k], e, 1); } a[8] = x; a[9] = y; e.projectionMatrixInverse.copy(e.projectionMatrix).invert(); }
+    this.#sort(p[12], p[14]); this.#show(this.camera, p[12], p[14]); }
   #images(c, x, z, above) { // mirror images in glass (panes.js): walking only the toilet mirrors, at rest and in the film the best panes
     const I = this.images, n = this.still.n, draw = (s, k) => { s.fresh = true; this.#image(s, c, k); };
     if (above || this.grow < 1) return I.off(); const pick = silver => I.assign(I.choose(c, this.vis.look(c, x, z), silver));
@@ -257,7 +261,7 @@ export class Office {
       this.lens = new Lens(R); this.show = new THREE.ShaderMaterial({ uniforms: { ...this.lens.uniforms, t: { value: this.acc.texture }, uLut: U.uLut, uExposure: U.uExposure, uView: U.uView, uDither: U.uDither }, vertexShader, fragmentShader: `uniform sampler2D t; ${VIEW} ${LENS} void main() { vec2 size = vec2(textureSize(t, 0)); gl_FragColor = vec4(lens(texelFetch(t, ivec2(gl_FragCoord.xy), 0).rgb, gl_FragCoord.xy / size, size.x / size.y) + noise(), 1.); }`, depthTest: false, depthWrite: false });
     }
     for (const t of [this.acc, this.one]) if (t.width !== w || t.height !== h) t.setSize(w, h);
-    const radical = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; }, d = U.uDither.value, cam = this.flatCam ||= new THREE.Camera(); U.uDither.value = 0; this.#frame(above, radical(n + 1, 2) - .5, radical(n + 1, 3) - .5, this.one, n); U.uDither.value = d;
+    const d = U.uDither.value, cam = this.flatCam ||= new THREE.Camera(); U.uDither.value = 0; this.#frame(above, ...shift(n), this.one, n); U.uDither.value = d;
     R.autoClear = false; this.add.uniforms.k.value = 1 / (n + 1); this.quad.material = this.add; R.setRenderTarget(this.acc); R.render(this.flat, cam); R.setRenderTarget(null); if (steady) steady.rest(this.acc.texture, smooth((n + 1) / (N + 1))); else { const on = this.Q.live && !above; if (on) this.lens.look(this.acc.texture, w, h); this.lens.uniforms.uLens.value.set(...(on ? LENS_ON : [0, 0, 0])); R.autoClear = false; this.quad.material = this.show; R.render(this.flat, cam); } R.autoClear = true;
   }
 }

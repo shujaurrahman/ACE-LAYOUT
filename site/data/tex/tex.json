@@ -12,7 +12,7 @@
    "w": 2048,
    "h": 1024,
    "bytes": 140848,
-   "mark": "ef0ced46edea"
+   "mark": "f75eab1ac736"
   },
   "assets/textures/wool_fabric/color.jpg": {
    "file": "tex/wool_fabric_color.avif",
@@ -33,14 +33,14 @@
    "w": 2048,
    "h": 1024,
    "bytes": 212902,
-   "mark": "7aa99378c26b"
+   "mark": "2ed9ad6dca09"
   },
   "assets/textures/felt/color.jpg": {
    "file": "tex/felt_color.avif",
    "w": 1024,
    "h": 1024,
-   "bytes": 77103,
-   "mark": "6cabe22aef8a"
+   "bytes": 115759,
+   "mark": "288fa754e991"
   },
   "assets/art/screen_desk.jpg": {
    "file": "tex/art_screen_desk.avif",
@@ -103,14 +103,14 @@
    "w": 2048,
    "h": 1368,
    "bytes": 348501,
-   "mark": "2aeefc95bea8"
+   "mark": "26ba48824215"
   },
   "assets/textures/limestone/color_slabs.jpg": {
    "file": "tex/limestone_color_slabs.avif",
    "w": 2048,
    "h": 2048,
    "bytes": 471369,
-   "mark": "b7b1df57ae0b"
+   "mark": "5f2dcad7e06a"
   },
   "assets/props/vase_shoulder/textures/ceramic_vase_02_diff_2k.jpg": {
    "file": "tex/vase_shoulder_ceramic_vase_02_diff.avif",
@@ -151,15 +151,15 @@
    "file": "tex/boucle_b_color.avif",
    "w": 1024,
    "h": 1024,
-   "bytes": 248715,
-   "mark": "2cb7a11b8c78"
+   "bytes": 248070,
+   "mark": "b0ec24f62f8d"
   },
   "assets/textures/plaster/color.jpg": {
    "file": "tex/plaster_color.avif",
    "w": 1024,
    "h": 1024,
-   "bytes": 895,
-   "mark": "bda5417f868f"
+   "bytes": 891,
+   "mark": "e52169ff5a0c"
   },
   "assets/plants/haworthia_desk/textures/potted_plant_04_diff_2k.jpg": {
    "file": "tex/haworthia_desk_potted_plant_04_diff.avif",
@@ -180,7 +180,7 @@
    "w": 2048,
    "h": 1024,
    "bytes": 174616,
-   "mark": "ebba91ca8c25"
+   "mark": "5c726158e4ea"
   },
   "assets/textures/ceiling_tile/color.jpg": {
    "file": "tex/ceiling_tile_color.avif",
@@ -189,19 +189,26 @@
    "bytes": 5112,
    "mark": "d52191cf7834"
   },
+  "assets/textures/plaster/color_ceiling.jpg": {
+   "file": "tex/plaster_color_ceiling.avif",
+   "w": 1024,
+   "h": 1024,
+   "bytes": 852,
+   "mark": "f920b823f744"
+  },
   "assets/textures/fabric_teal/color.jpg": {
    "file": "tex/fabric_teal_color.avif",
    "w": 1024,
    "h": 1000,
-   "bytes": 117711,
-   "mark": "be7007bcee98"
+   "bytes": 141230,
+   "mark": "45381342d37c"
   },
   "assets/textures/felt/color_teal.jpg": {
    "file": "tex/felt_color_teal.avif",
    "w": 1024,
    "h": 1024,
-   "bytes": 14795,
-   "mark": "5e167b6f502b"
+   "bytes": 66999,
+   "mark": "05e69c2dde3c"
   },
   "assets/art/screen_wall.jpg": {
    "file": "tex/art_screen_wall.avif",
@@ -228,8 +235,8 @@
    "file": "tex/plaster_b_color.avif",
    "w": 1024,
    "h": 1024,
-   "bytes": 1222,
-   "mark": "a5e84991d4a5"
+   "bytes": 1106,
+   "mark": "5995b7ea7e92"
   },
   "assets/textures/rug/color.jpg": {
    "file": "tex/rug_color.avif",
@@ -257,7 +264,7 @@
    "w": 2048,
    "h": 2048,
    "bytes": 477632,
-   "mark": "a423d7f485c6"
+   "mark": "ea8d34c251ef"
   },
   "assets/textures/rug_b/color.jpg": {
    "file": "tex/rug_b_color.avif",
@@ -322,7 +329,7 @@
    "w": 2048,
    "h": 1024,
    "bytes": 153849,
-   "mark": "11e989423088"
+   "mark": "6de2b21e8db9"
   },
   "assets/textures/brushed_metal/normal_hair_fine.jpg|assets/textures/brushed_metal/rough_hair_fine.jpg": {
    "file": "tex/brushed_metal_normal_hair_fine_nr.avif",
@@ -350,7 +357,7 @@
    "w": 2048,
    "h": 1024,
    "bytes": 98647,
-   "mark": "acab400de431"
+   "mark": "802cc0deb6bc"
   },
   "assets/textures/felt/normal.jpg|assets/textures/felt/rough.jpg": {
    "file": "tex/felt_normal_nr.avif",
@@ -469,7 +476,7 @@
    "w": 2048,
    "h": 1024,
    "bytes": 140071,
-   "mark": "d94453a56256"
+   "mark": "8125d43aa12f"
   },
   "assets/textures/ceiling_tile/normal.jpg|assets/textures/ceiling_tile/rough.jpg": {
    "file": "tex/ceiling_tile_normal_nr.avif",

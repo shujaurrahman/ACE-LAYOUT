@@ -84,6 +84,7 @@ def make_material(name, d, tint=True, L=None):
         clear = N.n("BsdfTransparent", None, Color=_col([1 - (1 - v) * .5 for v in c])).outputs[0]
         if d.get("alpha", 0) > .3 or alpha:                              # frosted film: scatters, lets light through
             body = N.mix(.5, N.n("BsdfDiffuse", None, Color=_col(c)).outputs[0], N.n("BsdfTranslucent", None, Color=_col(c)).outputs[0]); sh = N.mix(alpha or d["alpha"], clear, body)
+            satin = N.mix(.55, body, N.n("BsdfRefraction", None, Color=_col(c), Roughness=.5, IOR=1.2).outputs[0]); sh = N.mix(see, sh, N.mix(.93, clear, satin))      # seen directly: satin film blurs what lies behind; for the light itself nothing changes
         else: sh = clear
         sh = N.mix(f, sh, N.n("BsdfGlossy", dict(distribution="MULTI_GGX"), Color=(1, 1, 1, 1), Roughness=float(d.get("rough", .02)) if d.get("alpha", 0) < .3 else .25).outputs[0])
     else:
@@ -309,7 +310,7 @@ def setup_render(samples=64, L=None, texture_limit="2048", denoise=True):
         try: setattr(c, k, v)
         except (AttributeError, TypeError) as e: print("  setting not taken:", k, e)
     if texture_limit: s.render.use_simplify = True; s.render.simplify_subdivision_render = 6; c.texture_limit_render = texture_limit
-    v = s.view_settings; v.view_transform = L["view"]; v.look = L["look"]; v.gamma = 1; s.display_settings.display_device = "sRGB"; s.render.image_settings.file_format = "PNG"; s.render.resolution_percentage = 100
+    v = s.view_settings; v.view_transform = L["view"]; v.look = L["look"]; v.gamma = 1; v.use_white_balance = True; v.white_balance_temperature = 6150; s.display_settings.display_device = "sRGB"; s.render.image_settings.file_format = "PNG"; s.render.resolution_percentage = 100
 
 
 def set_camera(eye, look_at, hfov=65, shift=0., size=(1280, 720), level=False):

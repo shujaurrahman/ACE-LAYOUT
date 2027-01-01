@@ -34,3 +34,6 @@ What gave it away most often, and what is done about it:
 | 3 | 0.50 % | 22.80 % | 6.24 | 8.04 | 11 of 12 | live sun, clear landscape, reception ceiling, 128-sample light, smears taken out, closed stair well |
 | 4 | 0.50 % | 18.74 % | 6.77 | 8.26 | 11 of 12 | new light calculation with finer contact shadows; sun shadows without steps; leaves turned up; rounder parts; veneer without seam; softer sun, brightness per room; new picture on the wall screens |
 | 5 | 0.50 % | 16.68 % | 6.73 | 7.97 | 11 of 12 | New outside view on all sides, crown-cut veneer, open pores in the stone, polished floors, lighter privacy bands, cap on the sun highlight |
+| 6 | 0.50 % | 18.15 % | 6.83 | 8.23 | 11 of 12 | own cut of veneer for every board and rib, calmer grain, lighter booths, calmer wall screen, sharper view, faint window reflections (state of the hand-over) |
+| 7 | 0.50 % | 18.15 % | 6.46 | 7.86 | 11 of 12 | woven mix in cloth and felt, calmer desk polish and window reflections, lifted blacks, brighter view outside, own cut for the brand wall's slabs |
+| 8 | 0.50 % | 27.07 % | 5.86 | 8.03 | 11 of 12 | whiter walls, smooth ceiling paint, satin film on the glass, duller leaves, visible weave on the chair mesh, lifted blacks |

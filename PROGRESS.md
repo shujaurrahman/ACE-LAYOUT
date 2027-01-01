@@ -79,3 +79,6 @@ node web/film/record.mjs tour|highlight OUT.mp4 [--tall] [--samples=8] [--only=P
 - 1 January, 18:07: light calculation done (37 min). Critic round 4: look delta 18.74 %. Version 2 pushed to ACE-LAYOUT at 18:16. Flicker: moving 0.37 %, standing 0.20 % of the picture (before 0.70 and 0.39).
 - 1 January, 18:27: new outside view, crown-cut veneer, pores in the stone, polished floors, lighter privacy bands, no burnt desk. Critic round 5 (the last) started.
 - 1 January, 18:45: critic round 5: look delta 16.68 % (ours 6.73, benchmark 7.97). Last improvement without a new light calculation: every board and rib has its own cut of veneer (`tools/own_cut.py`), calmer grain, lighter teal cloth, calmer wall screen, sharper view, faint reflections in the windows. Next: stills, films, `office.blend`, the six tests, report, push.
+- 1 January, 18:48: version 3 pushed to ACE-LAYOUT. Critic round 6: 18.15 % (ours 6.83, benchmark 8.23).
+- 1 January, 19:10: critic round 7: 18.15 % (ours 6.46, benchmark 7.86). Rounds 6 and 7 together gain nothing over round 5: stop rule of section 9 reached.
+- 1 January, 19:25: look fixes after round 7 (see `NOTES.md`), 12 views shot again, round 8 and the 12 final stills started. Next: films, final tests, report, push.

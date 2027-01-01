@@ -1,7 +1,7 @@
 {
  "plant_anthurium_leaf": {
   "color": "#37431F",
-  "rough": 0.44,
+  "rough": 0.62,
   "kind": "leaf",
   "cut": true,
   "use": "scanned object plant_anthurium_leaf",
@@ -19,7 +19,7 @@
  },
  "plant_calathea_leaf": {
   "color": "#454E2D",
-  "rough": 0.43,
+  "rough": 0.62,
   "kind": "leaf",
   "cut": true,
   "use": "scanned object plant_calathea_leaf",
@@ -37,7 +37,7 @@
  },
  "plant_fern_leaf": {
   "color": "#4B5B23",
-  "rough": 0.64,
+  "rough": 0.62,
   "kind": "leaf",
   "cut": true,
   "use": "scanned object plant_fern_leaf",
@@ -89,7 +89,7 @@
  },
  "plant_pachira_leaf": {
   "color": "#3F5220",
-  "rough": 0.47,
+  "rough": 0.62,
   "kind": "leaf",
   "cut": true,
   "use": "scanned object plant_pachira_leaf",
@@ -107,7 +107,7 @@
  },
  "plant_syngonium_leaf": {
   "color": "#6C864E",
-  "rough": 0.39,
+  "rough": 0.62,
   "kind": "leaf",
   "cut": true,
   "use": "scanned object plant_syngonium_leaf",

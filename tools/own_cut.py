@@ -3,7 +3,8 @@ Only the place in the wood picture changes, never the geometry. Used by tools/ex
 import zlib
 import numpy as np
 
-WOOD = ("oak_smoked", "oak_light", "oak_table"); SIZE = np.array([2.4, 1.2])
+WOOD = ("oak_smoked", "oak_light", "oak_table", "stone_brand")      # and the slabs of the brand wall: no two are cut alike
+SIZE = np.array([2.4, 1.2])
 
 
 def _join(n, a, b):

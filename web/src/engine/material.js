@@ -177,8 +177,8 @@ void main() {
   #endif
   vec3 V = normalize(cameraPosition - vP), middle = roomLight(G, vRoom); float here = lum(middle);
   #ifdef LEAF                                        // a third of the light goes through the leaf
-    vec3 other = light * clamp(lum(roomLight(-G, vRoom)) / max(here, 1e-4), .35, 2.5); if (!gl_FrontFacing) { vec3 t = light; light = other; other = t; }
-    light = light * .68 + other * .32 * vec3(1.15, 1.2, .8);
+    vec3 other = light * clamp(lum(roomLight(-G, vRoom)) / max(here, 1e-4), .35, 1.7); if (!gl_FrontFacing) { vec3 t = light; light = other; other = t; }
+    light = light * .68 + other * .32 * vec3(1.1, 1.12, .85);
   #endif
   float occ = mix(1., clamp(lum(light) / max(here, 1e-4), 0., 1.), smoothstep(0., .5, rough));    // the probe stands in the middle of the room: darker under desks
   #ifdef NR                                          // relief under the light of this room
@@ -243,7 +243,7 @@ void main() {
   float c = clamp(dot(V, N), .01, 1.), t = sqrt(1. - (1. - c * c) / 2.3104), rs = (c - 1.52 * t) / (c + 1.52 * t), rp = (t - 1.52 * c) / (t + 1.52 * c), F = .5 * (rs * rs + rp * rp);
   vec3 a = pow(vec3(.88, .935, .915), vec3(1. / t)), T = (1. - F) * (1. - F) * a / (1. - F * F * a * a), R = F + F * a * T, L = R * paneLook(vP, N, look(here, reflect(-V, N), there > 250. ? mix(4., 2.5, uWindow) : 2.5)), behind = max(look(there, -V, 1.5), vec3(.004));
   #ifdef COVER
-    float film = texture2D(uCover, vUv).r; L = mix(L, .9 * vLight + .03 * look(here, reflect(-V, N), 2.5), film); T *= 1. - film;
+    float film = min(texture2D(uCover, vUv).r * 1.7, .93); L = mix(L, .3 * vLight + 1.15 * look(there, -V, 1.8), film); T *= 1. - film;      // satin film: only soft colours of the room behind come through
   #endif
   L *= there > 250. ? uWindow : .65; // inner panes: seen as through the polarising filter that interior photographers use. Windows: the sky is shown darker than it is, like a photographer's blended picture, so the room's image in the window pane goes down with it
   vec3 b1 = behind * .5, b2 = behind * 2., d1 = show(b1), d2 = show(b2), e1 = show(b1 * T + L), e2 = show(b2 * T + L); float k = clamp(dot((e2 - e1) / max(d2 - d1, vec3(1e-3)), vec3(.3, .4, .3)), 0., 1.);

@@ -64,7 +64,28 @@ def veneer(f, leaf, grain, seed=1, pore=.085):
     b = crowns(endless(load(f)), seed); b = b * (1 - pore * pores(b.shape[:2], seed))[..., None]; row = b.mean(1, keepdims=True); slow = soft(row, 12, axis=0, mode="wrap"); m = b.mean((0, 1), np.float64).astype(np.float32); save(f, m + (slow - m) * leaf + (b - slow) * grain, b)
 
 
+def grain(shape, seed, sizes):
+    """Seamless noise, mean 0, spread 1: sizes = {radius in pixels: weight}."""
+    r = np.random.default_rng(seed); y, x = np.meshgrid(np.fft.fftfreq(shape[0]), np.fft.rfftfreq(shape[1]), indexing="ij"); f = x * x + y * y; n = np.zeros(shape)
+    for s, w in sizes.items(): a = np.fft.irfft2(np.fft.rfft2(r.standard_normal(shape)) * np.exp(-2 * np.pi ** 2 * s * s * f) * (1 - np.exp(-2 * np.pi ** 2 * (4 * s) ** 2 * f)), shape); n += w * a / a.std()
+    return (n / n.std()).astype(np.float32)
+
+
+def melange(f, seed, much, sizes, calm=0):
+    """Spun cloth is never one colour: light and dark fibres lie side by side. calm takes out streaks that run down the picture like wood grain."""
+    b = load(f); a = b.copy()
+    if calm: a -= calm * (soft(a, 90, axis=0, mode="wrap") - soft(soft(a, 90, axis=0, mode="wrap"), 90, axis=1, mode="wrap"))
+    n = grain(a.shape[:2], seed, sizes); save(f, a * np.exp(much * np.clip(n, -2.6, 2.6))[..., None], b)
+
+
+def smooth(f, to, much, wide):
+    """Painted walls and ceilings of a finished office: the trowel's wide clouds go, the fine grain stays."""
+    b = load(f); mean = b.mean((0, 1)); a = b - much * (soft(soft(b, wide, axis=0, mode="wrap"), wide, axis=1, mode="wrap") - mean); save(to, a, b)
+
+
 if __name__ == "__main__":
+    melange("felt/color_teal.jpg", 11, .085, {2: 1, 5: .9, 11: .5}); melange("felt/color.jpg", 12, .05, {2: 1, 5: .9, 11: .5}); melange("boucle_b/color.jpg", 13, .035, {4: 1, 9: .8}, .8)
+    melange("fabric_teal/color.jpg", 14, .06, {3: 1, 8: .8}); smooth("plaster/color.jpg", "plaster/color.jpg", .6, 12); smooth("plaster_b/color.jpg", "plaster_b/color.jpg", .6, 12); smooth("plaster/color.jpg", "plaster/color_ceiling.jpg", .9, 6)
     slabs("limestone/color_slabs.jpg", 4); slabs("limestone/color_slabs_entry.jpg", 9)
     travertine("stone_slab/color_vein.jpg")
     veneer("oak_smoked/color_veneer.jpg", 1.3, 1.1, 1); veneer("oak_light/color_veneer.jpg", 1.3, 1.15, 2, .06); veneer("oak_light_b/color_veneer.jpg", 1.3, 1.2, 3, .06)

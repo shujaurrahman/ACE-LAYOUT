@@ -84,3 +84,4 @@ node web/film/record.mjs tour|highlight OUT.mp4 [--tall] [--samples=8] [--only=P
 - 1 January, 20:30: all six tests of section 10 passed on the final data, numbers in `deliver/REPORT.md`. Walkthrough packed: 75.6 MB.
 - 1 January, 20:31: version 4 pushed to ACE-LAYOUT.
 - 1 January, 20:34 to 20:54: films recorded picture by picture: `highlight_16x9.mp4` and `highlight_9x16.mp4` (79.5 s each), `tour_1080p.mp4` (273 s). The portrait film was recorded twice, because the reception shots cut off the company name; `web/film/shots.json` now has its own camera for the tall format.
+- 1 January, 21:04: tests 1 to 3 run once more, tests 4 (phone size, without the long door check), 5 and 6 on the packed site: all pass.

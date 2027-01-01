@@ -1,0 +1,40 @@
+<!doctype html><meta charset="utf-8"><title>05 room probes</title><link rel="icon" href="data:,">
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+<script type="module">
+// Box projected room probes against a path traced ground truth, capture times, and one probe array for meshes merged over rooms.
+// ?view=ref|none|box|array shows one picture, ?view=sheet all four (add &clean to hide the numbers, &quick to skip the timing, &cam=B)
+import * as THREE from 'three';
+import { TestRoom, ROOMS } from './lib/testroom.js';
+import { RoomProbes } from './lib/room-probes.js';
+import { bake, setLight, LIGHT } from './lib/baked-material.js';
+import { makeRenderer, renderFloat, measure, r, finish } from './lib/lab.js';
+const q = new URLSearchParams( location.search ), view = q.get( 'view' ), quick = q.has( 'quick' ), W = 960, H = 540, out = {}, V = a => new THREE.Vector3( ...a );
+const renderer = makeRenderer( { w: W, h: H, antialias: true, preserveDrawingBuffer: true } ), gl = renderer.getContext(), px1 = new Uint8Array( 4 ), sync = () => gl.readPixels( 0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px1 ); renderer.toneMapping = THREE.AgXToneMapping; renderer.toneMappingExposure = + ( q.get( 'ev' ) || .55 );
+const room = new TestRoom( renderer ); let t = performance.now(); const day = room.bake( 'day' ), lamps = room.bake( 'lamps' ); sync(); out.test_bake_ms = r( performance.now() - t, 0 );
+const scene = new THREE.Scene(); scene.background = new THREE.Color( 0 ); scene.add( room.group ); setLight( 1, 1 );
+const rooms = Object.entries( ROOMS ).map( ( [ name, b ] ) => ( { name, min: V( b.min ), max: V( b.max ), position: V( [ ( b.min[ 0 ] + b.max[ 0 ] ) / 2, 1.4, ( b.min[ 2 ] + b.max[ 2 ] ) / 2 ] ) } ) );
+const camera = new THREE.PerspectiveCamera( 62, W / H, .05, 60 ); camera.position.set( 7.3, 1.55, 5.5 ); camera.lookAt( 2.2, .75, .9 ); if ( q.get( 'cam' ) === 'B' ) { camera.position.set( 12.4, 1.55, 5.4 ); camera.lookAt( 8.2, .7, 1.6 ); } camera.updateMatrixWorld();
+const roomOf = m => m.name[ 0 ] === 'A' ? 0 : 1, all = f => Object.values( room.meshes ).forEach( f );
+
+// ---- capture times: cube = six views of the baked scene, prefilter = PMREMGenerator.fromCubemap into the existing target
+if ( ! quick ) { out.capture = {}; for ( const size of [ 128, 256, 512 ] ) { const p = new RoomProbes( renderer, scene, rooms.map( x => ( { ...x } ) ), { size } ); all( m => bake( m.material, { day, lamps, room: p.rooms[ roomOf( m ) ] } ) ); p.captureAll( 1 );
+	const cube = await measure( renderer, () => { p.camera.position.copy( p.rooms[ 0 ].position ); p.camera.update( renderer, scene ); }, { n: 6, batches: 9, warm: 3, target: p.cube } ), filter = await measure( renderer, () => p.pmrem.fromCubemap( p.cube.texture, p.rooms[ 0 ].target ), { n: 6, batches: 9, warm: 3, target: p.rooms[ 0 ].target } ), tot = await measure( renderer, () => p.capture( 0 ), { n: 6, batches: 9, warm: 3, target: p.rooms[ 0 ].target } );
+	out.capture[ size ] = { total_wall_ms: tot.wall_ms, total_gpu_min_ms: tot.gpu_min_ms, total_cpu_ms: tot.cpu_ms, cube_wall_ms: cube.wall_ms, prefilter_wall_ms: filter.wall_ms, single_blocking_ms: ( await measure( renderer, () => p.capture( 0 ), { n: 1, batches: 15, warm: 1, target: p.rooms[ 0 ].target } ) ).wall_median_ms, pmrem_face: p.rooms[ 0 ].target.width, MB_per_room: r( 6 * p.rooms[ 0 ].target.width ** 2 * 8 * 1.333 / 1048576, 1 ) }; p.dispose(); } }
+
+// ---- pictures and error on the floor and on all surfaces, luminance as display code after sRGB with exposure
+const probes = new RoomProbes( renderer, scene, rooms, { size: 256, array: true } );
+const setup = { none: () => all( m => { bake( m.material, { day, lamps } ); m.material.envMap = rooms[ roomOf( m ) ].texture; } ), box: () => all( m => bake( m.material, { day, lamps, room: rooms[ roomOf( m ) ] } ) ), array: () => all( m => bake( m.material, { day, lamps, roomArray: probes.array } ) ) };
+setup.box(); probes.captureAll( 2 );
+if ( ! quick ) { const c = await measure( renderer, () => probes.capture( 0 ), { n: 6, batches: 9, warm: 3, target: probes.array.target } ); out.capture_with_array_copy_wall_ms = c.wall_ms; }
+t = performance.now(); const ref = room.reference( camera, W, H, { passes: + ( q.get( 'passes' ) || 96 ), spp: 4 } ); out.reference_ms = r( performance.now() - t, 0 );
+const mask = ( () => { const keep = new Map(); room.group.children.forEach( m => { keep.set( m, m.material ); m.material = new THREE.MeshBasicMaterial( { color: m.name.endsWith( 'stone' ) ? 0xffffff : 0x000000 } ); } ); const p = renderFloat( renderer, scene, camera, W, H ); keep.forEach( ( v, m ) => m.material = v ); return p; } )();
+const code = l => { l = Math.min( 1, l * .55 ); return 255 * ( l <= .0031308 ? 12.92 * l : 1.055 * l ** ( 1 / 2.4 ) - .055 ); }, lum = ( p, i ) => .2126 * p[ i ] + .7152 * p[ i + 1 ] + .0722 * p[ i + 2 ];
+out.error = {}; LIGHT.uDither.value = 0;
+for ( const [ k, norm ] of [ [ 'none', 0 ], [ 'none', 1 ], [ 'box', 0 ], [ 'box', 1 ], [ 'array', 1 ], [ 'box', 1 ] ] ) { setup[ k ](); LIGHT.uProbeNormalise.value = norm; const p = renderFloat( renderer, scene, camera, W, H ); let f = 0, nf = 0, a = 0, na = 0, bias = 0; for ( let i = 0; i < p.length; i += 4 ) { const e = code( lum( p, i ) ) - code( lum( ref, i ) ); if ( mask[ i ] > .5 ) { f += e * e; nf ++; bias += e; } else { a += e * e; na ++; } } out.error[ k + ( norm ? '_normalised' : '' ) ] = { floor_rms_codes: r( Math.sqrt( f / nf ), 2 ), floor_bias: r( bias / nf, 2 ), rest_rms_codes: r( Math.sqrt( a / na ), 2 ) }; }
+LIGHT.uDither.value = 1; LIGHT.uProbeNormalise.value = 1;
+if ( ! quick ) { renderer.setSize( 1600, 900 ); out.frame_cost_1600x900 = {}; for ( const k of [ 'none', 'box', 'array' ] ) { setup[ k ](); const c = await measure( renderer, () => renderer.render( scene, camera ) ); out.frame_cost_1600x900[ k ] = { wall_ms: c.wall_ms, gpu_min_ms: c.gpu_min_ms }; } renderer.setSize( W, H ); }
+const draw = { ref: () => { for ( let i = 0; i < ref.length; i ++ ) if ( ! ( ref[ i ] >= 0 ) ) ref[ i ] = 0; const tx = new THREE.DataTexture( ref, W, H, THREE.RGBAFormat, THREE.FloatType ); tx.needsUpdate = true; const s = new THREE.Scene(), m = new THREE.Mesh( new THREE.PlaneGeometry( 2, 2 ), new THREE.MeshBasicMaterial( { map: tx } ) ); s.add( m ); renderer.render( s, new THREE.OrthographicCamera( - 1, 1, 1, - 1, - 1, 1 ) ); } };
+for ( const k in setup ) draw[ k ] = () => { setup[ k ](); LIGHT.uProbeNormalise.value = q.has( 'raw' ) ? 0 : 1; renderer.render( scene, camera ); };
+if ( view === 'sheet' ) { renderer.setSize( 2 * W, 2 * H ); renderer.setScissorTest( true ); [ 'ref', 'none', 'box', 'array' ].forEach( ( k, i ) => { const b = [ ( i % 2 ) * W, i < 2 ? H : 0, W, H ]; renderer.setViewport( ...b ); renderer.setScissor( ...b ); draw[ k ](); } ); } else draw[ view || 'box' ]();
+out.gl_error = gl.getError(); finish( out );
+</script>

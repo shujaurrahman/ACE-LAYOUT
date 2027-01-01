@@ -1,0 +1,247 @@
+// The picture of the office: loads the baked pieces, draws them, moves doors and light. Interface: web/ENGINE.md. Nothing here decides where the visitor goes (pilot.js).
+import * as THREE from 'three';
+import { U, VIEW, SKY, viewTable } from './engine/shared.js';
+import { surface, glass, roomDefines } from './engine/material.js';
+import { unpack, geometry, joined, picture, seatLight } from './engine/data.js';
+import { LightmapLoader } from './engine/lightmaps.js';
+import { FloorMirror } from './engine/mirror.js';
+import { PaneMirrors, panePlanes } from './engine/panes.js';
+import { RoomProbes } from './engine/probes.js';
+import { PlanVisibility, before } from './engine/visibility.js';
+import { AutoPixelRatio, screenPeriod } from './engine/pace.js';
+
+const V = (...a) => new THREE.Vector3(...a), CUT = 2.695, MAIN = 0, ECHO = 1, PROBE = 2, PANE = 3, FULL = 4, CALM = 18, NEAR = 4.5, MID = 10, smooth = t => t * t * (3 - 2 * t), clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const QUALITY = {
+  desktop: { ratio: 1.5, mirror: .5, taps: 1, near: 1, anisotropy: 8, still: 16 }, film: { ratio: 2, mirror: 1, taps: 3, near: 99, anisotropy: 16, still: 32, live: true },
+  phone: { ratio: 1.5, mirror: .34, taps: 0, near: .5, anisotropy: 4, still: 8, small: true },
+};
+// Strength of the two bakes per time of day. Day keeps the lamps a little lower; evening and night tint what is left of the daylight.
+const TINT = { day: [1, 1, 1], sunset: [1.28, .95, .72], night: [.62, .92, 1.5] };
+const inside = (ring, x, z) => { let c = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [ax, az] = ring[i], [bx, bz] = ring[j]; if (az > z !== bz > z && x < (bx - ax) * (z - az) / (bz - az) + ax) c = !c; } return c; };
+
+export class Office {
+  constructor(canvas, { data = 'data/', quality = 'auto' } = {}) {
+    if (quality === 'auto') quality = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 820 ? 'phone' : 'desktop';
+    Object.assign(this, { canvas, data, base: data, quality, Q: QUALITY[quality], time: 'day', movers: [], listeners: {}, across: 84, planView: false, grow: 1, stats: { calls: 0, triangles: 0, ms: 0, ratio: 1 } });
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, stencil: false, powerPreference: 'high-performance' }); this.renderer.info.autoReset = false; this.renderer.autoClear = true; this.renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
+    this.scene = new THREE.Scene(); this.scene.matrixWorldAutoUpdate = false; this.camera = new THREE.PerspectiveCamera(60, 1, .05, 120); this.camera.rotation.order = 'YXZ'; this.eye = new THREE.PerspectiveCamera(); this.eye.matrixAutoUpdate = this.eye.matrixWorldAutoUpdate = false;
+    this.items = []; this.joins = []; this.covers = []; this.panes = []; this.clock = { from: null, to: null, t: 1, span: 1 }; this.ev = null; this.still = { n: 0, key: '' };
+  }
+  on(n, f) { (this.listeners[n] ||= []).push(f); return () => { this.listeners[n] = this.listeners[n].filter(g => g !== f); }; }
+  emit(n, v) { for (const f of this.listeners[n] || []) f(v); }
+
+  // ------------------------------------------------------------------ loading
+  async load(progress = () => {}) {
+    const D = this.base, json = async f => (await fetch(D + f)).json(), q = this.Q; let loaded = 0, total = 1, step = 'plan'; const tell = (b, s) => { loaded += b; step = s || step; progress({ loaded: Math.min(loaded, total), total, step }); }; tell(0, 'plan');
+    const [S, P, sky, view] = await Promise.all([json('scene.json'), json('plan.json'), json('sky/sky.json'), fetch(D + 'view.bin').then(r => r.arrayBuffer())]); this.model = S; this.plan = P; viewTable(view);
+    const pics = new Map(); S.materials.forEach(m => { for (const k of ['color', 'nr', 'cover']) if (m[k]) pics.set(m[k], { srgb: k === 'color', repeat: k !== 'cover' || !/glass_band/.test(m[k]) }); });
+    const LM = 9e5, TEX = 2e5, lm = q.small ? LM / 3 : LM; total = Object.values(S.files).reduce((a, f) => a + f.packed, 0) + S.zones.length * 2 * lm + pics.size * TEX + 1.3e6;
+    const R = S.rooms; roomDefines.ROOM_COUNT = R.length; roomDefines.ROOM_LEVELS = 6; U.uRoomPos.value = R.map(r => V(...r.at)); U.uRoomMin.value = R.map(r => V(...r.min)); U.uRoomMax.value = R.map(r => V(...r.max));
+    const loader = new LightmapLoader(4), files = {}, tex = {}, maps = []; this.sky = {};
+    await Promise.all([
+      ...Object.entries(S.files).map(async ([k, f]) => { files[k] = await unpack(D + f.file); tell(f.packed, 'rooms'); }),
+      ...[...pics].map(async ([f, o]) => { tex[f] = await picture(D + f, { ...o, half: q.small, anisotropy: q.anisotropy }); tell(TEX, 'materials'); }),
+      ...S.zones.map(async (z, i) => { const [day, lamps] = await Promise.all(['day', 'lamps'].map(k => loader.load(D + z[q.small ? 'small_' + k : k]).then(t => { tell(lm, 'light'); return t; }))); maps[i] = { day, lamps }; }),
+      ...Object.entries(sky).map(async ([k, s]) => { const t = await loader.load(D + (q.small ? s.small : s.file)); U.uSkyBand.value.set(...s.band); t.wrapS = THREE.RepeatWrapping; t.needsUpdate = true; this.sky[k] = { tex: t, gain: S.look.sky.seen * S.look.states[k].seen * Math.PI / s.mean }; tell(4.2e5); }),
+    ]);
+    loader.dispose(); tell(0, 'building'); await new Promise(r => setTimeout(r));
+    this.#light(); this.#pieces(files, tex, maps); this.images = new PaneMirrors(panePlanes(this.panes), PANE); this.#doors(); this.#seats(files, tex); this.#background(tex); this.#closures(); await this.#drawing();
+    this.probes = new RoomProbes(this.renderer, this.scene, R.map(r => ({ name: r.id, min: V(...r.min), max: V(...r.max), position: V(...r.at) })), { size: q.small ? 128 : 256, layer: PROBE, array: true }); U.uRooms.value = this.probes.array.texture;
+    this.probes.before = i => { U.uExposure.value = 2 ** this.#roomEv(i); this.#sort(R[i].at[0], R[i].at[2]); this.#show(null, R[i].at[0], R[i].at[2]); };
+    this.resize(); await this.renderer.compileAsync(this.scene, this.camera); this.#passes(() => this.probes.captureAll(2));
+    this.period = await screenPeriod(); this.pace = new AutoPixelRatio(this.renderer, { max: q.ratio, period: this.period, onChange: r => { this.stats.ratio = r; } }); this.stats.ratio = this.pace.ratio; this.resize(); this.ready = true; loaded = total; tell(0, 'ready');
+  }
+  #light() { // which cell and which reflection room lies under a point, 10 cm grid
+    const C = this.model.cells, b = C.flatMap(c => c.ring), x0 = Math.min(...b.map(p => p[0])), z0 = Math.min(...b.map(p => p[1])), nx = Math.ceil((Math.max(...b.map(p => p[0])) - x0) * 10) + 1, nz = Math.ceil((Math.max(...b.map(p => p[1])) - z0) * 10) + 1, g = new Int16Array(nx * nz).fill(-1);
+    C.forEach((c, k) => { const xs = c.ring.map(p => p[0]), zs = c.ring.map(p => p[1]); for (let j = Math.floor((Math.min(...zs) - z0) * 10); j <= (Math.max(...zs) - z0) * 10; j++) for (let i = Math.floor((Math.min(...xs) - x0) * 10); i <= (Math.max(...xs) - x0) * 10; i++) if (i >= 0 && j >= 0 && inside(c.ring, x0 + (i + .5) / 10, z0 + (j + .5) / 10)) g[j * nx + i] = c.room; });
+    this.cellRoom = (x, z) => { const i = Math.floor((x - x0) * 10), j = Math.floor((z - z0) * 10); return i < 0 || j < 0 || i >= nx || j >= nz ? -1 : g[j * nx + i]; }; this.#state('day');
+  }
+  #pieces(files, tex, maps) {
+    const S = this.model, { at, step } = S.grid, matrix = new THREE.Matrix4().makeTranslation(...at).scale(V(step, step, step)), made = new Map(), q = this.Q; this.materials = made;
+    this.mirror = new FloorMirror({ height: 0, scale: q.mirror, layer: ECHO }); this.mirror.floors = []; const same = new Map(), fix = m => { m.matrixAutoUpdate = m.matrixWorldAutoUpdate = false; m.matrix.copy(matrix); m.matrixWorld.copy(matrix); this.scene.add(m); return m; };
+    for (const c of S.chunks) {
+      const set = c.mat == null ? null : S.materials[c.mat], lit = 'day' in c.at || 'uv1' in c.at, key = [c.form, c.mat ?? '', 'uv1' in c.at ? c.zone : lit ? 'v' : 'n', c.movers ? 1 : 0, c.mirror ? 1 : 0, c.plan ? 1 : 0].join('|');
+      if (!made.has(key)) { const m = { maps: set ? { color: tex[set.color], nr: tex[set.nr], cover: tex[set.cover] } : {}, set, mover: !!c.movers }; made.set(key, c.form === 'glass' ? glass({ ...m, lit }) : surface({ ...m, form: c.form, unlit: !lit && (c.plan ? 1.25 : .3), lights: 'uv1' in c.at ? maps[c.zone] : null, mirror: c.mirror ? this.mirror : null, taps: q.taps })); }
+      const geo = geometry(files[c.file], c, at, step), leaf = set?.kind === 'leaf', pane = c.form === 'glass';
+      const layers = m => { // which pictures a piece belongs to. An echo is the coarse copy of a region: only for the floor's image while walking and for the reflection pictures of the rooms
+        if (c.echo) { m.layers.set(ECHO); m.layers.enable(PROBE); return m; }
+        m.layers.enable(PANE); if (!c.mirror && !leaf) m.layers.enable(FULL); if (c.movers || (pane && set?.name !== 'glass')) m.layers.enable(ECHO); if (c.mirror || c.movers || pane || leaf) m.layers.enable(PROBE); return m;
+      };
+      if (c.mirror) for (const r of c.rects) this.mirror.floors.push(new THREE.Box3(V(r[0], -.02, r[1]), V(r[2], .02, r[3])));
+      if (c.plan || pane) { // glass stays pane by pane, it is drawn from back to front
+        const mesh = fix(new THREE.Mesh(geo, made.get(key))); mesh.frustumCulled = !c.movers; mesh.userData = { c, key };
+        if (c.plan) { mesh.visible = false; this.covers.push(mesh); } else { layers(mesh); this.panes.push(mesh); if (c.rects) this.items.push({ object: mesh, rects: c.rects }); } continue;
+      }
+      const name = key + (c.echo ? '|echo' : ''); if (!same.has(name)) same.set(name, { key, set, layers, list: [], parts: [] }); const s = same.get(name); s.list.push(c); s.parts.push(geo);
+    }
+    for (const { key, set, layers, list, parts } of same.values()) { // everything with one surface is one drawing command for the whole floor; #show names the pieces in view
+      const { geometry: geo, first } = joined(parts), mesh = layers(fix(new THREE.Mesh(geo, made.get(key)))), n = list.length; mesh.frustumCulled = false; if (set?.cover) mesh.renderOrder = -1000;
+      Object.assign(mesh, { isBatchedMesh: true, _colorsTexture: null, _multiDrawInstances: null, _multiDrawStarts: new Int32Array(n), _multiDrawCounts: new Int32Array(n), _multiDrawCount: 0 }); mesh.userData = { key, size: geo.index.array.BYTES_PER_ELEMENT }; this.joins.push(mesh);
+      list.forEach((c, i) => this.items.push({ join: mesh, rects: c.rects || [[-99, -99, 99, 99]], ceiling: !!c.ceiling, whole: [first[i], c.i], lod: c.lod?.map(([a, b]) => [a + first[i], b]) }));
+    }
+    const rect = r => { const xs = r.map(p => p[0]), zs = r.map(p => p[1]), b = [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)]; return r.length === 4 && r.every(p => (Math.abs(p[0] - b[0]) < .002 || Math.abs(p[0] - b[2]) < .002) && (Math.abs(p[1] - b[1]) < .002 || Math.abs(p[1] - b[3]) < .002)) ? b : null; };
+    this.opaque = this.plan.solids.filter(s => ['wall', 'column', 'shaft'].includes(s.kind) && s.y0 < .05 && s.y1 > 2.6).map(s => rect(s.ring)).filter(Boolean); this.vis = new PlanVisibility(this.opaque);
+  }
+  #doors() {
+    const M = this.model.movers, P = this.plan; this.table = new Float32Array(M.length * 16); const t = new THREE.DataTexture(this.table, 4, M.length, THREE.RGBAFormat, THREE.FloatType); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; U.uMovers.value = t; this.inverse = M.map(() => new THREE.Matrix4());
+    const groups = new Map(); M.forEach((m, i) => { const d = /^(D\d+)_LEAF/.exec(m.name)?.[1], l = /^Lift (\d)/.exec(m.name)?.[1], id = d || (l && 'LIFT-0' + l) || m.thing; if (!groups.has(id)) groups.set(id, []); groups.get(id).push(i); });
+    for (const [id, parts] of groups) {
+      const m = M[parts[0]], door = P.doors.find(d => d.id === id), lift = P.lifts.find(d => d.id === id), b = new THREE.Box3(); parts.forEach(i => b.union(new THREE.Box3(V(...M[i].box.slice(0, 3)), V(...M[i].box.slice(3))))); const c = b.getCenter(V()), rest = door?.rest ?? lift?.rest ?? m.rest;
+      const kind = door ? 'door' : lift ? 'lift' : m.name === 'Drawer' ? 'drawer' : 'cabinet', r = door ? [(door.opening[0] + door.opening[2]) / 2, 1.05, (door.opening[1] + door.opening[3]) / 2] : c.toArray();
+      const g = { id, kind, room: door ? door.rooms[0] : lift ? 'LIFT-LOBBY' : this.roomAt(c.x, c.z), name: door ? door.leads : m.name === 'CONF_TV_DOOR' ? 'TV cabinet' : m.name, at: r, open: rest, target: rest };
+      Object.defineProperties(g, { parts: { value: parts }, speed: { value: 0, writable: true }, wall: { value: door && !['glass', 'double'].includes(door.kind) ? door.opening : null } }); this.movers.push(g); parts.forEach(i => { M[i].group = g; }); this.#place(g);
+    }
+    this.#walls();
+  }
+  #place(g) { // opening 0 .. 1 -> one row of the movers' table: turned or shifted position, and the opening for the baked light
+    const a = new THREE.Matrix4(), b = new THREE.Matrix4(); for (const i of g.parts) {
+      const m = this.model.movers[i], o = g.open; if (m.type === 'hinge') a.makeTranslation(...m.at).multiply(b.makeRotationAxis(V(...m.axis), m.turn * o)).multiply(b.makeTranslation(-m.at[0], -m.at[1], -m.at[2])); else a.makeTranslation(m.by[0] * o, m.by[1] * o, m.by[2] * o);
+      const e = a.elements; this.table.set([e[0], e[4], e[8], e[12], e[1], e[5], e[9], e[13], e[2], e[6], e[10], e[14], o, 0, 0, 0], i * 16); this.inverse[i].copy(a).invert(); this.images.moved(i, a, g.open === g.target);
+    }
+    U.uMovers.value.needsUpdate = true;
+  }
+  #walls() { const key = this.movers.filter(m => m.wall && m.open < .01).map(m => m.id).join(); if (key === this.shut) return; this.shut = key; this.vis.walls = [...this.opaque, ...this.movers.filter(m => m.wall && m.open < .01).map(m => m.wall)].map(w => [w[0] - .001, w[1] - .001, w[2] + .001, w[3] + .001]); }
+  #seats(files, tex) { // chairs and sofas: one model, many places; fine near the visitor, light copies far away, in the floor and in the reflection pictures
+    const S = this.model; U.uSeatLight.value = seatLight(files[S.seatlight.file], S.seatlight); this.chairs = []; const made = new Map(), M = new THREE.Matrix4(), one = new THREE.Matrix4();
+    const mat = p => { const k = p.form + '|' + (p.mat ?? ''); if (!made.has(k)) { const s = p.mat == null ? null : S.materials[p.mat]; made.set(k, surface({ form: p.form, set: s, maps: s ? { color: tex[s.color], nr: tex[s.nr], cover: tex[s.cover] } : {} })); } return made.get(k); };
+    for (const [name, m] of Object.entries(S.models)) {
+      const seats = S.seats.filter(s => s.model === name); if (!seats.length) continue; const r = Math.max(...[0, 3].map(k => Math.hypot(Math.max(Math.abs(m.box[k]), .01), Math.max(Math.abs(m.box[k + 2]), .01))));
+      const list = seats.map(s => ({ m: M.makeTranslation(...s.at).multiply(one.makeRotationY(s.turn)).multiply(one.makeTranslation(...m.at)).multiply(one.makeScale(m.step, m.step, m.step)).toArray(), first: s.first, room: s.room, x: s.at[0], z: s.at[2], rects: [[s.at[0] - r, s.at[2] - r, s.at[0] + r, s.at[2] + r]] }));
+      const group = (parts, layers, level = null) => { const g = { matrix: new THREE.InstancedBufferAttribute(new Float32Array(list.length * 16), 16), seat: new THREE.InstancedBufferAttribute(new Float32Array(list.length * 2), 2), key: null, meshes: [] }; g.matrix.setUsage(THREE.DynamicDrawUsage); g.seat.setUsage(THREE.DynamicDrawUsage);
+        for (const p of parts) { const all = made.get(p) || made.set(p, geometry(files[p.file], p, m.at, m.step)).get(p), geo = new THREE.BufferGeometry(); for (const k in all.attributes) geo.setAttribute(k, all.attributes[k]); geo.setIndex(all.index); if (level != null) geo.setDrawRange(...p.lod[level]); geo.setAttribute('seat', g.seat); const mesh = new THREE.InstancedMesh(geo, mat(p), list.length); mesh.instanceMatrix = g.matrix; mesh.frustumCulled = false; mesh.matrixAutoUpdate = mesh.matrixWorldAutoUpdate = false; mesh.layers.disableAll(); layers.forEach(l => mesh.layers.enable(l)); if (p.mat != null && S.materials[p.mat].cover) mesh.renderOrder = -1000; g.meshes.push(mesh); this.scene.add(mesh); } return g; };
+      this.chairs.push({ name, list, near: group(m.parts, [MAIN]), mid: group([m.low], [MAIN], 0), far: group([m.low], [MAIN, PANE], 1), echo: group([m.low], [ECHO, PROBE, FULL], this.Q.live ? 1 : 2) });
+    }
+  }
+  #background(tex) {
+    const names = ['uSkyA', 'uSkyB', 'uSkyGain', 'uSkyMix', 'uSkyBand', 'uPaper', 'uExposure', 'uView', 'uDither', 'uLut'];
+    const m = new THREE.ShaderMaterial({ uniforms: Object.fromEntries(names.map(n => [n, U[n]])), side: THREE.DoubleSide, depthWrite: false, toneMapped: false, vertexShader: 'varying vec3 vD; void main() { vD = position; vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * position * 50., 1.); gl_Position = p.xyww; }',
+      fragmentShader: `varying vec3 vD; ${VIEW}${SKY} void main() { gl_FragColor = vec4(mix(finish(skyLook(vD, 0.)), uPaper.rgb, uPaper.a), 1.); }` });
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), m); mesh.frustumCulled = false; mesh.renderOrder = 500; [PROBE, ECHO, PANE, FULL].forEach(l => mesh.layers.enable(l)); mesh.matrixAutoUpdate = mesh.matrixWorldAutoUpdate = false; this.scene.add(mesh); this.skyBox = mesh;
+  }
+  #closures() { // nearly black plates under the floor (round the stair, which goes down) and above the ceilings: through a joint one sees dark, never the sky
+    const names = ['uPaper', 'uExposure', 'uView', 'uDither', 'uLut'], material = new THREE.ShaderMaterial({ uniforms: Object.fromEntries(names.map(n => [n, U[n]])), toneMapped: false, vertexShader: 'void main() { gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); }', fragmentShader: `${VIEW} void main() { gl_FragColor = vec4(finish(vec3(.004)), 1.); }` });
+    const room = this.plan.outline, stair = this.plan.rooms.find(r => r.id === 'STAIR').ring, plate = (ring, hole, y, up) => {
+      const shape = new THREE.Shape(ring.map(p => new THREE.Vector2(p[0], p[1]))); if (hole) shape.holes.push(new THREE.Path(hole.map(p => new THREE.Vector2(p[0], p[1])))); const g = new THREE.ShapeGeometry(shape), p = g.attributes.position, k = [...g.index.array]; if (up) k.reverse(); return k.flatMap(i => [p.getX(i), y, p.getY(i)]);
+    };
+    const rim = (ring, a, b) => { // seen from inside only
+      const turn = ring.reduce((t, p, i) => { const q = ring[(i + 1) % ring.length]; return t + p[0] * q[1] - q[0] * p[1]; }, 0) > 0; return ring.flatMap((p, i) => { const q = ring[(i + 1) % ring.length], [s, e] = turn ? [q, p] : [p, q]; return [s[0], a, s[1], s[0], b, s[1], e[0], b, e[1], s[0], a, s[1], e[0], b, e[1], e[0], a, e[1]]; });
+    };
+    const made = at => { const m = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(at, 3)), material); m.frustumCulled = m.matrixAutoUpdate = m.matrixWorldAutoUpdate = false; [ECHO, PROBE, PANE, FULL].forEach(l => m.layers.enable(l)); this.scene.add(m); return m; };
+    made([...plate(room, stair, -.03, true), ...rim(room, -.03, 0), ...plate(stair, null, -1.69, true), ...rim(stair, -1.69, -.03)]); this.lid = made([...plate(room, null, 3.14, false), ...rim(room, 3, 3.14)]);
+  }
+  async #drawing() { // the real drawing as a sheet on the floor, for the opening
+    const r = this.plan.map.rect, t = await picture(this.base + this.plan.map[this.Q.small ? 'small' : 'file'], { repeat: false, anisotropy: 16 }), g = new THREE.PlaneGeometry(r[2] - r[0], r[3] - r[1]).rotateX(-Math.PI / 2).translate((r[0] + r[2]) / 2, 0, (r[1] + r[3]) / 2);
+    const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setY(i, 1 - uv.getY(i));
+    this.sheet = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: { map: { value: t }, strength: { value: 1 }, paper: U.uPaper }, transparent: true, depthTest: false, depthWrite: false, toneMapped: false, vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); }',
+      fragmentShader: 'varying vec2 vUv; uniform sampler2D map; uniform float strength; uniform vec4 paper; void main() { gl_FragColor = vec4(texture2D(map, vUv).rgb * paper.rgb, strength); }' }));
+    this.sheet.renderOrder = 3000; this.sheet.visible = false; this.sheet.frustumCulled = false; this.sheet.matrixAutoUpdate = this.sheet.matrixWorldAutoUpdate = false; this.scene.add(this.sheet);
+  }
+
+  // ------------------------------------------------------------------ light
+  #levels(name) { const s = this.model.look.states[name], t = TINT[name]; return { day: t.map(v => v * s.sky), lamps: s.lamps, name }; }
+  #state(name) { const a = this.#levels(name); this.clock = { from: a, to: a, t: 1, span: 1 }; this.#mix(); }
+  #mix() {
+    const c = this.clock, k = smooth(c.t), d = c.from.day.map((v, i) => v + (c.to.day[i] - v) * k), l = c.from.lamps + (c.to.lamps - c.from.lamps) * k; U.uDay.value.set(...d); U.uLamps.value.set(l, l, l); const w = this.model.look.states, pane = n => w[n].window ?? 1; U.uWindow.value = pane(c.from.name) + (pane(c.to.name) - pane(c.from.name)) * k; if (this.images) this.images.dark = { day: 0, sunset: .4, night: 1 }[c.to.name] ?? 0;
+    const a = this.sky?.[c.from.name], b = this.sky?.[c.to.name]; if (a) { U.uSkyA.value = a.tex; U.uSkyB.value = b.tex; U.uSkyGain.value.set(a.gain, b.gain); U.uSkyMix.value = c.from === c.to ? 0 : k; }
+  }
+  setTime(name, seconds = 1.2) {
+    if (!this.model) { this.time = name; return; } if (name === this.time && this.clock.t >= 1) return; this.time = name; const now = { day: U.uDay.value.toArray(), lamps: U.uLamps.value.x, name: this.clock.t < .5 ? this.clock.from.name : this.clock.to.name };
+    this.clock = { from: now, to: this.#levels(name), t: seconds > 0 ? 0 : 1, span: Math.max(seconds, .01) }; if (seconds <= 0) { this.clock.from = this.clock.to; this.#mix(); this.ev = null; this.#passes(() => this.probes.captureAll(2)); } this.emit('time', name);
+  }
+  #roomEv(i) { const c = this.clock, r = this.model.rooms[i].ev; return r[c.from.name] + (r[c.to.name] - r[c.from.name]) * smooth(c.t); }
+  #wantEv(x, z) { // mean of the rooms around the camera, so that it changes softly in a doorway
+    let s = 0, n = 0; for (let k = 0; k < 13; k++) { const a = k * 2.39996, r = k ? .35 + .85 * Math.sqrt(k / 12) : 0, i = this.cellRoom(x + Math.cos(a) * r, z + Math.sin(a) * r); if (i >= 0) { const w = k ? 1 : 3; s += this.#roomEv(i) * w; n += w; } }
+    return n ? s / n : this.ev ?? 1;
+  }
+  #topEv() { return this.topEv ??= 0, this.model.rooms.reduce((a, r, i) => a + this.#roomEv(i) * (r.max[0] - r.min[0]) * (r.max[2] - r.min[2]), 0) / this.model.rooms.reduce((a, r) => a + (r.max[0] - r.min[0]) * (r.max[2] - r.min[2]), 0); }
+
+  // ------------------------------------------------------------------ what the visitor can do
+  move(id, target) { for (const m of this.movers) if (m.id === id && m.target !== target) { m.target = target; this.emit('mover', { id, kind: m.kind, opening: target > m.open }); } }
+  setVisitor(x, z) { this.visitor = [x, z]; }
+  setPlanView(on) { this.planView = on; }
+  setGrow(t) { this.grow = t; U.uGrow.value = Math.max(smooth(clamp(t, 0, 1)), .0005); }
+  fovAcross(deg) { this.across = deg; this.resize(); }
+  resize() {
+    const w = this.canvas.clientWidth || innerWidth, h = this.canvas.clientHeight || innerHeight; this.renderer.setSize(w, h, false); this.camera.aspect = w / h;
+    this.camera.fov = Math.min(2 * Math.atan(Math.tan(this.across * Math.PI / 360) / this.camera.aspect) * 180 / Math.PI, 72); this.camera.updateProjectionMatrix(); this.still.key = '';
+  }
+  roomAt(x, z) { return this.plan.rooms.find(r => inside(r.ring, x, z))?.id ?? this.plan.areas.find(a => x >= a.rect[0] && x <= a.rect[2] && z >= a.rect[1] && z <= a.rect[3])?.id ?? null; }
+  pick(nx, ny) {
+    const c = this.camera; c.updateMatrixWorld(); const o = V().setFromMatrixPosition(c.matrixWorld), d = V(nx, ny, .5).unproject(c).sub(o).normalize(), top = this.planView ? CUT : 9; let best = null;
+    const hit = (t, n, more) => { if (t > .02 && (!best || t < best.t)) { const p = o.clone().addScaledVector(d, t); if (p.y <= top + 1e-3) best = { t, p, n, ...more }; } };
+    if (d.y < 0) hit(-o.y / d.y, V(0, 1, 0), { floor: true });
+    for (const s of this.plan.solids) { // upright prisms: sides and top
+      const r = s.ring, y1 = Math.min(s.y1, top); if (d.y < 0) { const t = (y1 - o.y) / d.y; if (t > 0 && inside(r, o.x + d.x * t, o.z + d.z * t)) hit(t, V(0, 1, 0)); }
+      for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const ex = r[i][0] - r[j][0], ez = r[i][1] - r[j][1], q = d.x * ez - d.z * ex; if (Math.abs(q) < 1e-9) continue; const wx = r[j][0] - o.x, wz = r[j][1] - o.z, t = (wx * ez - wz * ex) / q, u = (wx * d.z - wz * d.x) / q; if (t > 0 && u >= 0 && u <= 1) { const y = o.y + d.y * t; if (y >= s.y0 && y <= y1) { const n = V(ez, 0, -ex).normalize(); if (n.dot(d) > 0) n.negate(); hit(t, n); } } }
+    }
+    const ray = new THREE.Ray(), b = new THREE.Box3(), at = V(); this.model.movers.forEach((m, i) => { if (!m.click) return; ray.set(o, d).applyMatrix4(this.inverse[i]); b.min.set(...m.box.slice(0, 3)).subScalar(.004); b.max.set(...m.box.slice(3)).addScalar(.004); if (ray.intersectBox(b, at)) { const t = at.distanceTo(ray.origin); hit(t - .002, d.clone().negate().setY(0).normalize(), { mover: m.group.id }); } });
+    if (!best) return null; return { point: { x: best.p.x, y: best.p.y, z: best.p.z }, normal: { x: best.n.x, y: best.n.y, z: best.n.z }, floor: !!best.floor, mover: best.mover || null, room: this.roomAt(best.p.x, best.p.z) };
+  }
+
+  // ------------------------------------------------------------------ every picture
+  #sort(x, z) { for (const p of this.panes) { const b = p.userData.c.box, dx = Math.max(b[0] - x, 0, x - b[3]), dz = Math.max(b[2] - z, 0, z - b[5]); p.renderOrder = 1000 - Math.hypot(dx, dz); } }
+  #show(camera, x, z, all = false, side = null) { // all = seen from above, nothing hides anything; side = mirror image in a pane: only what stands before it. x, z = where the eye is
+    const v = this.vis, sees = side ? r => before(r, side) && v.sees(r) : r => v.sees(r), any = side ? it => it.rects.some(sees) : it => v.any(it), k = this.Q.near * (this.still.n > CALM ? 2.5 : 1), [one, two] = this.model.lod, up = all ? Math.max(camera.matrixWorld.elements[13] - CUT, 0) : 0;
+    if (side) v.before(camera, side); else if (!all) v.look(camera, x, z);
+    for (const m of this.joins) m._multiDrawCount = 0;
+    for (const it of this.items) { // the nearest part in view decides how fine a piece is drawn
+      const on = all ? !it.ceiling : any(it), m = it.join; if (!m) { it.object.visible = on; continue; } if (!on) continue; let range = it.whole;
+      if (it.lod) { let d = camera ? 1e9 : 99; if (camera) for (const r of it.rects) { const q = Math.hypot(Math.max(r[0] - x, 0, x - r[2]), Math.max(r[1] - z, 0, z - r[3]), up); if (q < d && (all || it.rects.length === 1 || sees(r))) d = q; } range = it.lod[d < one * k ? 0 : d < two * k ? 1 : 2]; if (!range[1]) continue; }
+      m._multiDrawStarts[m._multiDrawCount] = range[0] * m.userData.size; m._multiDrawCounts[m._multiDrawCount++] = range[1];
+    }
+    for (const m of this.joins) m.visible = m._multiDrawCount > 0;
+    for (const c of this.chairs) {
+      const near = [], mid = [], far = [], echo = []; c.list.forEach((s, i) => { if (!all && !any(s)) return; echo.push(i); const d = Math.hypot(s.x - x, s.z - z, up); (!camera || side ? far : d < NEAR * k ? near : d < MID * k ? mid : far).push(i); });
+      this.#fill(c.near, c.list, near); this.#fill(c.mid, c.list, mid); this.#fill(c.far, c.list, far); this.#fill(c.echo, c.list, echo);
+    }
+  }
+  #fill(g, list, on) { const key = on.join(); if (key === g.key) return; g.key = key; on.forEach((i, k) => { const s = list[i]; g.matrix.array.set(s.m, k * 16); g.seat.array[k * 2] = s.first; g.seat.array[k * 2 + 1] = s.room; }); g.matrix.needsUpdate = g.seat.needsUpdate = true; for (const m of g.meshes) { m.count = on.length; m.visible = on.length > 0; } }
+  #passes(draw) { const e = U.uExposure.value, p = U.uPaper.value.w, g = U.uGrow.value, c = this.covers.map(m => m.visible), info = this.mirror.uniforms.uMirrorInfo.value, on = info.z, panes = U.uPanePlane.value, w = panes.map(q => q.w); info.z = 0; panes.forEach(q => { q.w = 0; }); U.uPaper.value.w = 0; U.uGrow.value = 1; this.covers.forEach(m => { m.visible = false; }); draw(); panes.forEach((q, i) => { q.w = w[i]; }); U.uExposure.value = e; U.uPaper.value.w = p; U.uGrow.value = g; info.z = on; this.covers.forEach((m, i) => { m.visible = c[i]; }); }
+  render(dt = 0) {
+    if (!this.ready) return; const t0 = performance.now(), R = this.renderer, c = this.camera, info = R.info; info.reset(); let busy = false;
+    for (const m of this.movers) if (m.open !== m.target) { const w = m.kind === 'lift' ? 3.2 : 4.4, h = Math.min(dt, .05); m.speed += ((m.target - m.open) * w * w - 2 * w * m.speed) * h; m.open += m.speed * h; if (Math.abs(m.open - m.target) < .002 && Math.abs(m.speed) < .02) { m.open = m.target; m.speed = 0; } m.open = clamp(m.open, 0, 1); this.#place(m); this.#walls(); busy = true; }
+    if (this.clock.t < 1) { this.clock.t = Math.min(1, this.clock.t + dt / this.clock.span); if (this.clock.t >= 1) { this.clock.from = this.clock.to; this.probes.invalidate(); } this.#mix(); busy = true; }
+    c.updateMatrixWorld(); const p = c.matrixWorld.elements, x = p[12], y = p[13], z = p[14], above = y > CUT && (this.planView || this.grow < 1), want = above || this.grow < 1 ? this.#topEv() : this.#wantEv(x, z);
+    this.ev = this.ev == null || this.cut || this.fixed ? want : this.ev + (want - this.ev) * (1 - Math.exp(-dt / .45)); this.cut = false; U.uExposure.value = 2 ** this.ev;
+    if (this.probes.dirty.size) { const i = this.cellRoom(x, z); this.#passes(() => this.probes.update(Math.max(i, 0))); busy = true; }
+    const key = `${Array.from(p, v => v.toFixed(5))}${c.fov.toFixed(3)}${R.domElement.width}${this.grow}${this.ev.toFixed(4)}`, rest = !busy && key === this.still.key && !this.fixed; this.still.key = key; this.still.n = rest ? this.still.n + 1 : 0;
+    this.covers.forEach(m => { m.visible = above; }); this.lid.visible = !above && this.grow >= 1; this.#images(c, x, z, above); this.#sort(x, z); this.#show(c, x, z, above);
+    const paper = clamp(above ? 1 : (1 - this.grow) * 4, 0, 1), s = this.sheet; U.uPaper.value.set(.957, .945, .922, paper); s.visible = this.grow < .62; s.material.uniforms.strength.value = 1 - smooth(clamp((this.grow - .1) / .5, 0, 1));
+    if (this.still.n > CALM) this.#refine(above); else { this.#frame(above, 0, 0, null); if (this.still.n === 0 && !busy) this.pace?.tick(dt * 1000); }
+    const st = this.stats; if (this.still.n <= 4) { st.calls = info.render.calls; st.triangles = info.render.triangles; } st.ms += (performance.now() - t0 - st.ms) * .1;
+  }
+  #frame(above, jx, jy, target, number = null) { // jx, jy: shift by parts of a pixel, number: which of the pictures that become one
+    const e = this.eye, c = this.camera, R = this.renderer, P = e.projectionMatrix, w = R.domElement.width, h = R.domElement.height; e.matrixWorld.copy(c.matrixWorld); e.matrixWorldInverse.copy(c.matrixWorldInverse); e.near = c.near; e.far = c.far; e.fov = c.fov; e.aspect = c.aspect; P.copy(c.projectionMatrix); P.elements[8] += jx * 2 / w; P.elements[9] += jy * 2 / h; e.projectionMatrixInverse.copy(P).invert();
+    if (above) { // near plane = the cut through the walls (Lengyel, oblique near plane)
+      const k = new THREE.Plane(V(0, -1, 0), CUT * U.uGrow.value).applyMatrix4(e.matrixWorldInverse), a = P.elements, v = new THREE.Vector4(k.normal.x, k.normal.y, k.normal.z, k.constant), q = new THREE.Vector4((Math.sign(v.x) + a[8]) / a[0], (Math.sign(v.y) + a[9]) / a[5], -1, (1 + a[10]) / a[14]); v.multiplyScalar(2 / v.dot(q)); a[2] = v.x; a[6] = v.y; a[10] = v.z + 1; a[14] = v.w; e.projectionMatrixInverse.copy(P).invert();
+    }
+    if (number != null && !above && this.grow >= 1) this.#again(number, e);
+    this.mirror.enabled = !above && this.grow >= 1; this.mirror.camera.layers.set(this.Q.live || this.still.n > CALM ? FULL : ECHO); this.mirror.update(R, this.scene, e); R.setRenderTarget(target); R.render(this.scene, e);
+  }
+  #image(s, c, k) { this.#passes(() => this.images.draw(s, this.renderer, this.scene, c, k, (e, side) => { const at = e.matrixWorld.elements; this.#sort(at[12], at[14]); this.#show(e, at[12], at[14], false, side); })); }
+  /** The mirror images once more, shifted by the same part of a pixel as picture number n: in the film all of them, else one after the other. */
+  #again(n, e) { const on = this.images.slots.filter(s => s.drawn && s.weight > 0), p = this.camera.matrixWorld.elements; if (!on.length) return; for (const s of this.Q.live ? on : [on[n % on.length]]) this.#image(s, e, 1); this.#sort(p[12], p[14]); this.#show(this.camera, p[12], p[14]); }
+  #images(c, x, z, above) { // mirror images in glass (panes.js): walking only the toilet mirrors, at rest and in the film the best panes
+    const I = this.images, n = this.still.n, draw = (s, k) => { s.fresh = true; this.#image(s, c, k); };
+    if (above || this.grow < 1) return I.off(); const pick = silver => I.assign(I.choose(c, this.vis.look(c, x, z), silver));
+    if (this.Q.live) { pick(false); for (const s of I.slots) if (s.want || s.weight > 0) draw(s, 1); I.fade(1 / 15); }
+    else if (n < 5) { if (I.planes.some(p => p.silver)) { pick(true); for (const s of I.slots) if (s.want) draw(s, .75); } else I.assign([]); I.fade(.25); }
+    else if (n <= CALM) { if (n === 5) { pick(false); for (const s of I.slots) s.fresh = false; } const s = I.slots.find(s => s.want && !s.fresh); if (s) draw(s, 1); I.fade(.1); }
+  }
+  /** nothing moves and the picture is finished */
+  get settled() { return this.still.n > CALM + 1 + this.Q.still; }
+  /** For stills and the film: the picture of this moment at once, the mean of k pictures that are each shifted by a part of a pixel. */
+  exact(k = 4) { const y = this.camera.matrixWorld.elements[13], n = this.still.n; for (let i = 0; i < k; i++) { this.still.n = CALM + 1 + i; this.#refine(y > CUT && (this.planView || this.grow < 1)); } this.still.n = n; }
+  #refine(above) { // nobody moves: many pictures, each shifted by a part of a pixel, become one clean picture; then the graphics chip rests
+    const R = this.renderer, n = this.still.n - CALM - 1, N = this.Q.still; if (n > N) return; const w = R.domElement.width, h = R.domElement.height;
+    if (!this.acc) {
+      const o = { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, generateMipmaps: false }; this.one = new THREE.WebGLRenderTarget(w, h, { ...o, samples: 4 }); this.acc = new THREE.WebGLRenderTarget(w, h, { ...o, depthBuffer: false });
+      const vertexShader = 'void main() { gl_Position = vec4(position.xy, 0., 1.); }', quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); quad.frustumCulled = false; this.flat = new THREE.Scene(); this.flat.add(quad); this.quad = quad;
+      this.add = new THREE.ShaderMaterial({ uniforms: { t: { value: this.one.texture }, k: { value: 1 } }, vertexShader, fragmentShader: 'uniform sampler2D t; uniform float k; void main() { gl_FragColor = vec4(texelFetch(t, ivec2(gl_FragCoord.xy), 0).rgb, k); }', transparent: true, depthTest: false, depthWrite: false });
+      this.show = new THREE.ShaderMaterial({ uniforms: { t: { value: this.acc.texture }, uLut: U.uLut, uExposure: U.uExposure, uView: U.uView, uDither: U.uDither }, vertexShader, fragmentShader: `uniform sampler2D t; ${VIEW} void main() { gl_FragColor = vec4(texelFetch(t, ivec2(gl_FragCoord.xy), 0).rgb + noise(), 1.); }`, depthTest: false, depthWrite: false });
+    }
+    if (this.acc.width !== w || this.acc.height !== h) { this.acc.setSize(w, h); this.one.setSize(w, h); }
+    const radical = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; }, d = U.uDither.value, cam = this.flatCam ||= new THREE.Camera(); U.uDither.value = 0; this.#frame(above, radical(n + 1, 2) - .5, radical(n + 1, 3) - .5, this.one, n); U.uDither.value = d;
+    R.autoClear = false; this.add.uniforms.k.value = 1 / (n + 1); this.quad.material = this.add; R.setRenderTarget(this.acc); R.render(this.flat, cam); R.setRenderTarget(null); this.quad.material = this.show; R.render(this.flat, cam); R.autoClear = true;
+  }
+}

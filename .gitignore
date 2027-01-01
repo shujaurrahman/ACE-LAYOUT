@@ -1,0 +1,32 @@
+node_modules/
+.venv/
+__pycache__/
+refs/private/
+assets/official/*
+!assets/official/README.txt
+# downloaded textures, plants, props and skies: the list with sources is kept
+assets/textures/*
+assets/plants/*
+assets/props/*
+assets/hdri/*
+!assets/**/SOURCES.md
+# built files: scripts make them again
+build/*
+web/data/
+web/lab/out/
+web/lab/*.exr
+web/lab/data/
+logs/
+deliver/
+*.blend1
+.DS_Store
+web/dist/
+
+build
+*.nosync
+.venv
+node_modules
+web/data
+web/node_modules
+assets/sky/
+share.nosync/

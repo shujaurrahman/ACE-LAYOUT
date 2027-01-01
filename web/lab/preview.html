@@ -1,0 +1,60 @@
+<!doctype html><meta charset="utf-8"><title>Module preview</title><style>body{margin:0;background:#dfe3e6}canvas{display:block}#loading{position:fixed;left:16px;bottom:16px;padding:8px 10px;background:#fff;color:#333;font:14px sans-serif;border-radius:4px}</style>
+<div id="loading">Building preview...</div>
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+<script type="module">
+import * as T from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const q = Object.fromEntries(new URLSearchParams(location.search)), num = s => s.split(',').map(Number), W = innerWidth, H = innerHeight;
+const r = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(W, H); r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap; r.toneMapping = T.NoToneMapping; document.body.append(r.domElement);
+const s = new T.Scene(); s.background = new T.Color('#e4e9ec'); s.environment = new T.PMREMGenerator(r).fromScene(new RoomEnvironment(), .03).texture; s.environmentIntensity = 1;
+const to = ([x, y, z]) => new T.Vector3(x / 1000, z / 1000, y / 1000), cut = +(q.cut || 1e9);
+const mats = Object.assign({}, ...await Promise.all(['materials', ...(q.matfiles ? q.matfiles.split(',') : ['materials_plants'])].map(async f => (await fetch(`/assets/model/${f}.json`)).json()))), cache = {}, tl = new T.TextureLoader();
+const tex = (u, srgb, size) => { const t = tl.load('/assets/' + u); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; if (srgb) t.colorSpace = T.SRGBColorSpace; const [a, b] = Array.isArray(size) ? size : [size || 1, size || 1]; t.repeat.set(1 / a, 1 / b); return t; };
+function mat(n) {
+  if (cache[n]) return cache[n]; const d = mats[n] || { color: '#ff00ff' }; let m; const p = { color: d.color, roughness: d.rough ?? .8, metalness: d.metal ?? 0, vertexColors: true };
+  if (d.kind === 'glow') m = new T.MeshBasicMaterial({ color: new T.Color(d.color).multiplyScalar(1.6), toneMapped: true });
+  else if (d.kind === 'glass') m = new T.MeshPhysicalMaterial({ ...p, transparent: true, opacity: Math.max(.12, d.alpha ?? .1), side: T.DoubleSide, depthWrite: false });
+  else { m = new T.MeshPhysicalMaterial({ ...p, specularIntensity: d.metal ? 1 : .3 }); m.envMapIntensity = d.metal ? .9 : .3; const z = d.unit ? 1 : d.size; if (d.map) { m.map = tex(d.map, true, z); if (d.map_avg) { m.color.r /= d.map_avg[0]; m.color.g /= d.map_avg[1]; m.color.b /= d.map_avg[2]; } } if (d.normal) { m.normalMap = tex(d.normal, false, z); m.normalScale.setScalar(d.normal_scale ?? 1); } if (d.rough_map) { m.roughnessMap = tex(d.rough_map, false, z); m.roughness /= d.rough_avg || 1; } if (d.kind === 'leaf') { m.side = T.DoubleSide; if (d.cut) m.alphaTest = .5; } if (d.kind === 'screen') { m.emissive = new T.Color(d.color); m.emissiveIntensity = .7; } }
+  return cache[n] = m;
+}
+let tris = 0, parts = 0; const all = new T.Box3();
+for (const mod of (q.mods || 'shell,floors,ceilings,reception,collab,conference,plants').split(',')) {
+  const ix = await (await fetch(`/assets/build/model/${mod}.json`)).json(), buf = await (await fetch(`/assets/build/model/${mod}.bin`)).arrayBuffer(); const n = buf.byteLength / 4 / (12 + 12 + 8 + 3); const f = new Float32Array(buf), P = f.subarray(0, n * 12), N = f.subarray(n * 12, n * 24), U = f.subarray(n * 24, n * 32), C = f.subarray(n * 32);
+  for (const p of ix.parts) {
+    if (p.coll === 'PLANVIEW' && !q.plan) continue; if (q.only && !p.name.includes(q.only)) continue; const g = new T.Group(); parts++;
+    for (const it of p.items) {
+      const k = it.n, pos = new Float32Array(k * 12), nor = new Float32Array(k * 12), uv = U.slice(it.a * 8, (it.a + k) * 8), col = new Float32Array(k * 12), id = [];
+      for (let i = 0; i < k; i++) { let top = -1e9; for (let c = 0; c < 4; c++) { const a = (it.a + i) * 12 + c * 3, b = i * 12 + c * 3; pos[b] = P[a]; pos[b + 1] = P[a + 2]; pos[b + 2] = -P[a + 1]; nor[b] = N[a]; nor[b + 1] = N[a + 2]; nor[b + 2] = -N[a + 1]; for (let e = 0; e < 3; e++) col[b + e] = C[(it.a + i) * 3 + e]; top = Math.max(top, P[a + 2]); } if (top * 1000 > cut) continue; const v = i * 4; id.push(v, v + 1, v + 2); if (pos[i * 12 + 6] !== pos[i * 12 + 9] || pos[i * 12 + 7] !== pos[i * 12 + 10] || pos[i * 12 + 8] !== pos[i * 12 + 11]) id.push(v, v + 2, v + 3); }
+      if (!id.length) continue; const b = new T.BufferGeometry(); b.setAttribute('position', new T.BufferAttribute(pos, 3)); b.setAttribute('normal', new T.BufferAttribute(nor, 3)); b.setAttribute('uv', new T.BufferAttribute(uv, 2)); b.setAttribute('color', new T.BufferAttribute(col, 3)); b.setIndex(id); tris += id.length / 3;
+      const m = new T.Mesh(b, mat(it.mat)); m.castShadow = m.receiveShadow = !/^(glass|glow)/.test(it.mat) || it.mat === 'glass_black'; g.add(m);
+    }
+    const mv = p.move; if (mv) { const o = q.open !== undefined ? +q.open : mv.rest; if (mv.type === 'hinge') { const h = to(mv.at); g.children.forEach(m => m.geometry.translate(-h.x, -h.y, -h.z)); g.position.copy(h); const [a, b, c] = mv.axis; g.quaternion.setFromAxisAngle(new T.Vector3(a, c, -b).normalize(), mv.deg * o * Math.PI / 180); } else g.position.add(to(mv.by).multiplyScalar(o)); }
+    s.add(g);
+  }
+}
+const eye = to(num(q.eye || '9300,15200,1600')), look = to(num(q.look || '11700,13500,1300')); let cam;
+if (q.ortho) { const w = +q.ortho / 2000; cam = new T.OrthographicCamera(-w, w, w * H / W, -w * H / W, .01, 100); } else cam = new T.PerspectiveCamera(2 * Math.atan(Math.tan((+(q.fov || 65)) * Math.PI / 360) * H / W) * 180 / Math.PI, W / H, .02, 80);
+cam.position.copy(eye); if (Math.abs(eye.x - look.x) + Math.abs(eye.z - look.z) < .01) cam.up.set(0, 0, -1); cam.lookAt(look);
+// soft light from everywhere: many shadowed directions are added up. From above the ceiling lets light through, from below the floor does.
+s.add(new T.HemisphereLight('#ffffff', '#d8cfc0', .16)); const reach = +(q.reach || 7.5), sun = new T.DirectionalLight('#ffffff', 1); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 1.5; sun.shadow.bias = -.0003; sun.shadow.normalBias = .008;
+Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: .1, far: 60 }); s.add(sun, sun.target); const mid = eye.clone().lerp(look, .55); mid.y = 1.2; sun.target.position.copy(mid);
+const high = [], low = []; s.traverse(m => { if (m.isMesh) { m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld); if (b.min.y > 2.2 || (b.max.y > 2.55 && b.min.y > 1.9)) high.push(m); if (b.max.y < .06) low.push(m); } });
+const N = +(q.samples || 16), rt = new T.WebGLRenderTarget(W, H, { samples: 4, type: T.HalfFloatType }), acc = new T.WebGLRenderTarget(W, H, { type: T.FloatType, depthBuffer: false });
+cam.setViewOffset(W, H, 0, 0, W, H);
+r.setRenderTarget(null);
+r.autoClear = true;
+r.render(s, cam);
+const quad = new T.Mesh(new T.PlaneGeometry(2, 2)), qs = new T.Scene(), qc = new T.Camera(); quad.frustumCulled = false; qs.add(quad); const vs = 'varying vec2 v; void main(){ v = uv; gl_Position = vec4(position.xy, 0., 1.); }';
+const add = new T.ShaderMaterial({ uniforms: { t: { value: rt.texture }, k: { value: 1 / N } }, vertexShader: vs, fragmentShader: 'uniform sampler2D t; uniform float k; varying vec2 v; void main(){ gl_FragColor = texture2D(t, v) * k; }', blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneFactor, depthTest: false, depthWrite: false, toneMapped: false });
+const out = new T.ShaderMaterial({ uniforms: { t: { value: acc.texture } }, vertexShader: vs, fragmentShader: 'uniform sampler2D t; varying vec2 v; void main(){ gl_FragColor = vec4(texture2D(t, v).rgb, 1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}', depthTest: false, depthWrite: false });
+await new Promise(f => { let done = false; T.DefaultLoadingManager.onLoad = () => { done = true; f(); }; setTimeout(() => done || f(), 2500); });
+r.setRenderTarget(acc); r.setClearColor(0, 0); r.clear(); r.autoClear = true; const hal = (i, b) => { let f = 1, x = 0; while (i > 0) { f /= b; x += f * (i % b); i = Math.floor(i / b); } return x; };
+for (let i = 0; i < N; i++) {
+  const up = i % 4 !== 3, a = hal(i + 1, 2) * Math.PI * 2, z = up ? .25 + .75 * Math.sqrt(hal(i + 1, 3)) : -(.35 + .6 * hal(i + 1, 3)), h = Math.sqrt(Math.max(0, 1 - z * z)); sun.position.copy(mid).add(new T.Vector3(Math.cos(a) * h, z, Math.sin(a) * h).multiplyScalar(25)); sun.color.set(up ? '#fffaf2' : '#e6d9c6'); sun.intensity = up ? 3.0 : 1.7;
+  high.forEach(m => m.castShadow = !up); low.forEach(m => m.castShadow = up); cam.setViewOffset(W, H, hal(i + 1, 5) - .5, hal(i + 1, 7) - .5, W, H); s.background = new T.Color('#e4e9ec');
+  r.setRenderTarget(rt); r.autoClear = true; r.render(s, cam); quad.material = add; r.setRenderTarget(acc); r.autoClear = false; r.render(qs, qc);
+}
+r.setRenderTarget(null); r.autoClear = true; r.toneMapping = T.AgXToneMapping; r.toneMappingExposure = +(q.exposure || .95); quad.material = out; r.render(qs, qc);
+document.getElementById('loading')?.remove();
+window.__ready = `${parts} parts, ${tris} triangles shown`;
+</script>

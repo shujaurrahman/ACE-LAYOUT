@@ -1,0 +1,26 @@
+// Frame times as the visitor gets them, and a pixel ratio that follows them.
+import { pct, r } from './lab.js';
+
+// Intervals between animation frames. The browser rounds them to the refresh of the screen: they show missed frames, never the reserve.
+export class FrameStats {
+	constructor( n = 240 ) { this.n = n; this.ms = []; this.last = 0; }
+	tick( now ) { const dt = now - this.last; this.last = now; if ( dt > 0 && dt < 250 ) { this.ms.push( dt ); if ( this.ms.length > this.n ) this.ms.shift(); } return dt; } // longer gaps are a hidden tab, not a slow frame
+	report() { const a = this.ms; return { frames: a.length, p50: r( pct( a, .5 ), 2 ), p95: r( pct( a, .95 ), 2 ), p99: r( pct( a, .99 ), 2 ), share_20ms: r( a.filter( x => x <= 20 ).length / a.length, 3 ) }; }
+}
+
+// Interval of the animation frames while nothing is drawn. Call it on the loading screen. 16.7 or 8.3 ms normally, but 33.3 ms when Chrome saves energy (low battery).
+export async function screenPeriod( n = 20 ) { const a = []; let last = 0; for ( let i = 0; i <= n; i ++ ) { const t = await new Promise( requestAnimationFrame ); if ( i ) a.push( t - last ); last = t; } return pct( a, .5 ); }
+
+// Down when a quarter of the last 24 frames took more than 20 ms (or clearly more than the period of the screen). If the step did not help, the browser is the limit and
+// not the picture: the step is taken back. Up slowly, only when the frames are on time; a step up that had to be taken back is not tried again. Do not call tick() while filming.
+export class AutoPixelRatio {
+	constructor( renderer, { min = .75, max = 1.5, slow = 20, period = 1000 / 60, start = Math.min( devicePixelRatio, max ), onChange = () => {} } = {} ) { Object.assign( this, { renderer, min, max, slow, period, onChange, ratio: start, cap: max, a: [], wait: 60, down: null, raised: false, good: 0 } ); renderer.setPixelRatio( start ); }
+	tick( dt ) {
+		if ( dt > 250 ) { this.a.length = 0; return; } if ( this.wait -- > 0 ) return; this.a.push( dt ); if ( this.a.length < 24 ) return;
+		const late = pct( this.a, .75 ), before = this.down; this.a.length = 0; this.down = null;
+		if ( before && late > before.late * .9 ) { this.period = late; this.set( before.ratio ); return; }                                   // no help: limited by the browser
+		if ( late > Math.max( this.slow, this.period * 1.25 ) ) { this.good = 0; if ( this.raised ) this.cap = this.ratio * .93; this.raised = false; if ( this.ratio > this.min ) { this.down = { late, ratio: this.ratio }; this.set( Math.max( this.min, this.ratio * Math.max( .7, Math.sqrt( 15 / late ) ) ) ); } }
+		else if ( ++ this.good > 8 && this.ratio * 1.08 <= this.cap ) { this.good = 0; this.raised = true; this.set( this.ratio * 1.08 ); }
+	}
+	set( v ) { this.ratio = + v.toFixed( 3 ); this.renderer.setPixelRatio( this.ratio ); this.wait = 12; this.onChange( this.ratio ); }
+}

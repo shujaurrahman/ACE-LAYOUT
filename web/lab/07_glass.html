@@ -1,0 +1,39 @@
+<!doctype html><meta charset="utf-8"><title>07 thin glass</title><link rel="icon" href="data:,">
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+<script type="module">
+// Thin glass between two rooms. "exact" = the same glass blended in a linear float buffer and tone mapped afterwards.
+// ?view=sheet: top left exact, top right our glass on the canvas, below left the usual opacity .1 material, below right no glass. &cam=B looks from the other room to the windows. &size=512
+import * as THREE from 'three';
+import { TestRoom, ROOMS } from './lib/testroom.js';
+import { RoomProbes } from './lib/room-probes.js';
+import { installAgX } from './lib/view-transform.js';
+import { glassMaterial, glassEdgeMaterial, paneGeometry } from './lib/glass.js';
+import { bake, setLight, LIGHT } from './lib/baked-material.js';
+import { makeRenderer, renderFloat, measure, r, finish } from './lib/lab.js';
+const q = new URLSearchParams( location.search ), W = 960, H = 540, out = {}, V = a => new THREE.Vector3( ...a );
+const renderer = makeRenderer( { w: W, h: H, antialias: true, preserveDrawingBuffer: true } ), gl = renderer.getContext(); await installAgX( renderer, '/assets/agx_57.bin' ); renderer.toneMappingExposure = .55;
+const room = new TestRoom( renderer ), day = room.bake( 'day', { passes: 32 } ), lamps = room.bake( 'lamps', { passes: 32 } ), scene = new THREE.Scene(); scene.background = new THREE.Color( 0 ); scene.add( room.group ); setLight( 1, 1 );
+const rooms = Object.entries( ROOMS ).map( ( [ name, b ] ) => ( { name, min: V( b.min ), max: V( b.max ), position: V( [ ( b.min[ 0 ] + b.max[ 0 ] ) / 2, 1.4, ( b.min[ 2 ] + b.max[ 2 ] ) / 2 ] ) } ) ), roomOf = m => m.name[ 0 ] === 'A' ? 0 : 1;
+const probes = new RoomProbes( renderer, scene, rooms, { size: + ( q.get( 'size' ) || 256 ) } );
+Object.values( room.meshes ).forEach( m => bake( m.material, { day, lamps, room: rooms[ roomOf( m ) ] } ) );
+
+// two fixed panes in the partition (normal towards room A = -x) and an open door leaf in room A
+const glass = new THREE.Group(), mat = glassMaterial( { front: rooms[ 0 ], back: rooms[ 1 ] } ), leafMat = glassMaterial( { front: rooms[ 0 ], back: rooms[ 0 ] } ), edgeMat = bake( glassEdgeMaterial(), { room: rooms[ 0 ] } ), panes = [];
+const pane = ( w, h, p, ry, m ) => { const g = paneGeometry( w, h ), f = new THREE.Mesh( g.faces, m ), e = new THREE.Mesh( g.edges, edgeMat ), o = new THREE.Group(); o.add( f, e ); o.position.copy( p ); o.rotation.y = ry; glass.add( o ); panes.push( f ); };
+pane( 1.178, 2.4, V( [ 8.075, 1.2, 2.789 ] ), - Math.PI / 2, mat ); pane( 1.178, 2.4, V( [ 8.075, 1.2, 3.969 ] ), - Math.PI / 2, mat ); pane( .97, 2.38, V( [ 7.56, 1.195, 5.56 ] ), 0, leafMat ); scene.add( glass ); probes.captureAll( 2 );
+const camera = new THREE.PerspectiveCamera( 62, W / H, .05, 60 ), views = { A: [ [ 4.6, 1.55, 4.9 ], [ 8.4, 1.25, 3.6 ] ], B: [ [ 11.6, 1.55, 4.6 ], [ 6.5, 1.35, 2.4 ] ] }, look = k => { camera.position.set( ...views[ k ][ 0 ] ); camera.lookAt( ...views[ k ][ 1 ] ); camera.updateMatrixWorld(); };
+const usual = new THREE.MeshStandardMaterial( { color: 0xdfeee8, transparent: true, opacity: .1, roughness: 0, side: THREE.DoubleSide, depthWrite: false, forceSinglePass: true, envMap: rooms[ 0 ].texture } ), own = panes.map( p => p.material );
+const quadScene = new THREE.Scene(), quad = new THREE.Mesh( new THREE.PlaneGeometry( 2, 2 ), new THREE.MeshBasicMaterial() ), ortho = new THREE.OrthographicCamera( - 1, 1, 1, - 1, - 1, 1 ); quadScene.add( quad );
+const hdr = new THREE.WebGLRenderTarget( W, H, { type: THREE.HalfFloatType, samples: 4 } );
+const draw = { exact: () => { LIGHT.uDither.value = 0; renderer.setRenderTarget( hdr ); renderer.render( scene, camera ); renderer.setRenderTarget( null ); quad.material.map = hdr.texture; quad.material.needsUpdate = true; renderer.render( quadScene, ortho ); LIGHT.uDither.value = 1; },
+	own: () => renderer.render( scene, camera ), usual: () => { panes.forEach( p => p.material = usual ); renderer.render( scene, camera ); panes.forEach( ( p, i ) => p.material = own[ i ] ); }, none: () => { glass.visible = false; renderer.render( scene, camera ); glass.visible = true; } };
+const grab = k => { LIGHT.uDither.value = 0; draw[ k ](); LIGHT.uDither.value = 1; const p = new Uint8Array( W * H * 4 ); renderer.setRenderTarget( null ); gl.readPixels( 0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, p ); return p; };
+out.error_on_glass_codes = {};
+for ( const v of [ 'A', 'B' ] ) { look( v );
+	const keep = new Map(); scene.traverse( m => { if ( m.isMesh ) { keep.set( m, m.material ); m.material = new THREE.MeshBasicMaterial( { color: panes.includes( m ) ? 0xffffff : 0, side: THREE.DoubleSide } ); } } ); const mask = renderFloat( renderer, scene, camera, W, H ); keep.forEach( ( m, k ) => k.material = m );
+	const ref = grab( 'exact' ), o = out.error_on_glass_codes[ 'camera ' + v ] = {}; for ( const k of [ 'own', 'usual', 'none' ] ) { const p = grab( k ); let s = 0, b = 0, n = 0; const all = []; for ( let i = 0; i < p.length; i += 4 ) if ( mask[ i ] > .5 ) for ( let c = 0; c < 3; c ++ ) { const e = p[ i + c ] - ref[ i + c ]; s += e * e; b += e; n ++; all.push( Math.abs( e ) ); } all.sort( ( x, y ) => x - y ); o[ k ] = { rms: r( Math.sqrt( s / n ), 2 ), bias: r( b / n, 2 ), p95: all[ Math.floor( .95 * n ) ], max: all[ n - 1 ], pixels: n / 3 }; } }
+if ( ! q.has( 'quick' ) ) { look( 'A' ); renderer.setSize( 1600, 900 ); camera.position.x = 6.2; camera.updateMatrixWorld(); out.ms_1600x900 = {}; for ( const k of [ 'none', 'own', 'usual' ] ) { if ( k === 'none' ) glass.visible = false; else panes.forEach( ( p, i ) => p.material = k === 'own' ? own[ i ] : usual ); const c = await measure( renderer, () => renderer.render( scene, camera ), { n: 30, batches: 5 } ); out.ms_1600x900[ k ] = { wall_ms: c.wall_ms, gpu_min_ms: c.gpu_min_ms }; glass.visible = true; } panes.forEach( ( p, i ) => p.material = own[ i ] ); renderer.setSize( W, H ); }
+look( q.get( 'cam' ) || 'A' );
+if ( q.get( 'view' ) === 'sheet' ) { renderer.setSize( 2 * W, 2 * H ); renderer.setScissorTest( true ); [ 'exact', 'own', 'usual', 'none' ].forEach( ( k, i ) => { const b = [ ( i % 2 ) * W, i < 2 ? H : 0, W, H ]; renderer.setViewport( ...b ); renderer.setScissor( ...b ); draw[ k ](); } ); } else draw[ q.get( 'view' ) || 'own' ]();
+out.gl_error = gl.getError(); finish( out );
+</script>

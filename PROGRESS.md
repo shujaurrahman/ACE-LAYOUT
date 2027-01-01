@@ -1,0 +1,67 @@
+# Progress
+
+A new session starts here: read `MASTER_PROMPT.md`, this file and `NOTES.md`, then go on with the first open stage.
+
+| Stage | State |
+|---|---|
+| 0 Preflight | done. Tools run, layout delta 0.14 %, PASS |
+| 1 Benchmarks and research | done. 12 benchmark pictures chosen and fixed, research, lessons, picture sources, products, `THIRD_PARTY.md` |
+| 2 Finished slice (lift lobby, reception, collab, conference) | done. First blind critic: 29.25 % behind the benchmarks (`CRITIC.md`), his list of faults is worked in. Page around the viewer (`web/src/ui/`) merged |
+| 3 Whole floor | done. All rooms built and dressed: 1,095 things, same-place faces 0, layout delta 0.50 %, PASS. Walking tests 1 to 3, test 5 and test 6 passed on the whole floor |
+| 4 Quick bake, first complete walk | done. Quick bake 1 January 11:16, 12 views shot without console errors, walked in the real page, link and double-click starter (`deliver/walkthrough/start.command`) given to the owner |
+| 5 Critique loop | running: new geometry (view 12, open lift cars) and a better bake first, then round 1 |
+| 6 Final bake, stills, film, tests, hand over | open |
+
+## Next steps
+
+1. Geometry chain with gate, bake with 96 samples, light maps, textures, export (`tools/` in the order of "Commands").
+2. Shoot the 12 views, round 1 with a new critic (`CRITIC.md`). From then on no view changes any more.
+3. Tests 1 to 6 with the new data. Look at every shot of the highlight film (`node web/film/record.mjs highlight OUTDIR --peek`).
+4. Rounds until a stop rule of section 9 holds. Then final bake (256 samples), stills, both films, all six tests, `deliver/` with `tools/make_walkthrough.sh`, `tools/furniture_list.py`, `office.blend`, `REPORT.md`.
+
+## Commands
+
+```
+export PATH=/opt/homebrew/bin:$PATH
+blender -b --factory-startup --python-exit-code 1 -P tools/build_shell.py -- plan/ace_plan.json build
+blender -b --factory-startup --python-exit-code 1 -P tools/import_furniture.py -- assets/official build/furniture.blend
+blender -b build/shell.blend --python-exit-code 1 -P tools/place_furniture.py -- plan/ace_plan.json build/furniture.blend build/office.blend
+blender -b build/office.blend --python-exit-code 1 -P tools/measure_scene.py -- build/placed.json
+python3 tools/layout_gate.py plan/ace_plan.json build/placed.json
+.venv/bin/python model/make.py [module]        # geometry without Blender, with rule check
+.venv/bin/python model/check.py               # all modules together
+.venv/bin/python -W ignore model/pack.py
+blender -b --factory-startup --python-exit-code 1 -P tools/cycles_server.py    # keeps one Blender open, works off all orders below; stop it with: touch build/queue/STOP
+.venv/bin/python tools/run_blender.py office                                   # office.blend new, measured, gate
+.venv/bin/python tools/run_blender.py -- -b build/office.blend --python-exit-code 1 -P tools/soup.py
+.venv/bin/python -W ignore tools/check_coplanar.py                             # must report 0
+.venv/bin/python tools/run_blender.py -- -b --factory-startup --python-exit-code 1 -P tools/check_holes.py -- --views=1 --rows=30    # list in build/holes.txt
+.venv/bin/python tools/run_blender.py -- -b build/office.blend --python-exit-code 1 -P tools/bake.py -- --spp=32 --points=256     # final: --spp=256
+/Applications/Blender.app/Contents/Resources/5.3/python/bin/python3.13 tools/lightmaps.py
+.venv/bin/python -W ignore tools/web_textures.py ; .venv/bin/python -W ignore tools/export_web.py ; .venv/bin/python tools/export_plan.py
+.venv/bin/python tools/run_blender.py -- -b --factory-startup --python-exit-code 1 -P tools/check_leaks.py
+python3.13 (Blender's) tools/sky_make.py ; python3.13 (Blender's) tools/sky_web.py      # only if the outside changes
+node web/build.mjs --serve                     # http://localhost:8090/
+node web/tests/walk.test.mjs ; node web/tests/shoot.mjs OUTDIR --views=02,03
+.venv/bin/python tools/cycles.py OUT.jpg --view=02_reception [--time=night --samples=48 --size=960x540]
+node tools/preview.mjs OUT.png --eye=x,y,z --look=x,y,z [--mods=a,b]
+.venv/bin/python tools/critic.py pairs OURDIR NEWDIR KEY.json        # blind pairs; the critic gets only NEWDIR (with BRIEF.txt), never the key
+.venv/bin/python tools/critic.py score ANSWER.json KEY.json --round=1 --layout=0.24 --changed="..."     # row in CRITIC.md
+node web/tests/above.test.mjs ; node web/tests/frames.test.mjs ; node web/tests/ui.test.mjs      # tests 5, 6 and 4
+node web/tests/shoot.mjs OUTDIR --exposures=model/exposures.json            # 12 views, and the exposures the stills use
+.venv/bin/python tools/run_blender.py -- -b build/office.blend --python-exit-code 1 -P tools/stills.py -- OUTDIR [--quick=1 --size=960x540 --views=01,02]
+node web/film/record.mjs tour|highlight OUT.mp4 [--tall] [--samples=8] [--only=PICTURES]   # needs the server on port 8090
+```
+
+## Log
+
+- Stage 0: Homebrew tools installed, Boss Design files (Kruze, Paloma, Orten, Trinetic) downloaded to `assets/official/`, 9 models imported, 91 seats and sofas placed, gate PASS at 0.14 %.
+- 31 December, 23:24: usage limit reached, both helper workflows ended. Six of eight research parts and all slice modules were on disk. Work goes on by hand from there.
+- 1 January, 04:15: slice geometry passes all rules (shell, floors, ceilings, reception, collab, conference, plants).
+- 1 January, 07:30: trial bake 789 s at 32 samples, slice exported with the softer sky, film recorder about 13 pictures per second at 1080p. First critic over the five slice views started 08:00.
+- 1 January, 08:35: first critic over the slice 5.79 against 8.20 = 29.25 %. Dashed joints cured in the light maps. Desks, booths, stair, cafeteria and toilets built; gate to be run with the next whole chain.
+- 1 January, 09:10: cabins, head cabins and meeting rooms built; whole floor gate PASS at 0.50 %. New outside view for day, sunset and night, the same in Blender and in the browser.
+- 1 January, 10:55: dark stone slabs on the outside walls, turned bodies face the right way, backs of surfaces almost black. Geometry chain: same-place faces 0, layout delta 0.50 %, PASS.
+- 1 January, 11:16: light leaks 93 of 120,000 rays (566 before). Quick bake of the whole floor: 32 samples, 256 per light point, 17 minutes. Light maps 59 s, textures 39 s.
+- 1 January, 11:50: first complete page with the real office (98 MB); starter for a double-click tested with three kinds of server; test 4 over the stand-in engine 111 of 111.
+- 1 January, 12:00: light maps packed tighter (DWAB 90), view 12 settled, furniture list generated.

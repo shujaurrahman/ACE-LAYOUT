@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><title>10b frame times</title><link rel="icon" href="data:,">
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+<script type="module">
+// The same load measured in three ways: animation frame intervals, GPU timer query in the running loop, batches closed by a read-back. Then the automatic pixel ratio.
+import * as THREE from 'three';
+import { makeRenderer, measure, frame, r, median, finish, GpuTimer } from './lib/lab.js';
+import { FrameStats, AutoPixelRatio } from './lib/frame-stats.js';
+const renderer = makeRenderer( { w: 1600, h: 900 } ), scene = new THREE.Scene(), camera = new THREE.OrthographicCamera( - 1, 1, 1, - 1, - 1, 1 ), out = { loads: {} };
+const mat = new THREE.ShaderMaterial( { uniforms: { n: { value: 1 } }, vertexShader: 'void main() { gl_Position = vec4( position.xy, 0., 1. ); }', fragmentShader: 'uniform int n; void main() { vec2 p = gl_FragCoord.xy * .01; for ( int i = 0; i < n; i ++ ) p = sin( p.yx * 1.3 + vec2( .3, .7 ) ); gl_FragColor = vec4( p, 0., 1. ); }' } ); scene.add( new THREE.Mesh( new THREE.PlaneGeometry( 2, 2 ), mat ) ); const draw = () => renderer.render( scene, camera );
+if ( ! new URLSearchParams( location.search ).has( 'quick' ) ) for ( const n of [ 20, 700, 2000 ] ) { mat.uniforms.n.value = n; const s = new FrameStats( 90 ), t = new GpuTimer( renderer ); for ( let i = 0; i < 100; i ++ ) { const now = await frame(); if ( i > 9 ) s.tick( now ); else s.last = now; t.begin( 'x' ); draw(); t.end(); t.poll(); } await t.drain(); const w = await measure( renderer, draw, { n: n > 100 ? 6 : 40, batches: 4, warm: 3 } ); out.loads[ n ] = { animation_frames: s.report(), timer_query_in_loop: t.report().x, disjoint: t.disjoint, readback_batches: { wall_ms: w.wall_ms, wall_median_ms: w.wall_median_ms }, timer_query_when_busy: w.gpu_ms }; }
+// automatic pixel ratio: far too heavy at 1.5, then a light load with the wrong screen period (as when the browser starts to save energy during the visit)
+import { screenPeriod } from './lib/frame-stats.js'; out.screen_period = r( await screenPeriod(), 2 ); const s = new FrameStats( 60 ), test = async ( n, period, frames ) => { mat.uniforms.n.value = n; const steps = [], auto = new AutoPixelRatio( renderer, { start: 1.5, period, onChange: v => steps.push( v ) } ); for ( let i = 0; i < frames; i ++ ) { auto.tick( s.tick( await frame() ) ); draw(); } return { steps, ratio: auto.ratio, end: s.report() }; };
+out.auto_pixel_ratio = { heavy: await test( 2500, out.screen_period, 150 ), light_wrong_period: await test( 20, 1000 / 60, 150 ) }; out.gl_error = renderer.getContext().getError(); finish( out );
+</script>

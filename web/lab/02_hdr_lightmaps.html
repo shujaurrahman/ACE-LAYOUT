@@ -1,0 +1,89 @@
+<!doctype html><meta charset="utf-8"><title>02 HDR light map formats</title><link rel="icon" href="data:,">
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+<script type="module">
+// Compares HDR light map formats: size, decode, upload, GPU memory, error against the half float reference, banding on a perfectly smooth wall.
+// Assets: make_test_lightmap.py + basisu (see refs/THREE_FACTS.md). ?clean shows the enhanced wall error strips (1 display code = 40 grey steps).
+import * as THREE from 'three';
+import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
+import { UltraHDRLoader } from 'three/addons/loaders/UltraHDRLoader.js';
+import { LightmapLoader } from './lib/lightmap-loader.js';
+import { makeRenderer, r, median, finish } from './lib/lab.js';
+const renderer = makeRenderer( { w: 64, h: 64 } ), gl = renderer.getContext(), N = 2048, A = '/assets/', MB = 1048576, out = {};
+const only = new URLSearchParams( location.search ).get( 'only' );
+const buf = async n => ( await fetch( A + n ) ).arrayBuffer(), copy = b => b.slice( 0 );
+const ref = new Float32Array( new Float16Array( await buf( 'ref.f16' ) ) ), mask = new Uint8Array( await buf( 'mask.u8' ) );
+
+// texture -> RGBA float pixels
+const rt = new THREE.WebGLRenderTarget( N, N, { type: THREE.FloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: false } );
+const cam = new THREE.OrthographicCamera( - 1, 1, 1, - 1, 0, 1 ), scene = new THREE.Scene(), px = new Float32Array( N * N * 4 );
+const blit = ( frag, uniforms ) => new THREE.ShaderMaterial( { glslVersion: THREE.GLSL3, uniforms, depthTest: false, depthWrite: false, vertexShader: 'void main(){ gl_Position = vec4( position.xy, 0., 1. ); }', fragmentShader: 'precision highp float; precision highp sampler2D; layout(location=0) out highp vec4 o; ' + frag } );
+const quad = new THREE.Mesh( new THREE.PlaneGeometry( 2, 2 ) ); quad.frustumCulled = false; scene.add( quad );
+const mTex = blit( 'uniform sampler2D t; void main(){ o = texelFetch( t, ivec2( gl_FragCoord.xy ), 0 ); }', { t: { value: null } } );
+const mGain = blit( 'uniform sampler2D s, g; uniform vec3 k; void main(){ ivec2 p = ivec2( gl_FragCoord.xy ); o = vec4( ( texelFetch( s, p, 0 ).rgb + k.z ) * exp2( mix( vec3( k.x ), vec3( k.y ), texelFetch( g, p, 0 ).rgb ) ) - k.z, 1. ); }', { s: { value: null }, g: { value: null }, k: { value: new THREE.Vector3() } } );
+function read( mat ) { quad.material = mat; renderer.setRenderTarget( rt ); renderer.render( scene, cam ); renderer.readRenderTargetPixels( rt, 0, 0, N, N, px ); renderer.setRenderTarget( null ); return px; }
+
+const code = L => { const x = Math.min( 1, Math.max( 0, L * .8 ) ); return 255 * ( x <= .0031308 ? 12.92 * x : 1.055 * Math.pow( x, 1 / 2.4 ) - .055 ); }; // sRGB display code of an 80 % wall
+function metrics( p ) {
+	let n = 0, se = 0, sc = 0, worst = 0; const hist = new Uint32Array( 20001 );
+	for ( let i = 0; i < N * N; i += 3 ) { if ( ! mask[ i ] ) continue; for ( let c = 0; c < 3; c ++ ) { const a = ref[ i * 3 + c ], b = p[ i * 4 + c ], e = Math.abs( b - a ) / Math.max( a, .02 ), d = Math.abs( code( b ) - code( a ) ); se += e * e; sc += d * d; n ++; hist[ Math.min( 20000, Math.floor( e * 1e4 ) ) ] ++; if ( d > worst ) worst = d; } }
+	let acc = 0, p999 = 0; for ( let i = 20000; i >= 0; i -- ) { acc += hist[ i ]; if ( acc > n * .001 ) { p999 = i / 1e4; break; } }
+	// clean wall, luminance in display codes: error sigma, largest error, largest wrong step between neighbours (what the eye sees as a band)
+	let wn = 0, ws = 0, wm = 0, st = 0; const Y = ( a, i, s ) => code( .2126 * a[ i * s ] + .7152 * a[ i * s + 1 ] + .0722 * a[ i * s + 2 ] );
+	for ( let y = 16; y < 1000; y += 3 ) { let last = null; for ( let x = 16; x < 1000; x ++ ) { const i = y * N + x, e = Y( p, i, 4 ) - Y( ref, i, 3 ); ws += e * e; wn ++; if ( Math.abs( e ) > wm ) wm = Math.abs( e ); if ( last !== null && Math.abs( e - last ) > st ) st = Math.abs( e - last ); last = e; } }
+	return { rel_rmse_pct: r( 100 * Math.sqrt( se / n ), 3 ), rel_p999_pct: r( 100 * p999, 2 ), code_rmse: r( Math.sqrt( sc / n ), 3 ), code_max: r( worst, 2 ), wall_code_rms: r( Math.sqrt( ws / wn ), 3 ), wall_code_max: r( wm, 3 ), wall_step_max: r( st, 3 ) };
+}
+// picture: error on the clean wall, 1 display code = 40 grey steps, strips in the order of the test
+const cv = document.createElement( 'canvas' ); cv.width = 1000; cv.height = 0; const strips = [];
+function strip( name, p ) { const im = new ImageData( 984, 64 ); for ( let y = 0; y < 64; y ++ ) for ( let x = 0; x < 984; x ++ ) { const i = ( 400 + y ) * N + 16 + x; for ( let c = 0; c < 3; c ++ ) im.data[ ( y * 984 + x ) * 4 + c ] = 128 + 40 * ( code( p[ i * 4 + c ] ) - code( ref[ i * 3 + c ] ) ); im.data[ ( y * 984 + x ) * 4 + 3 ] = 255; } strips.push( [ name, im ] ); }
+const sync = () => { const b = new Uint8Array( 4 ); gl.readPixels( 0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, b ); };
+function upload( t ) { sync(); const t0 = performance.now(); renderer.initTexture( t ); mTex.uniforms.t.value = t; quad.material = mTex; renderer.render( scene, cam ); sync(); return performance.now() - t0; }
+const err = async ( name, f ) => { if ( only && ! only.split( ',' ).includes( name ) ) return; try { out[ name ] = await f(); if ( out[ name ].wall_code_rms ) strip( name, px ); } catch ( e ) { out[ name ] = 'FAILED: ' + ( e.message || e ); } };
+const row = ( file_bytes, gpu, dec, first, up, m ) => ( { file_MB: r( file_bytes / 1e6, 2 ), gpu_MB: r( gpu / MB, 1 ), decode_ms: r( dec, 1 ), decode_first_ms: r( first, 1 ), upload_ms: r( up, 1 ), ...m } );
+
+// --- EXR in a worker -------------------------------------------------------------------------------------------------------
+const pool = new LightmapLoader( 1 );
+for ( const [ name, file, half ] of [ [ 'exr_dwaa45_half', 'lm_dwaa.exr', true ], [ 'exr_dwaa45_rgb9e5', 'lm_dwaa.exr' ], [ 'exr_dwaa20_rgb9e5', 'lm_dwaa_20.exr' ], [ 'exr_dwaa100_rgb9e5', 'lm_dwaa_100.exr' ], [ 'exr_dwaa200_rgb9e5', 'lm_dwaa_200.exr' ], [ 'exr_dwab45_rgb9e5', 'lm_dwab.exr' ], [ 'exr_zip_rgb9e5', 'lm_zip.exr' ], [ 'exr_piz_rgb9e5', 'lm_piz.exr' ] ] ) await err( name, async () => {
+	const b = await buf( file ), ms = []; let t, up, parse, pack;
+	for ( let i = 0; i < 5; i ++ ) { t?.dispose(); const t0 = performance.now(), d = await pool.decode( { buffer: copy( b ), half } ); ms.push( performance.now() - t0 ); parse = d.ms_parse; pack = d.ms_pack; t = half ? new THREE.DataTexture( d.data, N, N, THREE.RGBAFormat, THREE.HalfFloatType ) : new THREE.DataTexture( d.data, N, N, THREE.RGBFormat, THREE.UnsignedInt5999Type ); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; up = upload( t ); }
+	mTex.uniforms.t.value = t; const m = metrics( read( mTex ) ); t.dispose(); return { ...row( b.byteLength, N * N * ( half ? 8 : 4 ), median( ms.slice( 1 ) ), ms[ 0 ], up, m ), last_parse_ms: r( parse, 1 ), last_pack_ms: r( pack, 1 ) };
+} );
+pool.dispose();
+await err( 'exr_20_maps_4_workers', async () => { const b = await buf( 'lm_dwaa.exr' ), p = new LightmapLoader( 4 ), t0 = performance.now(); await Promise.all( Array.from( { length: 20 }, () => p.decode( { buffer: copy( b ) } ) ) ); const ms = performance.now() - t0; p.dispose(); return { total_ms: r( ms, 0 ) }; } );
+
+// --- KTX2 ------------------------------------------------------------------------------------------------------------------
+async function ktx( file, force, bpp ) {
+	const l = new KTX2Loader().setTranscoderPath( '/three/examples/jsm/libs/basis/' ).setWorkerLimit( 4 ); l.detectSupport( renderer ); if ( force ) Object.assign( l.workerConfig, force );
+	const b = await buf( file ), ms = []; let t, up;
+	for ( let i = 0; i < 5; i ++ ) { t?.dispose(); const t0 = performance.now(), bb = copy( b ); t = await new Promise( ( ok, no ) => l.parse( bb, ok, no ) ); ms.push( performance.now() - t0 ); up = upload( t ); }
+	const info = { format: Object.keys( THREE ).find( k => /Format$/.test( k ) && THREE[ k ] === t.format ), type: t.type === THREE.HalfFloatType ? 'half' : t.type, filter_linear: t.magFilter === THREE.LinearFilter };
+	mTex.uniforms.t.value = t; const m = metrics( read( mTex ) ), bytes = t.mipmaps[ 0 ].data?.byteLength || N * N * bpp; t.dispose(); const glErr = gl.getError(); l.dispose();
+	return { ...row( b.byteLength, bytes, median( ms.slice( 1 ) ), ms[ 0 ], up, m ), ...info, gl_error: glErr };
+}
+await err( 'ktx2_hdr4x4_native_astc', () => ktx( 'b_hdr4x4.ktx2', null, 1 ) );
+await err( 'ktx2_hdr4x4_to_bc6h', () => ktx( 'b_hdr4x4.ktx2', { astcHDRSupported: false }, 1 ) );
+await err( 'ktx2_hdr4x4_no_gpu_format', () => ktx( 'b_hdr4x4.ktx2', { astcHDRSupported: false, bptcSupported: false }, 8 ) );
+await err( 'ktx2_hdr6x6_native_astc', () => ktx( 'b_hdr6x6.ktx2', null, 16 / 36 ) );
+await err( 'ktx2_hdr6x6_q75_native_astc', () => ktx( 'b_hdr6x6_q75.ktx2', null, 16 / 36 ) );
+await err( 'ktx2_hdr6x6i', () => ktx( 'b_hdr6x6i.ktx2', null, 1 ) );
+await err( 'ktx2_hdr6x6i_bc6h', () => ktx( 'b_hdr6x6i.ktx2', { astcHDRSupported: false }, 1 ) );
+
+// --- gain map JPEG ---------------------------------------------------------------------------------------------------------
+await err( 'ultrahdr_three_loader', async () => {
+	const b = await buf( 'gm_ultrahdr.jpg' ), ms = []; let d;
+	for ( let i = 0; i < 3; i ++ ) { const t0 = performance.now(); d = await new Promise( ( ok, no ) => { try { new UltraHDRLoader().parse( copy( b ), ok ); } catch ( e ) { no( e ); } } ); ms.push( performance.now() - t0 ); }
+	const t = new THREE.DataTexture( d.data, N, N, THREE.RGBAFormat, THREE.HalfFloatType ); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; const up = upload( t ); mTex.uniforms.t.value = t; const m = metrics( read( mTex ) ); t.dispose();
+	return row( b.byteLength, N * N * 8, median( ms.slice( 1 ) ), ms[ 0 ], up, m );
+} );
+for ( const q of [ 90, 95 ] ) await err( 'gainmap_own_shader_q' + q, async () => {
+	const s = await buf( `gm_sdr_${ q }.jpg` ), g = await buf( `gm_gain_${ q }.jpg` ), k = await ( await fetch( A + `gm_${ q }.json` ) ).json(), ms = []; let bs, bg;
+	const dec = b => createImageBitmap( new Blob( [ b ], { type: 'image/jpeg' } ), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' } );
+	for ( let i = 0; i < 3; i ++ ) { const t0 = performance.now(); [ bs, bg ] = await Promise.all( [ dec( s ), dec( g ) ] ); ms.push( performance.now() - t0 ); }
+	const mk = ( b, cs ) => { const t = new THREE.Texture( b ); t.colorSpace = cs; t.flipY = false; t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t; };
+	const ts = mk( bs, THREE.SRGBColorSpace ), tg = mk( bg, THREE.NoColorSpace ), up = upload( ts ) + upload( tg );
+	mGain.uniforms.s.value = ts; mGain.uniforms.g.value = tg; mGain.uniforms.k.value.set( k.min, k.max, k.offset ); const m = metrics( read( mGain ) ); ts.dispose(); tg.dispose();
+	return row( s.byteLength + g.byteLength, N * N * 8, median( ms.slice( 1 ) ), ms[ 0 ], up, m );
+} );
+await err( 'image_decoder_types', async () => Object.fromEntries( await Promise.all( [ 'image/jxl', 'image/avif', 'image/webp' ].map( async t => [ t, await ImageDecoder.isTypeSupported( t ) ] ) ) ) );
+finish( out );
+if ( new URLSearchParams( location.search ).has( 'clean' ) ) { cv.height = strips.length * 80; const c = cv.getContext( '2d' ); c.font = '12px sans-serif'; strips.forEach( ( [ n, im ], i ) => { c.putImageData( im, 0, i * 80 + 16 ); c.fillStyle = '#000'; c.fillText( n, 4, i * 80 + 12 ); } ); renderer.domElement.remove(); document.body.appendChild( cv ); }
+</script>

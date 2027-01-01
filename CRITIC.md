@@ -1,0 +1,31 @@
+# Critique
+
+Every round a new helper gets the pictures as blind pairs (`tools/critic.py`, `tools/critic_brief.txt`), without knowing which is ours. The builder never scores. Scores 0 to 10, weights as in section 9 of `MASTER_PROMPT.md`.
+
+## Before round 1: the slice only (1 January, five of twelve views, trial bake with 32 samples)
+
+Not a round: it was made to find the worst mistakes early.
+
+| View | Ours | Benchmark | Delta |
+|---|---|---|---|
+| 01 lift lobby | 5.48 | 7.60 | 28.0 % |
+| 02 reception | 6.20 | 8.67 | 28.5 % |
+| 04 collab | 5.10 | 8.20 | 37.8 % |
+| 05 conference from the door | 5.78 | 7.53 | 23.3 % |
+| 06 conference from the TV side | 6.40 | 8.97 | 28.7 % |
+| **Mean** | **5.79** | **8.20** | **29.25 %** |
+
+By subject, ours against benchmark: light 6.3 / 8.2, materials 5.7 / 8.4, furniture 5.9 / 8.0, design level 7.0 / 7.9, edges 4.7 / 8.6, glass 4.7 / 8.4, signs of life 5.5 / 6.4, not computer-made 4.2 / 9.6. The critic recognised the computer picture in 5 of 5 pairs.
+
+What gave it away most often, and what is done about it:
+
+| Cause | Seen in | Cure |
+|---|---|---|
+| Diamond blotches on the roller blinds | 02 04 05 06 | light per corner on large flat cloth |
+| Torn, smeared mirror images of chairs in the glass | 04 05 06 | mirror image must show the full chairs |
+| Thin joints and slits break into dashes, light specks at joints | 01 02 04 | more pictures at rest, close the real gaps |
+| Downlights look switched off | 01 04 05 06 | lit lens |
+| Windows show white haze with hard blocks | 02 04 05 06 | a soft, readable view |
+| Milky carafe and glasses | 05 06 | other objects or real glass |
+| Broken sofa end, lamp in a block, cut stone top, blank monitor | 01 02 04 | geometry |
+| Smeared slats and fluted fronts, smudged stone and carpet | all | final bake, light on slats, more depth in the materials |

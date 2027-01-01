@@ -1,0 +1,30 @@
+<!doctype html><meta charset="utf-8"><title>01 lightmap units</title><link rel="icon" href="data:,">
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+<script type="module">
+// Which lightMapIntensity reproduces albedo * (baked irradiance / pi)?  Map constant 0.5, albedo 0.8, so Lambert expects 0.4.
+import * as THREE from 'three';
+import { makeRenderer, renderFloat, r, finish } from './lib/lab.js';
+const renderer = makeRenderer( { w: 256, h: 256 } ), S = 33, mid = ( ( S >> 1 ) * S + ( S >> 1 ) ) * 4;
+
+// lightmap with a different value on the left and right half so the use of uv1 (not uv) is visible
+const map = new THREE.DataTexture( new Float32Array( [ .5, .5, .5, 1, 2, 2, 2, 1 ] ), 2, 1, THREE.RGBAFormat, THREE.FloatType );
+map.channel = 1; map.magFilter = map.minFilter = THREE.NearestFilter; map.needsUpdate = true;
+const geo = new THREE.PlaneGeometry( 2, 2 );
+geo.setAttribute( 'uv', new THREE.Float32BufferAttribute( [ .6, 1, 1, 1, .6, 0, 1, 0 ], 2 ) ); // uv: right texel (2.0)
+geo.setAttribute( 'uv1', new THREE.Float32BufferAttribute( [ 0, 1, .4, 1, 0, 0, .4, 0 ], 2 ) ); // uv1: left texel (0.5)
+const camera = new THREE.PerspectiveCamera( 1, 1, .1, 200 ), scene = new THREE.Scene(), out = {};
+function look( deg ) { const a = deg * Math.PI / 180; camera.position.set( Math.sin( a ) * 50, 0, Math.cos( a ) * 50 ); camera.lookAt( 0, 0, 0 ); camera.updateMatrixWorld(); }
+function value( mat, deg = 0 ) { const m = new THREE.Mesh( geo, mat ); scene.add( m ); look( deg ); const px = renderFloat( renderer, scene, camera, S, S ); scene.remove( m ); mat.dispose(); return px[ mid ]; }
+const white = new THREE.Color().setRGB( .8, .8, .8 ); // working space, linear
+const std = ( o ) => new THREE.MeshStandardMaterial( { color: white, lightMap: map, metalness: 0, roughness: 1, ...o } );
+
+out.expected_lambert = 0.4;
+out.standard_intensity_1 = r( value( std( { lightMapIntensity: 1 } ) ), 5 );
+out.standard_intensity_PI = r( value( std( { lightMapIntensity: Math.PI } ) ), 5 );
+out.basic_intensity_PI = r( value( new THREE.MeshBasicMaterial( { color: white, lightMap: map, lightMapIntensity: Math.PI } ) ), 5 );
+out.lambert_intensity_PI = r( value( new THREE.MeshLambertMaterial( { color: white, lightMap: map, lightMapIntensity: Math.PI } ) ), 5 );
+map.channel = 0; out.standard_PI_if_channel_is_0 = r( value( std( { lightMapIntensity: Math.PI } ) ), 5 ); map.channel = 1;
+out.factor_1_minus_F = {};
+for ( const rough of [ .1, .3, .5, .8, 1 ] ) out.factor_1_minus_F[ 'rough_' + rough ] = Object.fromEntries( [ 0, 45, 60, 75, 85 ].map( d => [ d + 'deg', r( value( std( { lightMapIntensity: Math.PI, roughness: rough } ), d ) / .4, 4 ) ] ) );
+finish( out );
+</script>

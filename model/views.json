@@ -1,0 +1,17 @@
+{
+ "_about": "The 12 fixed views of section 9. eye and look in plan mm, camera level, hfov in degrees (24 mm = 73.7, 28 mm = 65.5), shift = vertical lens shift as a share of the picture width (positive looks lower down, verticals stay straight). Used by the stills, by the browser pictures for the critic and by the previews. Fixed once stage 2 has shown that they frame well, then never changed.",
+ "views": [
+  {"id": "01_lobby", "name": "Lift lobby towards reception", "eye": [2750, 12852, 1500], "look": [11792, 13500, 1500], "hfov": 68, "shift": 0.03},
+  {"id": "02_reception", "name": "Reception desk", "eye": [8080, 13350, 1500], "look": [11792, 13500, 1500], "hfov": 73.7, "shift": 0.03},
+  {"id": "03_passage", "name": "Main passage", "eye": [13144, 17600, 1500], "look": [13144, 3000, 1500], "hfov": 68, "shift": 0.03},
+  {"id": "04_collab", "name": "Collab", "eye": [13150, 10700, 1500], "look": [15650, 13900, 1500], "hfov": 73.7, "shift": 0.05},
+  {"id": "05_conference_door", "name": "Conference from the door", "eye": [17750, 10350, 1500], "look": [19650, 15600, 1500], "hfov": 73.7, "shift": 0.05},
+  {"id": "06_conference_tv", "name": "Conference from the TV side", "eye": [18050, 16550, 1500], "look": [19400, 11200, 1500], "hfov": 73.7, "shift": 0.05},
+  {"id": "07_desks_nw", "name": "North-west desks", "eye": [9000, 3350, 1500], "look": [2600, 1000, 1500], "hfov": 68, "shift": 0.05},
+  {"id": "08_desks_ne", "name": "North-east desks with booths", "eye": [13500, 5950, 1500], "look": [16900, 8300, 1500], "hfov": 73.7, "shift": 0.05},
+  {"id": "09_cabin04", "name": "Cabin 04", "eye": [11850, 4360, 1500], "look": [10050, 6300, 1500], "hfov": 78, "shift": 0.09},
+  {"id": "10_headcabin02", "name": "Head cabin 02", "eye": [15600, 20900, 1500], "look": [17100, 23300, 1500], "hfov": 73.7, "shift": 0.05},
+  {"id": "11_cafeteria", "name": "Cafeteria", "eye": [5300, 20700, 1500], "look": [7500, 24000, 1500], "hfov": 73.7, "shift": 0.05},
+  {"id": "12_plan3d", "name": "3D plan view from above", "eye": [50008, 23762, 53316], "look": [9773, 12981, 0], "hfov": 34, "shift": 0, "plan": true}
+ ]
+}

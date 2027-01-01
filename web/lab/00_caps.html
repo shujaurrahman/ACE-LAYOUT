@@ -1,0 +1,19 @@
+<!doctype html><meta charset="utf-8"><title>00 capabilities</title>
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const r = new THREE.WebGLRenderer( { antialias: true } ); const gl = r.getContext();
+const dbg = gl.getExtension( 'WEBGL_debug_renderer_info' );
+const astc = gl.getExtension( 'WEBGL_compressed_texture_astc' );
+const fmt = ( f, n ) => { const m = gl.getInternalformatParameter( gl.RENDERBUFFER, gl[ n ], gl.SAMPLES ); return m ? [ ...m ].join( ',' ) : 'none'; };
+let gpu = 'no navigator.gpu'; if ( navigator.gpu ) { const a = await navigator.gpu.requestAdapter(); if ( a ) gpu = { vendor: a.info.vendor, arch: a.info.architecture, desc: a.info.description, features: [ ...a.features ].sort().join( ' ' ) }; }
+window.__result = {
+	three: THREE.REVISION, ua: navigator.userAgent, isolated: crossOriginIsolated,
+	renderer: gl.getParameter( dbg ? dbg.UNMASKED_RENDERER_WEBGL : gl.RENDERER ),
+	maxTex: gl.getParameter( gl.MAX_TEXTURE_SIZE ), maxSamples: gl.getParameter( gl.MAX_SAMPLES ), units: gl.getParameter( gl.MAX_TEXTURE_IMAGE_UNITS ), vunits: gl.getParameter( gl.MAX_VERTEX_TEXTURE_IMAGE_UNITS ), combined: gl.getParameter( gl.MAX_COMBINED_TEXTURE_IMAGE_UNITS ),
+	arrayLayers: gl.getParameter( gl.MAX_ARRAY_TEXTURE_LAYERS ), varyings: gl.getParameter( gl.MAX_VARYING_VECTORS ), clip: !! gl.getExtension( 'WEBGL_clip_cull_distance' ),
+	msaaRGBA16F: fmt( 0, 'RGBA16F' ), msaaR11: fmt( 0, 'R11F_G11F_B10F' ), msaaRGBA8: fmt( 0, 'RGBA8' ),
+	astcProfiles: astc ? astc.getSupportedProfiles() : null, timer: !! gl.getExtension( 'EXT_disjoint_timer_query_webgl2' ),
+	extensions: gl.getSupportedExtensions().join( ' ' ), webgpu: gpu, dpr: devicePixelRatio,
+};
+</script>

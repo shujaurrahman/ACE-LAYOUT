@@ -1,0 +1,7124 @@
+{
+ "meta": {
+  "project": "ACE INSURANCE - 2nd floor office",
+  "drawn_by": "Office Clinicals (drawing LY-EL-01, version V6, 26.12.26)",
+  "source_file": "ace_layout.pdf (AutoCAD vector PDF, A3)",
+  "how_measured": "Read from the PDF vectors, layer by layer. The PDF carries its own scale: 1 PDF point = 29.74183 mm. Not estimated from a picture.",
+  "accuracy": "PDF coordinates are rounded to about 0.12 pt, so any single edge can be off by up to about 5 mm.",
+  "units": "mm",
+  "origin": "outer north-west corner of the building outline",
+  "axes": "x = east (right on the sheet), y = south (down on the sheet), z = up",
+  "to_blender": "X = x/1000, Y = -y/1000, Z = z/1000",
+  "to_threejs": "X = x/1000, Y = z/1000, Z = y/1000",
+  "north": "up on the sheet",
+  "rect_format": "[x0, y0, x1, y1]",
+  "facing": "direction a seated person looks: N, E, S or W"
+ },
+ "overall_size_mm": {
+  "x": 21232,
+  "y": 25258
+ },
+ "footprint_outline": [
+  [
+   0,
+   0
+  ],
+  [
+   9508,
+   0
+  ],
+  [
+   9508,
+   1770
+  ],
+  [
+   10593,
+   1770
+  ],
+  [
+   10593,
+   1199
+  ],
+  [
+   11792,
+   1199
+  ],
+  [
+   11792,
+   1770
+  ],
+  [
+   17966,
+   1770
+  ],
+  [
+   17966,
+   9829
+  ],
+  [
+   21232,
+   9829
+  ],
+  [
+   21232,
+   17378
+  ],
+  [
+   17966,
+   17378
+  ],
+  [
+   17966,
+   24259
+  ],
+  [
+   13794,
+   24259
+  ],
+  [
+   13794,
+   25258
+  ],
+  [
+   0,
+   25258
+  ]
+ ],
+ "walls": [
+  {
+   "id": "EXT-W",
+   "kind": "existing",
+   "rect": [
+    0,
+    0,
+    114,
+    24259
+   ]
+  },
+  {
+   "id": "EXT-W-STUB",
+   "kind": "existing",
+   "rect": [
+    -425,
+    24144,
+    114,
+    24259
+   ],
+   "note": "runs off the sheet to the west"
+  },
+  {
+   "id": "EXT-N1",
+   "kind": "existing",
+   "rect": [
+    0,
+    0,
+    9508,
+    114
+   ]
+  },
+  {
+   "id": "EXT-N-STEP",
+   "kind": "existing",
+   "rect": [
+    9394,
+    0,
+    9508,
+    1884
+   ]
+  },
+  {
+   "id": "EXT-N2a",
+   "kind": "existing",
+   "rect": [
+    9394,
+    1770,
+    10593,
+    1884
+   ]
+  },
+  {
+   "id": "EXT-N2b",
+   "kind": "existing",
+   "rect": [
+    11792,
+    1770,
+    17966,
+    1884
+   ]
+  },
+  {
+   "id": "EXT-E1",
+   "kind": "existing",
+   "rect": [
+    17852,
+    1770,
+    17966,
+    9947
+   ]
+  },
+  {
+   "id": "CONF-N",
+   "kind": "existing",
+   "rect": [
+    17852,
+    9829,
+    21232,
+    9947
+   ]
+  },
+  {
+   "id": "CONF-E",
+   "kind": "existing",
+   "rect": [
+    21118,
+    9829,
+    21232,
+    17378
+   ]
+  },
+  {
+   "id": "CONF-S",
+   "kind": "existing",
+   "rect": [
+    17852,
+    17263,
+    21232,
+    17378
+   ]
+  },
+  {
+   "id": "EXT-E2",
+   "kind": "existing",
+   "rect": [
+    17852,
+    17263,
+    17966,
+    24259
+   ]
+  },
+  {
+   "id": "EXT-S1",
+   "kind": "existing",
+   "rect": [
+    13794,
+    24144,
+    17966,
+    24259
+   ]
+  },
+  {
+   "id": "EXT-S2",
+   "kind": "existing",
+   "rect": [
+    -425,
+    25144,
+    12595,
+    25258
+   ],
+   "note": "runs off the sheet to the west"
+  },
+  {
+   "id": "CORE-N",
+   "kind": "existing",
+   "rect": [
+    114,
+    7163,
+    9508,
+    7281
+   ]
+  },
+  {
+   "id": "CORE-W1",
+   "kind": "existing",
+   "rect": [
+    1617,
+    7281,
+    1731,
+    11656
+   ]
+  },
+  {
+   "id": "CORE-N2-W",
+   "kind": "existing",
+   "rect": [
+    1056,
+    9379,
+    1617,
+    9494
+   ]
+  },
+  {
+   "id": "CORE-N2",
+   "kind": "existing",
+   "rect": [
+    1731,
+    9379,
+    7777,
+    9494
+   ]
+  },
+  {
+   "id": "CORE-E1",
+   "kind": "existing",
+   "rect": [
+    7777,
+    7281,
+    7898,
+    11696
+   ]
+  },
+  {
+   "id": "CORE-DIV1",
+   "kind": "existing",
+   "rect": [
+    4129,
+    9494,
+    4244,
+    11542
+   ]
+  },
+  {
+   "id": "CORE-DIV2",
+   "kind": "existing",
+   "rect": [
+    6646,
+    9494,
+    6760,
+    11542
+   ]
+  },
+  {
+   "id": "LOBBY-N",
+   "kind": "existing",
+   "rect": [
+    1617,
+    11542,
+    7898,
+    11656
+   ]
+  },
+  {
+   "id": "CORE-E0",
+   "kind": "existing",
+   "rect": [
+    9394,
+    7163,
+    9508,
+    12756
+   ]
+  },
+  {
+   "id": "LOBBY-S-a",
+   "kind": "existing",
+   "rect": [
+    1617,
+    14058,
+    2687,
+    14173
+   ]
+  },
+  {
+   "id": "LOBBY-S-b",
+   "kind": "existing",
+   "rect": [
+    3687,
+    14058,
+    5022,
+    14173
+   ]
+  },
+  {
+   "id": "LOBBY-S-c",
+   "kind": "existing",
+   "rect": [
+    6021,
+    14058,
+    7898,
+    14173
+   ]
+  },
+  {
+   "id": "CORE-W2",
+   "kind": "existing",
+   "rect": [
+    1617,
+    14058,
+    1731,
+    18334
+   ]
+  },
+  {
+   "id": "LIFT-DIV1",
+   "kind": "existing",
+   "rect": [
+    4129,
+    14173,
+    4244,
+    16421
+   ]
+  },
+  {
+   "id": "LIFT-DIV2",
+   "kind": "existing",
+   "rect": [
+    6646,
+    14173,
+    6760,
+    16421
+   ]
+  },
+  {
+   "id": "CORE-E2",
+   "kind": "existing",
+   "rect": [
+    7777,
+    14008,
+    7898,
+    16535
+   ]
+  },
+  {
+   "id": "STAIR-N-W",
+   "kind": "existing",
+   "rect": [
+    1056,
+    16421,
+    1617,
+    16535
+   ]
+  },
+  {
+   "id": "STAIR-N",
+   "kind": "existing",
+   "rect": [
+    1731,
+    16421,
+    9394,
+    16535
+   ]
+  },
+  {
+   "id": "STAIR-E",
+   "kind": "existing",
+   "rect": [
+    9394,
+    16021,
+    9508,
+    18448
+   ]
+  },
+  {
+   "id": "STAIR-S",
+   "kind": "existing",
+   "rect": [
+    114,
+    18334,
+    8373,
+    18448
+   ]
+  },
+  {
+   "id": "STAIR-S2",
+   "kind": "existing",
+   "rect": [
+    9269,
+    18334,
+    9508,
+    18448
+   ]
+  },
+  {
+   "id": "SHAFT-A-N",
+   "kind": "existing",
+   "rect": [
+    9508,
+    9829,
+    11100,
+    9947
+   ]
+  },
+  {
+   "id": "SHAFT-A-E",
+   "kind": "existing",
+   "rect": [
+    10985,
+    9829,
+    11100,
+    10593
+   ]
+  },
+  {
+   "id": "SHAFT-A-S",
+   "kind": "existing",
+   "rect": [
+    9508,
+    10479,
+    11100,
+    10593
+   ]
+  },
+  {
+   "id": "SHAFT-B-E",
+   "kind": "existing",
+   "rect": [
+    10532,
+    10593,
+    10646,
+    12756
+   ]
+  },
+  {
+   "id": "SHAFT-B-S",
+   "kind": "existing",
+   "rect": [
+    9394,
+    12641,
+    10646,
+    12756
+   ]
+  },
+  {
+   "id": "SHAFT-C-N",
+   "kind": "existing",
+   "rect": [
+    9394,
+    16021,
+    11100,
+    16136
+   ]
+  },
+  {
+   "id": "SHAFT-C-E",
+   "kind": "existing",
+   "rect": [
+    10985,
+    16021,
+    11100,
+    17378
+   ]
+  },
+  {
+   "id": "SHAFT-C-S",
+   "kind": "existing",
+   "rect": [
+    9394,
+    17263,
+    11100,
+    17378
+   ]
+  },
+  {
+   "id": "STUB-1",
+   "kind": "existing",
+   "rect": [
+    9354,
+    9379,
+    9394,
+    9494
+   ]
+  },
+  {
+   "id": "STUB-2",
+   "kind": "existing",
+   "rect": [
+    114,
+    9379,
+    157,
+    9494
+   ]
+  },
+  {
+   "id": "STUB-3",
+   "kind": "existing",
+   "rect": [
+    114,
+    16421,
+    157,
+    16535
+   ]
+  },
+  {
+   "id": "STUB-4",
+   "kind": "existing",
+   "rect": [
+    2416,
+    11656,
+    2530,
+    11696
+   ]
+  },
+  {
+   "id": "STUB-5",
+   "kind": "existing",
+   "rect": [
+    2416,
+    14008,
+    2530,
+    14058
+   ]
+  },
+  {
+   "id": "NB1",
+   "kind": "new_brick_125",
+   "rect": [
+    7898,
+    9369,
+    8455,
+    9494
+   ]
+  },
+  {
+   "id": "NB2",
+   "kind": "new_brick_125",
+   "rect": [
+    7898,
+    11571,
+    8494,
+    11696
+   ]
+  },
+  {
+   "id": "NB3",
+   "kind": "new_brick_125",
+   "rect": [
+    3573,
+    18448,
+    3698,
+    20832
+   ]
+  },
+  {
+   "id": "NB4",
+   "kind": "new_brick_125",
+   "rect": [
+    2505,
+    20550,
+    2630,
+    22474
+   ]
+  },
+  {
+   "id": "NB5",
+   "kind": "new_brick_125",
+   "rect": [
+    114,
+    21750,
+    2630,
+    21875
+   ]
+  },
+  {
+   "id": "NB6",
+   "kind": "new_brick_125",
+   "rect": [
+    3573,
+    21796,
+    4493,
+    21921
+   ]
+  },
+  {
+   "id": "NB7",
+   "kind": "new_brick_125",
+   "rect": [
+    4368,
+    21796,
+    4493,
+    25144
+   ]
+  },
+  {
+   "id": "NB8",
+   "kind": "new_brick_125",
+   "rect": [
+    114,
+    25019,
+    2138,
+    25144
+   ]
+  },
+  {
+   "id": "NB9",
+   "kind": "new_brick_125",
+   "rect": [
+    -11,
+    24259,
+    114,
+    25144
+   ]
+  },
+  {
+   "id": "GY1",
+   "kind": "gypsum_75",
+   "rect": [
+    3137,
+    4190,
+    3212,
+    7163
+   ]
+  },
+  {
+   "id": "GY2",
+   "kind": "gypsum_75",
+   "rect": [
+    6196,
+    4190,
+    6271,
+    7163
+   ]
+  },
+  {
+   "id": "GY3",
+   "kind": "gypsum_75",
+   "rect": [
+    9254,
+    4190,
+    9329,
+    7163
+   ]
+  },
+  {
+   "id": "GY4",
+   "kind": "gypsum_75",
+   "rect": [
+    9508,
+    7163,
+    12395,
+    7238
+   ]
+  },
+  {
+   "id": "GY5",
+   "kind": "gypsum_75",
+   "rect": [
+    11100,
+    10354,
+    11792,
+    10432
+   ]
+  },
+  {
+   "id": "GY6",
+   "kind": "gypsum_75",
+   "rect": [
+    10646,
+    12681,
+    12395,
+    12756
+   ]
+  },
+  {
+   "id": "GY7",
+   "kind": "gypsum_75",
+   "rect": [
+    11792,
+    12756,
+    11867,
+    13434
+   ]
+  },
+  {
+   "id": "GY8",
+   "kind": "gypsum_75",
+   "rect": [
+    11792,
+    14037,
+    11867,
+    15022
+   ]
+  },
+  {
+   "id": "GY9",
+   "kind": "gypsum_75",
+   "rect": [
+    11100,
+    16021,
+    11867,
+    16096
+   ]
+  },
+  {
+   "id": "GY10",
+   "kind": "gypsum_75",
+   "rect": [
+    11100,
+    16778,
+    11792,
+    16853
+   ]
+  },
+  {
+   "id": "GY11",
+   "kind": "gypsum_75",
+   "rect": [
+    17035,
+    9872,
+    17852,
+    9947
+   ]
+  },
+  {
+   "id": "GY12",
+   "kind": "gypsum_75",
+   "rect": [
+    5196,
+    19951,
+    8644,
+    20026
+   ]
+  },
+  {
+   "id": "GY13",
+   "kind": "gypsum_75",
+   "rect": [
+    8644,
+    19951,
+    8719,
+    25144
+   ]
+  },
+  {
+   "id": "GY14",
+   "kind": "gypsum_75",
+   "rect": [
+    8719,
+    22428,
+    11596,
+    22503
+   ]
+  },
+  {
+   "id": "GY15",
+   "kind": "gypsum_75",
+   "rect": [
+    12595,
+    22406,
+    12670,
+    23459
+   ]
+  },
+  {
+   "id": "GY16",
+   "kind": "gypsum_75",
+   "rect": [
+    15225,
+    20561,
+    15300,
+    24259
+   ]
+  }
+ ],
+ "curved_partition": {
+  "id": "GY-CURVE",
+  "kind": "gypsum_75",
+  "where": "north-east corner of Cabin-04",
+  "center": [
+   12019,
+   4565
+  ],
+  "outer_radius": 375,
+  "inner_radius": 300,
+  "from": "north point [12019,4190]",
+  "to": "east point [12395,4565]"
+ },
+ "reception_corner_fillets": [
+  {
+   "corner": [
+    7898,
+    16421
+   ],
+   "radius": 436
+  },
+  {
+   "corner": [
+    9394,
+    16421
+   ],
+   "radius": 436
+  }
+ ],
+ "columns_600x600": [
+  [
+   1128,
+   7163,
+   1731,
+   7763
+  ],
+  [
+   17370,
+   1770,
+   17966,
+   2370
+  ],
+  [
+   11792,
+   9829,
+   12395,
+   10432
+  ],
+  [
+   20633,
+   9829,
+   21232,
+   10432
+  ],
+  [
+   11792,
+   13434,
+   12395,
+   14037
+  ],
+  [
+   20633,
+   13434,
+   21232,
+   14037
+  ],
+  [
+   11792,
+   16778,
+   12395,
+   17378
+  ],
+  [
+   17256,
+   16778,
+   17852,
+   17378
+  ],
+  [
+   20633,
+   16778,
+   21232,
+   17378
+  ],
+  [
+   17256,
+   23659,
+   17852,
+   24259
+  ]
+ ],
+ "shafts_closed": [
+  {
+   "id": "SHAFT-1",
+   "outer": [
+    10593,
+    1199,
+    11792,
+    2998
+   ]
+  },
+  {
+   "id": "SHAFT-2",
+   "outer": [
+    12595,
+    23459,
+    13794,
+    25258
+   ]
+  },
+  {
+   "id": "SHAFT-A",
+   "inner": [
+    9508,
+    9947,
+    10985,
+    10479
+   ]
+  },
+  {
+   "id": "SHAFT-B",
+   "inner": [
+    9508,
+    10593,
+    10532,
+    12641
+   ]
+  },
+  {
+   "id": "SHAFT-C",
+   "inner": [
+    9508,
+    16136,
+    10985,
+    17263
+   ]
+  },
+  {
+   "id": "SHAFT-D",
+   "inner": [
+    6760,
+    9494,
+    7777,
+    11542
+   ]
+  },
+  {
+   "id": "SHAFT-E",
+   "inner": [
+    6760,
+    14173,
+    7777,
+    16421
+   ]
+  },
+  {
+   "id": "OPEN-TO-SKY",
+   "inner": [
+    1731,
+    7281,
+    7777,
+    9379
+   ]
+  },
+  {
+   "id": "CORE-ROOM-1 (no name, no door drawn)",
+   "inner": [
+    1731,
+    9494,
+    4129,
+    11542
+   ]
+  },
+  {
+   "id": "CORE-ROOM-2 (no name, no door drawn)",
+   "inner": [
+    4244,
+    9494,
+    6646,
+    11542
+   ]
+  }
+ ],
+ "glass_partitions_75": [
+  {
+   "id": "GL1",
+   "room": "CABIN-01",
+   "rect": [
+    114,
+    4190,
+    2184,
+    4265
+   ]
+  },
+  {
+   "id": "GL2",
+   "room": "CABIN-02",
+   "rect": [
+    3212,
+    4190,
+    5196,
+    4265
+   ]
+  },
+  {
+   "id": "GL3",
+   "room": "CABIN-03",
+   "rect": [
+    6271,
+    4190,
+    8255,
+    4265
+   ]
+  },
+  {
+   "id": "GL4",
+   "room": "CABIN-04",
+   "rect": [
+    9329,
+    4190,
+    11018,
+    4265
+   ]
+  },
+  {
+   "id": "GL5",
+   "room": "CABIN-04 east",
+   "rect": [
+    12320,
+    4565,
+    12395,
+    7163
+   ]
+  },
+  {
+   "id": "GL6",
+   "room": "STORE",
+   "rect": [
+    12320,
+    11332,
+    12395,
+    12681
+   ]
+  },
+  {
+   "id": "GL7",
+   "room": "CONFERENCE",
+   "rect": [
+    17256,
+    10850,
+    17331,
+    16778
+   ]
+  },
+  {
+   "id": "GL8",
+   "room": "MEETING-01 north",
+   "rect": [
+    8719,
+    19951,
+    11496,
+    20026
+   ]
+  },
+  {
+   "id": "GL9",
+   "room": "MEETING-01 east",
+   "rect": [
+    11417,
+    21025,
+    11492,
+    22428
+   ]
+  },
+  {
+   "id": "GL10",
+   "room": "HEAD-CABIN-01 west",
+   "rect": [
+    12595,
+    20561,
+    12670,
+    22406
+   ]
+  },
+  {
+   "id": "GL11",
+   "room": "HEAD-CABIN-01",
+   "rect": [
+    13673,
+    20561,
+    15225,
+    20636
+   ]
+  },
+  {
+   "id": "GL12",
+   "room": "HEAD-CABIN-02",
+   "rect": [
+    16300,
+    20561,
+    17852,
+    20636
+   ]
+  }
+ ],
+ "doors": [
+  {
+   "id": "D1",
+   "leads": "north passage <> CABIN-01",
+   "kind": "glass",
+   "opening": [
+    2184,
+    4190,
+    3137,
+    4265
+   ],
+   "hinge_side": "E",
+   "swings_into": "S",
+   "leaves": 1,
+   "at_rest": "open on the tour"
+  },
+  {
+   "id": "D2",
+   "leads": "north passage <> CABIN-02",
+   "kind": "glass",
+   "opening": [
+    5196,
+    4190,
+    6196,
+    4265
+   ],
+   "hinge_side": "E",
+   "swings_into": "S",
+   "leaves": 1,
+   "at_rest": "open on the tour"
+  },
+  {
+   "id": "D3",
+   "leads": "north passage <> CABIN-03",
+   "kind": "glass",
+   "opening": [
+    8255,
+    4190,
+    9254,
+    4265
+   ],
+   "hinge_side": "E",
+   "swings_into": "S",
+   "leaves": 1,
+   "at_rest": "open on the tour"
+  },
+  {
+   "id": "D4",
+   "leads": "north passage <> CABIN-04",
+   "kind": "glass",
+   "opening": [
+    11018,
+    4190,
+    12019,
+    4265
+   ],
+   "hinge_side": "E",
+   "swings_into": "S",
+   "leaves": 1,
+   "at_rest": "open on the tour"
+  },
+  {
+   "id": "D5",
+   "leads": "main passage <> STORE",
+   "kind": "glass",
+   "opening": [
+    12320,
+    10432,
+    12395,
+    11332
+   ],
+   "hinge_side": "N",
+   "swings_into": "W",
+   "leaves": 1,
+   "at_rest": "open on the tour"
+  },
+  {
+   "id": "D6",
+   "leads": "collab side <> CONFERENCE",
+   "kind": "glass",
+   "opening": [
+    17256,
+    9947,
+    17331,
+    10850
+   ],
+   "hinge_side": "N",
+   "swings_into": "E",
+   "leaves": 1,
+   "at_rest": "open on the tour"
+  },
+  {
+   "id": "D7",
+   "leads": "RECEPTION <> main passage",
+   "kind": "glass",
+   "opening": [
+    11792,
+    15022,
+    11867,
+    16021
+   ],
+   "hinge_side": "S",
+   "swings_into": "W",
+   "leaves": 1,
+   "at_rest": "open on the tour"
+  },
+  {
+   "id": "D8",
+   "leads": "vestibule <> MEETING-01",
+   "kind": "glass",
+   "opening": [
+    11417,
+    20026,
+    11492,
+    21025
+   ],
+   "hinge_side": "N",
+   "swings_into": "W",
+   "leaves": 1,
+   "at_rest": "open on the tour"
+  },
+  {
+   "id": "D9",
+   "leads": "vestibule <> MEETING-02",
+   "kind": "glass",
+   "opening": [
+    11596,
+    22428,
+    12595,
+    22503
+   ],
+   "hinge_side": "E",
+   "swings_into": "S",
+   "leaves": 1,
+   "at_rest": "open on the tour"
+  },
+  {
+   "id": "D10",
+   "leads": "south passage <> HEAD-CABIN-01",
+   "kind": "glass",
+   "opening": [
+    12670,
+    20561,
+    13673,
+    20636
+   ],
+   "hinge_side": "W",
+   "swings_into": "S",
+   "leaves": 1,
+   "at_rest": "open on the tour"
+  },
+  {
+   "id": "D11",
+   "leads": "south passage <> HEAD-CABIN-02",
+   "kind": "glass",
+   "opening": [
+    15300,
+    20561,
+    16300,
+    20636
+   ],
+   "hinge_side": "W",
+   "swings_into": "S",
+   "leaves": 1,
+   "at_rest": "open on the tour"
+  },
+  {
+   "id": "D12",
+   "leads": "SERVER <> BATTERY & UPS",
+   "kind": "timber",
+   "opening": [
+    8455,
+    9379,
+    9354,
+    9494
+   ],
+   "hinge_side": "E",
+   "swings_into": "S",
+   "leaves": 1,
+   "at_rest": "shut"
+  },
+  {
+   "id": "D13",
+   "leads": "RECEPTION <> SERVER",
+   "kind": "timber",
+   "opening": [
+    8494,
+    11571,
+    9394,
+    11696
+   ],
+   "hinge_side": "E",
+   "swings_into": "N",
+   "leaves": 1,
+   "at_rest": "shut"
+  },
+  {
+   "id": "D14",
+   "leads": "west common lobby <> service room NW",
+   "kind": "timber",
+   "opening": [
+    157,
+    9379,
+    1056,
+    9494
+   ],
+   "hinge_side": "W",
+   "swings_into": "S",
+   "leaves": 1,
+   "at_rest": "shut"
+  },
+  {
+   "id": "D15",
+   "leads": "west common lobby <> service room SW",
+   "kind": "timber",
+   "opening": [
+    157,
+    16421,
+    1056,
+    16535
+   ],
+   "hinge_side": "W",
+   "swings_into": "N",
+   "leaves": 1,
+   "at_rest": "shut"
+  },
+  {
+   "id": "D16",
+   "leads": "STAIR <> south passage",
+   "kind": "fire",
+   "opening": [
+    8373,
+    18334,
+    9269,
+    18448
+   ],
+   "hinge_side": "E",
+   "swings_into": "S",
+   "leaves": 1,
+   "at_rest": "shut"
+  },
+  {
+   "id": "D17",
+   "leads": "toilet lobby <> FEMALE TOILET",
+   "kind": "timber",
+   "opening": [
+    2630,
+    20707,
+    3573,
+    20832
+   ],
+   "hinge_side": "E",
+   "swings_into": "N",
+   "leaves": 1,
+   "at_rest": "open on the tour"
+  },
+  {
+   "id": "D18",
+   "leads": "toilet lobby <> MALE TOILET",
+   "kind": "timber",
+   "opening": [
+    2630,
+    21750,
+    3573,
+    21875
+   ],
+   "hinge_side": "E",
+   "swings_into": "S",
+   "leaves": 1,
+   "at_rest": "open on the tour"
+  },
+  {
+   "id": "D19",
+   "leads": "west common lobby <> LIFT LOBBY",
+   "kind": "double",
+   "opening": [
+    2416,
+    11696,
+    2530,
+    14008
+   ],
+   "hinge_side": "N+S",
+   "swings_into": "W",
+   "leaves": 2,
+   "at_rest": "shut"
+  },
+  {
+   "id": "D20",
+   "leads": "LIFT LOBBY <> RECEPTION (main entrance)",
+   "kind": "double",
+   "opening": [
+    7777,
+    11696,
+    7898,
+    14008
+   ],
+   "hinge_side": "N+S",
+   "swings_into": "W",
+   "leaves": 2,
+   "at_rest": "open on the tour"
+  }
+ ],
+ "lift_doors": [
+  {
+   "id": "LIFT-01",
+   "opening": [
+    2687,
+    14058,
+    3687,
+    14173
+   ],
+   "car": [
+    1731,
+    14173,
+    4129,
+    16421
+   ]
+  },
+  {
+   "id": "LIFT-02",
+   "opening": [
+    5022,
+    14058,
+    6021,
+    14173
+   ],
+   "car": [
+    4244,
+    14173,
+    6646,
+    16421
+   ]
+  }
+ ],
+ "stair": {
+  "room": [
+   1731,
+   16535,
+   9394,
+   18334
+  ],
+  "treads_x": [
+   4779,
+   5082,
+   5379,
+   5678,
+   5982,
+   6281,
+   6578,
+   6878,
+   7181,
+   7481,
+   7777
+  ],
+  "flight_down": [
+   4779,
+   16535,
+   7777,
+   17378
+  ],
+  "flight_up": [
+   4779,
+   17488,
+   7777,
+   18334
+  ],
+  "divider": [
+   4779,
+   17378,
+   7777,
+   17488
+  ]
+ },
+ "rooms": [
+  {
+   "id": "LIFT-LOBBY",
+   "label_on_drawing": "LIFT LOBBY",
+   "polygon": [
+    [
+     2530,
+     11656
+    ],
+    [
+     7777,
+     11656
+    ],
+    [
+     7777,
+     14058
+    ],
+    [
+     2530,
+     14058
+    ]
+   ]
+  },
+  {
+   "id": "WEST-COMMON",
+   "label_on_drawing": "(no name) west common lobby",
+   "polygon": [
+    [
+     114,
+     9494
+    ],
+    [
+     1617,
+     9494
+    ],
+    [
+     1617,
+     11656
+    ],
+    [
+     2416,
+     11656
+    ],
+    [
+     2416,
+     14058
+    ],
+    [
+     1617,
+     14058
+    ],
+    [
+     1617,
+     16421
+    ],
+    [
+     114,
+     16421
+    ]
+   ]
+  },
+  {
+   "id": "RECEPTION",
+   "label_on_drawing": "RECEPTION AREA",
+   "polygon": [
+    [
+     7898,
+     11696
+    ],
+    [
+     9394,
+     11696
+    ],
+    [
+     9394,
+     12756
+    ],
+    [
+     11792,
+     12756
+    ],
+    [
+     11792,
+     16021
+    ],
+    [
+     9394,
+     16021
+    ],
+    [
+     9394,
+     16421
+    ],
+    [
+     7898,
+     16421
+    ]
+   ]
+  },
+  {
+   "id": "SERVER",
+   "label_on_drawing": "SERVER",
+   "polygon": [
+    [
+     7898,
+     9494
+    ],
+    [
+     9394,
+     9494
+    ],
+    [
+     9394,
+     11571
+    ],
+    [
+     7898,
+     11571
+    ]
+   ]
+  },
+  {
+   "id": "BATTERY-UPS",
+   "label_on_drawing": "BATTERY & UPS ROOM",
+   "polygon": [
+    [
+     7898,
+     7281
+    ],
+    [
+     9394,
+     7281
+    ],
+    [
+     9394,
+     9369
+    ],
+    [
+     7898,
+     9369
+    ]
+   ]
+  },
+  {
+   "id": "STORE",
+   "label_on_drawing": "STORE ROOM",
+   "polygon": [
+    [
+     11100,
+     10593
+    ],
+    [
+     11100,
+     10432
+    ],
+    [
+     12320,
+     10432
+    ],
+    [
+     12320,
+     12681
+    ],
+    [
+     10646,
+     12681
+    ],
+    [
+     10646,
+     10593
+    ]
+   ]
+  },
+  {
+   "id": "CABIN-01",
+   "label_on_drawing": "CABIN - 01",
+   "polygon": [
+    [
+     114,
+     4265
+    ],
+    [
+     3137,
+     4265
+    ],
+    [
+     3137,
+     7163
+    ],
+    [
+     114,
+     7163
+    ]
+   ]
+  },
+  {
+   "id": "CABIN-02",
+   "label_on_drawing": "CABIN - 02",
+   "polygon": [
+    [
+     3212,
+     4265
+    ],
+    [
+     6196,
+     4265
+    ],
+    [
+     6196,
+     7163
+    ],
+    [
+     3212,
+     7163
+    ]
+   ]
+  },
+  {
+   "id": "CABIN-03",
+   "label_on_drawing": "CABIN - 03",
+   "polygon": [
+    [
+     6271,
+     4265
+    ],
+    [
+     9254,
+     4265
+    ],
+    [
+     9254,
+     7163
+    ],
+    [
+     6271,
+     7163
+    ]
+   ]
+  },
+  {
+   "id": "CABIN-04",
+   "label_on_drawing": "CABIN - 04 (curved NE corner)",
+   "polygon": [
+    [
+     9329,
+     4265
+    ],
+    [
+     12019,
+     4265
+    ],
+    [
+     12320,
+     4565
+    ],
+    [
+     12320,
+     7163
+    ],
+    [
+     9329,
+     7163
+    ]
+   ]
+  },
+  {
+   "id": "CONFERENCE",
+   "label_on_drawing": "CONFERENCE ROOM / BOARD ROOM 11 PAX",
+   "polygon": [
+    [
+     17331,
+     9947
+    ],
+    [
+     20633,
+     9947
+    ],
+    [
+     20633,
+     10432
+    ],
+    [
+     21118,
+     10432
+    ],
+    [
+     21118,
+     13434
+    ],
+    [
+     20633,
+     13434
+    ],
+    [
+     20633,
+     14037
+    ],
+    [
+     21118,
+     14037
+    ],
+    [
+     21118,
+     16778
+    ],
+    [
+     17331,
+     16778
+    ]
+   ]
+  },
+  {
+   "id": "MEETING-01",
+   "label_on_drawing": "MEETING ROOM-01 (4 PAX)",
+   "polygon": [
+    [
+     8719,
+     20026
+    ],
+    [
+     11417,
+     20026
+    ],
+    [
+     11417,
+     22428
+    ],
+    [
+     8719,
+     22428
+    ]
+   ]
+  },
+  {
+   "id": "MEETING-02",
+   "label_on_drawing": "MEETING ROOM-02 (6 PAX)",
+   "polygon": [
+    [
+     8719,
+     22503
+    ],
+    [
+     12595,
+     22503
+    ],
+    [
+     12595,
+     25144
+    ],
+    [
+     8719,
+     25144
+    ]
+   ]
+  },
+  {
+   "id": "HEAD-CABIN-01",
+   "label_on_drawing": "HEAD CABIN - 01",
+   "polygon": [
+    [
+     12670,
+     20636
+    ],
+    [
+     15225,
+     20636
+    ],
+    [
+     15225,
+     24144
+    ],
+    [
+     13794,
+     24144
+    ],
+    [
+     13794,
+     23459
+    ],
+    [
+     12670,
+     23459
+    ]
+   ]
+  },
+  {
+   "id": "HEAD-CABIN-02",
+   "label_on_drawing": "HEAD CABIN - 02",
+   "polygon": [
+    [
+     15300,
+     20636
+    ],
+    [
+     17852,
+     20636
+    ],
+    [
+     17852,
+     23659
+    ],
+    [
+     17256,
+     23659
+    ],
+    [
+     17256,
+     24144
+    ],
+    [
+     15300,
+     24144
+    ]
+   ]
+  },
+  {
+   "id": "CAFETERIA",
+   "label_on_drawing": "CAFETERIA 12 (pax) + PANTRY COUNTER",
+   "polygon": [
+    [
+     4493,
+     20026
+    ],
+    [
+     8644,
+     20026
+    ],
+    [
+     8644,
+     25144
+    ],
+    [
+     4493,
+     25144
+    ]
+   ]
+  },
+  {
+   "id": "FEMALE-TOILET",
+   "label_on_drawing": "FEMALE TOILET",
+   "polygon": [
+    [
+     114,
+     18448
+    ],
+    [
+     3573,
+     18448
+    ],
+    [
+     3573,
+     20707
+    ],
+    [
+     2630,
+     20707
+    ],
+    [
+     2505,
+     20550
+    ],
+    [
+     2505,
+     21750
+    ],
+    [
+     114,
+     21750
+    ]
+   ]
+  },
+  {
+   "id": "MALE-TOILET",
+   "label_on_drawing": "MALE TOILET",
+   "polygon": [
+    [
+     114,
+     21875
+    ],
+    [
+     3573,
+     21875
+    ],
+    [
+     3573,
+     21921
+    ],
+    [
+     4368,
+     21921
+    ],
+    [
+     4368,
+     25144
+    ],
+    [
+     114,
+     25144
+    ]
+   ]
+  },
+  {
+   "id": "SERVICE-NW",
+   "label_on_drawing": "(no name) service room, north-west",
+   "polygon": [
+    [
+     114,
+     7281
+    ],
+    [
+     1617,
+     7281
+    ],
+    [
+     1617,
+     9379
+    ],
+    [
+     114,
+     9379
+    ]
+   ]
+  },
+  {
+   "id": "SERVICE-SW",
+   "label_on_drawing": "(no name) service room, south-west",
+   "polygon": [
+    [
+     114,
+     16535
+    ],
+    [
+     1617,
+     16535
+    ],
+    [
+     1617,
+     18334
+    ],
+    [
+     114,
+     18334
+    ]
+   ]
+  },
+  {
+   "id": "STAIR",
+   "label_on_drawing": "STAIR",
+   "polygon": [
+    [
+     1731,
+     16535
+    ],
+    [
+     9394,
+     16535
+    ],
+    [
+     9394,
+     18334
+    ],
+    [
+     1731,
+     18334
+    ]
+   ]
+  }
+ ],
+ "open_zones": [
+  {
+   "id": "WS-NW",
+   "what": "3 pods of 4 desks",
+   "rect": [
+    114,
+    114,
+    9394,
+    2998
+   ]
+  },
+  {
+   "id": "PASSAGE-N",
+   "what": "1200 MM WIDE PASSAGE",
+   "rect": [
+    114,
+    2998,
+    12395,
+    4190
+   ]
+  },
+  {
+   "id": "REPRO",
+   "what": "REPRO (copier)",
+   "rect": [
+    9394,
+    1884,
+    10593,
+    2998
+   ]
+  },
+  {
+   "id": "WS-N-WALL",
+   "what": "4 desks on the north wall + STORAGE",
+   "rect": [
+    11792,
+    1884,
+    17370,
+    2998
+   ]
+  },
+  {
+   "id": "WS-NE",
+   "what": "2 rows of 6 desks",
+   "rect": [
+    13894,
+    2998,
+    17852,
+    9187
+   ]
+  },
+  {
+   "id": "WS-MID",
+   "what": "4 desks + 2 STORAGE, behind Cabin-04",
+   "rect": [
+    9508,
+    7238,
+    12395,
+    9829
+   ]
+  },
+  {
+   "id": "PASSAGE-MAIN",
+   "what": "1500 MM WIDE PASSAGE, north-south",
+   "rect": [
+    12395,
+    2998,
+    13894,
+    20561
+   ]
+  },
+  {
+   "id": "BOOTHS",
+   "what": "3 x BOOTH SEATING + STORAGE",
+   "rect": [
+    13894,
+    9187,
+    17852,
+    9872
+   ]
+  },
+  {
+   "id": "COLLAB",
+   "what": "COLLAB AREA on a rug, corner radius 300",
+   "rect": [
+    13898,
+    10950,
+    16257,
+    15679
+   ]
+  },
+  {
+   "id": "WAITING",
+   "what": "3-seat sofa on a rug, south-east corner radius 300",
+   "rect": [
+    9508,
+    17378,
+    12395,
+    18448
+   ]
+  },
+  {
+   "id": "WS-SE",
+   "what": "5 desks + 1 storage",
+   "rect": [
+    13894,
+    16557,
+    17852,
+    19358
+   ]
+  },
+  {
+   "id": "PASSAGE-S",
+   "what": "1500 MM WIDE PASSAGE, east-west",
+   "rect": [
+    3698,
+    18448,
+    17852,
+    19951
+   ]
+  },
+  {
+   "id": "TOILET-LOBBY",
+   "what": "open lobby to both toilets and the cafeteria side",
+   "rect": [
+    2630,
+    20832,
+    4493,
+    21750
+   ]
+  },
+  {
+   "id": "VESTIBULE",
+   "what": "small lobby between Meeting-01 and Head Cabin-01",
+   "rect": [
+    11492,
+    19951,
+    12595,
+    22428
+   ]
+  },
+  {
+   "id": "RECEPTION-EXIT",
+   "what": "recess between the two planters outside the reception glass door",
+   "rect": [
+    11867,
+    14872,
+    12395,
+    16253
+   ]
+  },
+  {
+   "id": "AISLE-EAST",
+   "what": "floor around the collab rug, up to the conference glass",
+   "rect": [
+    13894,
+    9872,
+    17256,
+    16557
+   ]
+  },
+  {
+   "id": "AISLE-NE",
+   "what": "floor in the north-east bay",
+   "rect": [
+    12395,
+    1884,
+    17852,
+    4133
+   ]
+  },
+  {
+   "id": "AISLE-SE",
+   "what": "floor in front of the two head cabins",
+   "rect": [
+    13894,
+    19358,
+    17852,
+    20561
+   ]
+  },
+  {
+   "id": "CAFE-ENTRY",
+   "what": "open way from the south passage to the cafeteria and the toilet lobby",
+   "rect": [
+    3698,
+    19951,
+    5196,
+    21796
+   ]
+  }
+ ],
+ "furniture": [
+  {
+   "id": "WS01",
+   "zone": "WS-NW",
+   "item": "desk + task chair",
+   "desk": [
+    1313,
+    200,
+    1913,
+    1400
+   ],
+   "chair_center": [
+    1213,
+    800
+   ],
+   "facing": "E"
+  },
+  {
+   "id": "WS02",
+   "zone": "WS-NW",
+   "item": "desk + task chair",
+   "desk": [
+    1913,
+    200,
+    2513,
+    1400
+   ],
+   "chair_center": [
+    2617,
+    800
+   ],
+   "facing": "W"
+  },
+  {
+   "id": "WS03",
+   "zone": "WS-NW",
+   "item": "desk + task chair",
+   "desk": [
+    1313,
+    1403,
+    1913,
+    2603
+   ],
+   "chair_center": [
+    1213,
+    2001
+   ],
+   "facing": "E"
+  },
+  {
+   "id": "WS04",
+   "zone": "WS-NW",
+   "item": "desk + task chair",
+   "desk": [
+    1913,
+    1403,
+    2513,
+    2603
+   ],
+   "chair_center": [
+    2617,
+    2003
+   ],
+   "facing": "W"
+  },
+  {
+   "id": "WS05",
+   "zone": "WS-NW",
+   "item": "desk + task chair",
+   "desk": [
+    4165,
+    200,
+    4765,
+    1400
+   ],
+   "chair_center": [
+    4061,
+    800
+   ],
+   "facing": "E"
+  },
+  {
+   "id": "WS06",
+   "zone": "WS-NW",
+   "item": "desk + task chair",
+   "desk": [
+    4765,
+    200,
+    5365,
+    1400
+   ],
+   "chair_center": [
+    5468,
+    803
+   ],
+   "facing": "W"
+  },
+  {
+   "id": "WS07",
+   "zone": "WS-NW",
+   "item": "desk + task chair",
+   "desk": [
+    4165,
+    1403,
+    4765,
+    2603
+   ],
+   "chair_center": [
+    4061,
+    2003
+   ],
+   "facing": "E"
+  },
+  {
+   "id": "WS08",
+   "zone": "WS-NW",
+   "item": "desk + task chair",
+   "desk": [
+    4765,
+    1403,
+    5365,
+    2603
+   ],
+   "chair_center": [
+    5468,
+    2003
+   ],
+   "facing": "W"
+  },
+  {
+   "id": "WS09",
+   "zone": "WS-NW",
+   "item": "desk + task chair",
+   "desk": [
+    7013,
+    200,
+    7613,
+    1400
+   ],
+   "chair_center": [
+    6913,
+    803
+   ],
+   "facing": "E"
+  },
+  {
+   "id": "WS10",
+   "zone": "WS-NW",
+   "item": "desk + task chair",
+   "desk": [
+    7613,
+    200,
+    8213,
+    1400
+   ],
+   "chair_center": [
+    8318,
+    803
+   ],
+   "facing": "W"
+  },
+  {
+   "id": "WS11",
+   "zone": "WS-NW",
+   "item": "desk + task chair",
+   "desk": [
+    7013,
+    1403,
+    7613,
+    2603
+   ],
+   "chair_center": [
+    6913,
+    2003
+   ],
+   "facing": "E"
+  },
+  {
+   "id": "WS12",
+   "zone": "WS-NW",
+   "item": "desk + task chair",
+   "desk": [
+    7613,
+    1403,
+    8213,
+    2603
+   ],
+   "chair_center": [
+    8318,
+    2003
+   ],
+   "facing": "W"
+  },
+  {
+   "id": "WS13",
+   "zone": "WS-N-WALL",
+   "item": "desk + task chair",
+   "desk": [
+    12570,
+    1884,
+    13770,
+    2484
+   ],
+   "chair_center": [
+    13170,
+    2586
+   ],
+   "facing": "N"
+  },
+  {
+   "id": "WS14",
+   "zone": "WS-N-WALL",
+   "item": "desk + task chair",
+   "desk": [
+    13769,
+    1884,
+    14969,
+    2484
+   ],
+   "chair_center": [
+    14369,
+    2586
+   ],
+   "facing": "N"
+  },
+  {
+   "id": "WS15",
+   "zone": "WS-N-WALL",
+   "item": "desk + task chair",
+   "desk": [
+    14968,
+    1884,
+    16168,
+    2484
+   ],
+   "chair_center": [
+    15568,
+    2586
+   ],
+   "facing": "N"
+  },
+  {
+   "id": "WS16",
+   "zone": "WS-N-WALL",
+   "item": "desk + task chair",
+   "desk": [
+    16168,
+    1884,
+    17368,
+    2484
+   ],
+   "chair_center": [
+    16768,
+    2586
+   ],
+   "facing": "N"
+  },
+  {
+   "id": "WS17",
+   "zone": "WS-NE",
+   "item": "desk + task chair",
+   "desk": [
+    14251,
+    4133,
+    15451,
+    4733
+   ],
+   "chair_center": [
+    14854,
+    4031
+   ],
+   "facing": "S"
+  },
+  {
+   "id": "WS18",
+   "zone": "WS-NE",
+   "item": "desk + task chair",
+   "desk": [
+    15454,
+    4133,
+    16654,
+    4733
+   ],
+   "chair_center": [
+    16053,
+    4031
+   ],
+   "facing": "S"
+  },
+  {
+   "id": "WS19",
+   "zone": "WS-NE",
+   "item": "desk + task chair",
+   "desk": [
+    16653,
+    4133,
+    17853,
+    4733
+   ],
+   "chair_center": [
+    17252,
+    4031
+   ],
+   "facing": "S"
+  },
+  {
+   "id": "WS20",
+   "zone": "WS-NE",
+   "item": "desk + task chair",
+   "desk": [
+    14251,
+    4733,
+    15451,
+    5333
+   ],
+   "chair_center": [
+    14854,
+    5436
+   ],
+   "facing": "N"
+  },
+  {
+   "id": "WS21",
+   "zone": "WS-NE",
+   "item": "desk + task chair",
+   "desk": [
+    15454,
+    4733,
+    16654,
+    5333
+   ],
+   "chair_center": [
+    16053,
+    5436
+   ],
+   "facing": "N"
+  },
+  {
+   "id": "WS22",
+   "zone": "WS-NE",
+   "item": "desk + task chair",
+   "desk": [
+    16653,
+    4733,
+    17853,
+    5333
+   ],
+   "chair_center": [
+    17252,
+    5436
+   ],
+   "facing": "N"
+  },
+  {
+   "id": "WS23",
+   "zone": "WS-NE",
+   "item": "desk + task chair",
+   "desk": [
+    14251,
+    6985,
+    15451,
+    7585
+   ],
+   "chair_center": [
+    14854,
+    6881
+   ],
+   "facing": "S"
+  },
+  {
+   "id": "WS24",
+   "zone": "WS-NE",
+   "item": "desk + task chair",
+   "desk": [
+    15454,
+    6985,
+    16654,
+    7585
+   ],
+   "chair_center": [
+    16053,
+    6881
+   ],
+   "facing": "S"
+  },
+  {
+   "id": "WS25",
+   "zone": "WS-NE",
+   "item": "desk + task chair",
+   "desk": [
+    16653,
+    6985,
+    17853,
+    7585
+   ],
+   "chair_center": [
+    17252,
+    6881
+   ],
+   "facing": "S"
+  },
+  {
+   "id": "WS26",
+   "zone": "WS-NE",
+   "item": "desk + task chair",
+   "desk": [
+    14251,
+    7585,
+    15451,
+    8185
+   ],
+   "chair_center": [
+    14851,
+    8285
+   ],
+   "facing": "N"
+  },
+  {
+   "id": "WS27",
+   "zone": "WS-NE",
+   "item": "desk + task chair",
+   "desk": [
+    15454,
+    7585,
+    16654,
+    8185
+   ],
+   "chair_center": [
+    16053,
+    8285
+   ],
+   "facing": "N"
+  },
+  {
+   "id": "WS28",
+   "zone": "WS-NE",
+   "item": "desk + task chair",
+   "desk": [
+    16653,
+    7585,
+    17853,
+    8185
+   ],
+   "chair_center": [
+    17252,
+    8285
+   ],
+   "facing": "N"
+  },
+  {
+   "id": "WS29",
+   "zone": "WS-MID",
+   "item": "desk + task chair",
+   "desk": [
+    9508,
+    7238,
+    10708,
+    7791
+   ],
+   "chair_center": [
+    10109,
+    7891
+   ],
+   "facing": "N"
+  },
+  {
+   "id": "WS30",
+   "zone": "WS-MID",
+   "item": "desk + task chair",
+   "desk": [
+    10711,
+    7238,
+    11911,
+    7791
+   ],
+   "chair_center": [
+    11310,
+    7891
+   ],
+   "facing": "N"
+  },
+  {
+   "id": "WS31",
+   "zone": "WS-MID",
+   "item": "desk + task chair",
+   "desk": [
+    9508,
+    9279,
+    10708,
+    9829
+   ],
+   "chair_center": [
+    10109,
+    9176
+   ],
+   "facing": "S"
+  },
+  {
+   "id": "WS32",
+   "zone": "WS-MID",
+   "item": "desk + task chair",
+   "desk": [
+    10711,
+    9279,
+    11911,
+    9829
+   ],
+   "chair_center": [
+    11310,
+    9176
+   ],
+   "facing": "S"
+  },
+  {
+   "id": "WS33",
+   "zone": "WS-SE",
+   "item": "desk + task chair",
+   "desk": [
+    14251,
+    17360,
+    15451,
+    17959
+   ],
+   "chair_center": [
+    14851,
+    17256
+   ],
+   "facing": "S"
+  },
+  {
+   "id": "WS34",
+   "zone": "WS-SE",
+   "item": "desk + task chair",
+   "desk": [
+    15450,
+    17360,
+    16650,
+    17959
+   ],
+   "chair_center": [
+    16053,
+    17256
+   ],
+   "facing": "S"
+  },
+  {
+   "id": "WS35",
+   "zone": "WS-SE",
+   "item": "desk + task chair",
+   "desk": [
+    14251,
+    17959,
+    15451,
+    18559
+   ],
+   "chair_center": [
+    14851,
+    18661
+   ],
+   "facing": "N"
+  },
+  {
+   "id": "WS36",
+   "zone": "WS-SE",
+   "item": "desk + task chair",
+   "desk": [
+    15450,
+    17959,
+    16650,
+    18559
+   ],
+   "chair_center": [
+    16050,
+    18661
+   ],
+   "facing": "N"
+  },
+  {
+   "id": "WS37",
+   "zone": "WS-SE",
+   "item": "desk + task chair",
+   "desk": [
+    16653,
+    17959,
+    17853,
+    18559
+   ],
+   "chair_center": [
+    17252,
+    18661
+   ],
+   "facing": "N"
+  },
+  {
+   "id": "CABIN-01-DESK",
+   "zone": "CABIN-01",
+   "item": "executive desk",
+   "rect": [
+    114,
+    5414,
+    1917,
+    6167
+   ]
+  },
+  {
+   "id": "CABIN-01-RETURN",
+   "zone": "CABIN-01",
+   "item": "side return / pedestal",
+   "rect": [
+    114,
+    6167,
+    564,
+    7163
+   ]
+  },
+  {
+   "id": "CABIN-01-CHAIR",
+   "zone": "CABIN-01",
+   "item": "executive chair",
+   "center": [
+    1201,
+    6507
+   ],
+   "facing": "N"
+  },
+  {
+   "id": "CABIN-01-VISITOR1",
+   "zone": "CABIN-01",
+   "item": "visitor armchair",
+   "center": [
+    708,
+    5056
+   ],
+   "facing": "S"
+  },
+  {
+   "id": "CABIN-01-VISITOR2",
+   "zone": "CABIN-01",
+   "item": "visitor armchair",
+   "center": [
+    1447,
+    5056
+   ],
+   "facing": "S"
+  },
+  {
+   "id": "CABIN-02-DESK",
+   "zone": "CABIN-02",
+   "item": "executive desk",
+   "rect": [
+    3212,
+    5414,
+    5015,
+    6167
+   ]
+  },
+  {
+   "id": "CABIN-02-RETURN",
+   "zone": "CABIN-02",
+   "item": "side return / pedestal",
+   "rect": [
+    3212,
+    6167,
+    3662,
+    7163
+   ]
+  },
+  {
+   "id": "CABIN-02-CHAIR",
+   "zone": "CABIN-02",
+   "item": "executive chair",
+   "center": [
+    4297,
+    6507
+   ],
+   "facing": "N"
+  },
+  {
+   "id": "CABIN-02-VISITOR1",
+   "zone": "CABIN-02",
+   "item": "visitor armchair",
+   "center": [
+    3805,
+    5056
+   ],
+   "facing": "S"
+  },
+  {
+   "id": "CABIN-02-VISITOR2",
+   "zone": "CABIN-02",
+   "item": "visitor armchair",
+   "center": [
+    4544,
+    5056
+   ],
+   "facing": "S"
+  },
+  {
+   "id": "CABIN-03-DESK",
+   "zone": "CABIN-03",
+   "item": "executive desk",
+   "rect": [
+    6271,
+    5414,
+    8074,
+    6167
+   ]
+  },
+  {
+   "id": "CABIN-03-RETURN",
+   "zone": "CABIN-03",
+   "item": "side return / pedestal",
+   "rect": [
+    6271,
+    6167,
+    6721,
+    7163
+   ]
+  },
+  {
+   "id": "CABIN-03-CHAIR",
+   "zone": "CABIN-03",
+   "item": "executive chair",
+   "center": [
+    7357,
+    6507
+   ],
+   "facing": "N"
+  },
+  {
+   "id": "CABIN-03-VISITOR1",
+   "zone": "CABIN-03",
+   "item": "visitor armchair",
+   "center": [
+    6865,
+    5056
+   ],
+   "facing": "S"
+  },
+  {
+   "id": "CABIN-03-VISITOR2",
+   "zone": "CABIN-03",
+   "item": "visitor armchair",
+   "center": [
+    7603,
+    5056
+   ],
+   "facing": "S"
+  },
+  {
+   "id": "CABIN-04-DESK",
+   "zone": "CABIN-04",
+   "item": "executive desk",
+   "rect": [
+    9329,
+    5414,
+    11132,
+    6167
+   ]
+  },
+  {
+   "id": "CABIN-04-RETURN",
+   "zone": "CABIN-04",
+   "item": "side return / pedestal",
+   "rect": [
+    9329,
+    6167,
+    9779,
+    7163
+   ]
+  },
+  {
+   "id": "CABIN-04-CHAIR",
+   "zone": "CABIN-04",
+   "item": "executive chair",
+   "center": [
+    10330,
+    6583
+   ],
+   "facing": "N"
+  },
+  {
+   "id": "CABIN-04-VISITOR1",
+   "zone": "CABIN-04",
+   "item": "visitor armchair",
+   "center": [
+    9757,
+    5056
+   ],
+   "facing": "S"
+  },
+  {
+   "id": "CABIN-04-VISITOR2",
+   "zone": "CABIN-04",
+   "item": "visitor armchair",
+   "center": [
+    10589,
+    5056
+   ],
+   "facing": "S"
+  },
+  {
+   "id": "HEAD-CABIN-01-DESK",
+   "zone": "HEAD-CABIN-01",
+   "item": "executive desk, west corners rounded r100",
+   "rect": [
+    13723,
+    21907,
+    15225,
+    22660
+   ]
+  },
+  {
+   "id": "HEAD-CABIN-01-RETURN",
+   "zone": "HEAD-CABIN-01",
+   "item": "side return",
+   "rect": [
+    14826,
+    22660,
+    15225,
+    23559
+   ]
+  },
+  {
+   "id": "HEAD-CABIN-01-CHAIR",
+   "zone": "HEAD-CABIN-01",
+   "item": "executive chair",
+   "center": [
+    14345,
+    23007
+   ],
+   "facing": "N"
+  },
+  {
+   "id": "HEAD-CABIN-01-VISITOR1",
+   "zone": "HEAD-CABIN-01",
+   "item": "visitor armchair",
+   "center": [
+    14140,
+    21587
+   ],
+   "facing": "S"
+  },
+  {
+   "id": "HEAD-CABIN-01-VISITOR2",
+   "zone": "HEAD-CABIN-01",
+   "item": "visitor armchair",
+   "center": [
+    14820,
+    21587
+   ],
+   "facing": "S"
+  },
+  {
+   "id": "HEAD-CABIN-02-DESK",
+   "zone": "HEAD-CABIN-02",
+   "item": "executive desk, west corners rounded r100",
+   "rect": [
+    16350,
+    21907,
+    17852,
+    22660
+   ]
+  },
+  {
+   "id": "HEAD-CABIN-02-RETURN",
+   "zone": "HEAD-CABIN-02",
+   "item": "side return",
+   "rect": [
+    17453,
+    22660,
+    17852,
+    23559
+   ]
+  },
+  {
+   "id": "HEAD-CABIN-02-CHAIR",
+   "zone": "HEAD-CABIN-02",
+   "item": "executive chair",
+   "center": [
+    16973,
+    23007
+   ],
+   "facing": "N"
+  },
+  {
+   "id": "HEAD-CABIN-02-VISITOR1",
+   "zone": "HEAD-CABIN-02",
+   "item": "visitor armchair",
+   "center": [
+    16767,
+    21587
+   ],
+   "facing": "S"
+  },
+  {
+   "id": "HEAD-CABIN-02-VISITOR2",
+   "zone": "HEAD-CABIN-02",
+   "item": "visitor armchair",
+   "center": [
+    17447,
+    21587
+   ],
+   "facing": "S"
+  },
+  {
+   "id": "HEAD-CABIN-01-STORAGE",
+   "zone": "HEAD-CABIN-01",
+   "item": "STORAGE",
+   "rect": [
+    13794,
+    23659,
+    15225,
+    24144
+   ]
+  },
+  {
+   "id": "HEAD-CABIN-02-STORAGE",
+   "zone": "HEAD-CABIN-02",
+   "item": "STORAGE",
+   "rect": [
+    15300,
+    23659,
+    17256,
+    24144
+   ]
+  },
+  {
+   "id": "CONF-TABLE",
+   "zone": "CONFERENCE",
+   "item": "conference table, corners r200",
+   "rect": [
+    18370,
+    11928,
+    19573,
+    15818
+   ]
+  },
+  {
+   "id": "CONF-TABLE-SLOT",
+   "zone": "CONFERENCE",
+   "item": "slot drawn in the table top (power / data)",
+   "rect": [
+    19066,
+    12599,
+    19166,
+    14337
+   ]
+  },
+  {
+   "id": "CONF-CHAIR-01",
+   "zone": "CONFERENCE",
+   "item": "conference chair (head)",
+   "center": [
+    18964,
+    11583
+   ],
+   "facing": "S"
+  },
+  {
+   "id": "CONF-CHAIR-02",
+   "zone": "CONFERENCE",
+   "item": "conference chair",
+   "center": [
+    18049,
+    12261
+   ],
+   "facing": "E"
+  },
+  {
+   "id": "CONF-CHAIR-07",
+   "zone": "CONFERENCE",
+   "item": "conference chair",
+   "center": [
+    19899,
+    12261
+   ],
+   "facing": "W"
+  },
+  {
+   "id": "CONF-CHAIR-03",
+   "zone": "CONFERENCE",
+   "item": "conference chair",
+   "center": [
+    18049,
+    13054
+   ],
+   "facing": "E"
+  },
+  {
+   "id": "CONF-CHAIR-08",
+   "zone": "CONFERENCE",
+   "item": "conference chair",
+   "center": [
+    19899,
+    13054
+   ],
+   "facing": "W"
+  },
+  {
+   "id": "CONF-CHAIR-04",
+   "zone": "CONFERENCE",
+   "item": "conference chair",
+   "center": [
+    18049,
+    13848
+   ],
+   "facing": "E"
+  },
+  {
+   "id": "CONF-CHAIR-09",
+   "zone": "CONFERENCE",
+   "item": "conference chair",
+   "center": [
+    19899,
+    13848
+   ],
+   "facing": "W"
+  },
+  {
+   "id": "CONF-CHAIR-05",
+   "zone": "CONFERENCE",
+   "item": "conference chair",
+   "center": [
+    18049,
+    14642
+   ],
+   "facing": "E"
+  },
+  {
+   "id": "CONF-CHAIR-10",
+   "zone": "CONFERENCE",
+   "item": "conference chair",
+   "center": [
+    19899,
+    14642
+   ],
+   "facing": "W"
+  },
+  {
+   "id": "CONF-CHAIR-06",
+   "zone": "CONFERENCE",
+   "item": "conference chair",
+   "center": [
+    18049,
+    15434
+   ],
+   "facing": "E"
+  },
+  {
+   "id": "CONF-CHAIR-11",
+   "zone": "CONFERENCE",
+   "item": "conference chair",
+   "center": [
+    19899,
+    15434
+   ],
+   "facing": "W"
+  },
+  {
+   "id": "CONF-SOFA-N",
+   "zone": "CONFERENCE",
+   "item": "SOFA SEATING (built-in bench between columns)",
+   "rect": [
+    20633,
+    10432,
+    21118,
+    13434
+   ],
+   "facing": "W"
+  },
+  {
+   "id": "CONF-SOFA-S",
+   "zone": "CONFERENCE",
+   "item": "SOFA SEATING (built-in bench between columns)",
+   "rect": [
+    20633,
+    14037,
+    21118,
+    16778
+   ],
+   "facing": "W"
+  },
+  {
+   "id": "CONF-TV",
+   "zone": "CONFERENCE",
+   "item": "T.V Niche",
+   "rect": [
+    17852,
+    16778,
+    20633,
+    17263
+   ],
+   "facing": "N"
+  },
+  {
+   "id": "M1-TABLE",
+   "zone": "MEETING-01",
+   "item": "round table",
+   "center": [
+    10128,
+    21224
+   ],
+   "diameter": 1003
+  },
+  {
+   "id": "M1-CHAIR1",
+   "zone": "MEETING-01",
+   "item": "meeting chair",
+   "center": [
+    10118,
+    20602
+   ],
+   "facing": "S"
+  },
+  {
+   "id": "M1-CHAIR2",
+   "zone": "MEETING-01",
+   "item": "meeting chair",
+   "center": [
+    9503,
+    21232
+   ],
+   "facing": "E"
+  },
+  {
+   "id": "M1-CHAIR3",
+   "zone": "MEETING-01",
+   "item": "meeting chair",
+   "center": [
+    10748,
+    21218
+   ],
+   "facing": "W"
+  },
+  {
+   "id": "M1-CHAIR4",
+   "zone": "MEETING-01",
+   "item": "meeting chair",
+   "center": [
+    10133,
+    21848
+   ],
+   "facing": "N"
+  },
+  {
+   "id": "M2-TABLE",
+   "zone": "MEETING-02",
+   "item": "meeting table",
+   "rect": [
+    9169,
+    23377,
+    11267,
+    24276
+   ]
+  },
+  {
+   "id": "M2-TV",
+   "zone": "MEETING-02",
+   "item": "wall TV",
+   "rect": [
+    8719,
+    23256,
+    8819,
+    24455
+   ],
+   "facing": "E"
+  },
+  {
+   "id": "M2-CHAIR1",
+   "zone": "MEETING-02",
+   "item": "meeting chair on castors",
+   "center": [
+    9587,
+    23201
+   ],
+   "facing": "S"
+  },
+  {
+   "id": "M2-CHAIR4",
+   "zone": "MEETING-02",
+   "item": "meeting chair on castors",
+   "center": [
+    9587,
+    24455
+   ],
+   "facing": "N"
+  },
+  {
+   "id": "M2-CHAIR2",
+   "zone": "MEETING-02",
+   "item": "meeting chair on castors",
+   "center": [
+    10268,
+    23201
+   ],
+   "facing": "S"
+  },
+  {
+   "id": "M2-CHAIR5",
+   "zone": "MEETING-02",
+   "item": "meeting chair on castors",
+   "center": [
+    10268,
+    24455
+   ],
+   "facing": "N"
+  },
+  {
+   "id": "M2-CHAIR3",
+   "zone": "MEETING-02",
+   "item": "meeting chair on castors",
+   "center": [
+    10929,
+    23201
+   ],
+   "facing": "S"
+  },
+  {
+   "id": "M2-CHAIR6",
+   "zone": "MEETING-02",
+   "item": "meeting chair on castors",
+   "center": [
+    10929,
+    24455
+   ],
+   "facing": "N"
+  },
+  {
+   "id": "CAFE-COUNTER-N",
+   "zone": "CAFETERIA",
+   "item": "wall counter",
+   "rect": [
+    6346,
+    20026,
+    8444,
+    20425
+   ]
+  },
+  {
+   "id": "CAFE-TABLE",
+   "zone": "CAFETERIA",
+   "item": "centre table",
+   "rect": [
+    6346,
+    22185,
+    8444,
+    22984
+   ]
+  },
+  {
+   "id": "CAFE-HIGH",
+   "zone": "CAFETERIA",
+   "item": "HIGH TABLE",
+   "rect": [
+    6346,
+    24744,
+    8594,
+    25144
+   ]
+  },
+  {
+   "id": "CAFE-A1",
+   "zone": "CAFETERIA",
+   "item": "seat at wall counter",
+   "center": [
+    6697,
+    20606
+   ],
+   "facing": "N"
+  },
+  {
+   "id": "CAFE-A2",
+   "zone": "CAFETERIA",
+   "item": "seat at wall counter",
+   "center": [
+    7461,
+    20606
+   ],
+   "facing": "N"
+  },
+  {
+   "id": "CAFE-A3",
+   "zone": "CAFETERIA",
+   "item": "seat at wall counter",
+   "center": [
+    8125,
+    20606
+   ],
+   "facing": "N"
+  },
+  {
+   "id": "CAFE-B1",
+   "zone": "CAFETERIA",
+   "item": "cafe chair",
+   "center": [
+    6690,
+    21958
+   ],
+   "facing": "S"
+  },
+  {
+   "id": "CAFE-B4",
+   "zone": "CAFETERIA",
+   "item": "cafe chair",
+   "center": [
+    6690,
+    23206
+   ],
+   "facing": "N"
+  },
+  {
+   "id": "CAFE-B2",
+   "zone": "CAFETERIA",
+   "item": "cafe chair",
+   "center": [
+    7388,
+    21958
+   ],
+   "facing": "S"
+  },
+  {
+   "id": "CAFE-B5",
+   "zone": "CAFETERIA",
+   "item": "cafe chair",
+   "center": [
+    7388,
+    23206
+   ],
+   "facing": "N"
+  },
+  {
+   "id": "CAFE-B3",
+   "zone": "CAFETERIA",
+   "item": "cafe chair",
+   "center": [
+    8111,
+    21958
+   ],
+   "facing": "S"
+  },
+  {
+   "id": "CAFE-B6",
+   "zone": "CAFETERIA",
+   "item": "cafe chair",
+   "center": [
+    8111,
+    23206
+   ],
+   "facing": "N"
+  },
+  {
+   "id": "CAFE-C1",
+   "zone": "CAFETERIA",
+   "item": "high stool at HIGH TABLE",
+   "center": [
+    6683,
+    24562
+   ],
+   "facing": "S"
+  },
+  {
+   "id": "CAFE-C2",
+   "zone": "CAFETERIA",
+   "item": "high stool at HIGH TABLE",
+   "center": [
+    7432,
+    24562
+   ],
+   "facing": "S"
+  },
+  {
+   "id": "CAFE-C3",
+   "zone": "CAFETERIA",
+   "item": "high stool at HIGH TABLE",
+   "center": [
+    8100,
+    24562
+   ],
+   "facing": "S"
+  },
+  {
+   "id": "PANTRY-COUNTER",
+   "zone": "CAFETERIA",
+   "item": "PANTRY COUNTER with coffee machine (north end) and double sink (south end)",
+   "rect": [
+    4493,
+    22831,
+    5093,
+    25144
+   ]
+  },
+  {
+   "id": "PANTRY-SINK",
+   "zone": "CAFETERIA",
+   "item": "double sink",
+   "rect": [
+    4600,
+    24255,
+    4943,
+    24937
+   ]
+  },
+  {
+   "id": "FRIDGE",
+   "zone": "CAFETERIA",
+   "item": "refrigerator, door on the east",
+   "rect": [
+    4540,
+    22156,
+    5022,
+    22717
+   ]
+  },
+  {
+   "id": "REC-DESK",
+   "zone": "RECEPTION",
+   "item": "reception desk, south corners r150",
+   "rect": [
+    10093,
+    12756,
+    10743,
+    14255
+   ]
+  },
+  {
+   "id": "REC-CHAIR",
+   "zone": "RECEPTION",
+   "item": "receptionist chair",
+   "center": [
+    11060,
+    13484
+   ],
+   "facing": "W"
+  },
+  {
+   "id": "REC-SOFA",
+   "zone": "RECEPTION",
+   "item": "2-seat sofa",
+   "rect": [
+    7955,
+    14540,
+    8769,
+    16246
+   ],
+   "facing": "E"
+  },
+  {
+   "id": "REC-TABLE-L",
+   "zone": "RECEPTION",
+   "item": "round coffee table",
+   "center": [
+    9231,
+    15128
+   ],
+   "diameter": 703
+  },
+  {
+   "id": "REC-TABLE-S",
+   "zone": "RECEPTION",
+   "item": "round side table, tucked under the big one",
+   "center": [
+    9246,
+    15612
+   ],
+   "diameter": 512
+  },
+  {
+   "id": "REC-STORAGE",
+   "zone": "RECEPTION",
+   "item": "STORAGE behind the desk wall",
+   "rect": [
+    11867,
+    12756,
+    12395,
+    13434
+   ]
+  },
+  {
+   "id": "REC-STORAGE-S",
+   "zone": "RECEPTION",
+   "item": "STORAGE",
+   "rect": [
+    11100,
+    16096,
+    11867,
+    16778
+   ]
+  },
+  {
+   "id": "WAIT-SOFA",
+   "zone": "WAITING",
+   "item": "3-seat sofa",
+   "rect": [
+    9776,
+    17449,
+    11878,
+    18302
+   ],
+   "facing": "S"
+  },
+  {
+   "id": "STOR-N",
+   "zone": "WS-N-WALL",
+   "item": "STORAGE",
+   "rect": [
+    11792,
+    1884,
+    12570,
+    2484
+   ]
+  },
+  {
+   "id": "STOR-MID-N",
+   "zone": "WS-MID",
+   "item": "STORAGE",
+   "rect": [
+    11910,
+    7238,
+    12395,
+    7791
+   ]
+  },
+  {
+   "id": "STOR-MID-S",
+   "zone": "WS-MID",
+   "item": "STORAGE",
+   "rect": [
+    11910,
+    9279,
+    12395,
+    9829
+   ]
+  },
+  {
+   "id": "STOR-BOOTH",
+   "zone": "BOOTHS",
+   "item": "STORAGE",
+   "rect": [
+    17035,
+    9187,
+    17852,
+    9872
+   ]
+  },
+  {
+   "id": "STOR-SE",
+   "zone": "WS-SE",
+   "item": "STORAGE",
+   "rect": [
+    16653,
+    17360,
+    17852,
+    17959
+   ]
+  },
+  {
+   "id": "BOX-1",
+   "zone": "-",
+   "item": "closed box, no name on the drawing",
+   "rect": [
+    11100,
+    9829,
+    11792,
+    10354
+   ]
+  },
+  {
+   "id": "BOX-2",
+   "zone": "-",
+   "item": "closed box, no name on the drawing",
+   "rect": [
+    11100,
+    16853,
+    11792,
+    17378
+   ]
+  },
+  {
+   "id": "COPIER",
+   "zone": "REPRO",
+   "item": "floor copier incl. trays",
+   "rect": [
+    9486,
+    1945,
+    10532,
+    2680
+   ],
+   "facing": "S"
+  },
+  {
+   "id": "BOOTH1",
+   "zone": "BOOTHS",
+   "item": "BOOTH SEATING",
+   "rect": [
+    13894,
+    9187,
+    14932,
+    9872
+   ]
+  },
+  {
+   "id": "BOOTH2",
+   "zone": "BOOTHS",
+   "item": "BOOTH SEATING",
+   "rect": [
+    14932,
+    9187,
+    15968,
+    9872
+   ]
+  },
+  {
+   "id": "BOOTH3",
+   "zone": "BOOTHS",
+   "item": "BOOTH SEATING",
+   "rect": [
+    15968,
+    9187,
+    17004,
+    9872
+   ]
+  },
+  {
+   "id": "COL-PLANTER",
+   "zone": "COLLAB",
+   "item": "planter end of the spine, arched north end r277",
+   "rect": [
+    15068,
+    11255,
+    15622,
+    11746
+   ]
+  },
+  {
+   "id": "COL-SPINE",
+   "zone": "COLLAB",
+   "item": "sofa back / spine",
+   "rect": [
+    15518,
+    11746,
+    15622,
+    14444
+   ]
+  },
+  {
+   "id": "COL-SOFA-LONG",
+   "zone": "COLLAB",
+   "item": "sofa seat, 4 modules",
+   "rect": [
+    15068,
+    11746,
+    15518,
+    14644
+   ],
+   "facing": "W"
+  },
+  {
+   "id": "COL-SOFA-RETURN",
+   "zone": "COLLAB",
+   "item": "sofa return seat",
+   "rect": [
+    14340,
+    14194,
+    15068,
+    14644
+   ],
+   "facing": "N"
+  },
+  {
+   "id": "COL-LEDGE-E",
+   "zone": "COLLAB",
+   "item": "work ledge on the east side, north end curves back to the spine",
+   "rect": [
+    15622,
+    11746,
+    16071,
+    14644
+   ]
+  },
+  {
+   "id": "COL-BACK-S",
+   "zone": "COLLAB",
+   "item": "sofa back, south",
+   "rect": [
+    14340,
+    14644,
+    16071,
+    14744
+   ]
+  },
+  {
+   "id": "COL-COUNTER-S",
+   "zone": "COLLAB",
+   "item": "counter, south corners r100",
+   "rect": [
+    14340,
+    14744,
+    16071,
+    15193
+   ]
+  },
+  {
+   "id": "COL-STOOL1",
+   "zone": "COLLAB",
+   "item": "round stool / side table",
+   "center": [
+    14706,
+    15238
+   ],
+   "diameter": 404
+  },
+  {
+   "id": "COL-STOOL2",
+   "zone": "COLLAB",
+   "item": "round stool / side table",
+   "center": [
+    15249,
+    15238
+   ],
+   "diameter": 404
+  },
+  {
+   "id": "COL-STOOL3",
+   "zone": "COLLAB",
+   "item": "round stool / side table",
+   "center": [
+    15759,
+    15238
+   ],
+   "diameter": 404
+  },
+  {
+   "id": "COL-STOOL4",
+   "zone": "COLLAB",
+   "item": "round stool / side table",
+   "center": [
+    14706,
+    13829
+   ],
+   "diameter": 404
+  },
+  {
+   "id": "COL-STOOL5",
+   "zone": "COLLAB",
+   "item": "round stool / side table",
+   "center": [
+    14731,
+    13047
+   ],
+   "diameter": 404
+  },
+  {
+   "id": "COL-STOOL6",
+   "zone": "COLLAB",
+   "item": "round stool / side table",
+   "center": [
+    15899,
+    12130
+   ],
+   "diameter": 404
+  },
+  {
+   "id": "COL-POUF1",
+   "zone": "COLLAB",
+   "item": "square pouf, rounded",
+   "rect": [
+    14294,
+    11817,
+    14697,
+    12220
+   ]
+  },
+  {
+   "id": "COL-POUF2",
+   "zone": "COLLAB",
+   "item": "square pouf, rounded",
+   "rect": [
+    13976,
+    12774,
+    14380,
+    13177
+   ]
+  },
+  {
+   "id": "PL1",
+   "zone": "WS-NW",
+   "item": "planter box with plants",
+   "rect": [
+    1313,
+    2602,
+    2516,
+    2998
+   ]
+  },
+  {
+   "id": "PL2",
+   "zone": "WS-NW",
+   "item": "planter box with plants",
+   "rect": [
+    4165,
+    2602,
+    5364,
+    2998
+   ]
+  },
+  {
+   "id": "PL3",
+   "zone": "WS-NW",
+   "item": "planter box with plants",
+   "rect": [
+    7013,
+    2602,
+    8216,
+    2998
+   ]
+  },
+  {
+   "id": "PL4",
+   "zone": "WS-NE",
+   "item": "planter box with plants",
+   "rect": [
+    13894,
+    4133,
+    14251,
+    5336
+   ]
+  },
+  {
+   "id": "PL5",
+   "zone": "WS-NE",
+   "item": "planter box with plants",
+   "rect": [
+    13894,
+    6985,
+    14251,
+    8184
+   ]
+  },
+  {
+   "id": "PL6",
+   "zone": "WS-SE",
+   "item": "planter box with plants",
+   "rect": [
+    13894,
+    17360,
+    14251,
+    18559
+   ]
+  },
+  {
+   "id": "PL7",
+   "zone": "RECEPTION door, north side",
+   "item": "planter box with plants",
+   "rect": [
+    11867,
+    14037,
+    12395,
+    14872
+   ]
+  },
+  {
+   "id": "PL8",
+   "zone": "RECEPTION door, south side",
+   "item": "planter box with plants",
+   "rect": [
+    11867,
+    16253,
+    12395,
+    16778
+   ]
+  },
+  {
+   "id": "PL9",
+   "zone": "CAFETERIA",
+   "item": "planter box with plants",
+   "rect": [
+    5196,
+    20026,
+    6346,
+    20425
+   ]
+  },
+  {
+   "id": "PL10",
+   "zone": "CAFETERIA",
+   "item": "planter box with plants",
+   "rect": [
+    4493,
+    21796,
+    5196,
+    22096
+   ]
+  },
+  {
+   "id": "F-VANITY",
+   "zone": "FEMALE-TOILET",
+   "item": "vanity counter with 3 basins + mirrors",
+   "rect": [
+    114,
+    18448,
+    3573,
+    19048
+   ],
+   "basin_centers": [
+    [
+     858,
+     18722
+    ],
+    [
+     1968,
+     18722
+    ],
+    [
+     3028,
+     18722
+    ]
+   ]
+  },
+  {
+   "id": "M-VANITY",
+   "zone": "MALE-TOILET",
+   "item": "vanity counter with 3 basins",
+   "rect": [
+    3769,
+    22820,
+    4368,
+    25144
+   ],
+   "basin_centers": [
+    [
+     4096,
+     23161
+    ],
+    [
+     4096,
+     23960
+    ],
+    [
+     4096,
+     24706
+    ]
+   ]
+  },
+  {
+   "id": "F-WC1",
+   "zone": "FEMALE-TOILET",
+   "item": "WC cubicle, door on the north",
+   "rect": [
+    114,
+    20550,
+    1117,
+    21750
+   ],
+   "wc_center": [
+    660,
+    21456
+   ]
+  },
+  {
+   "id": "F-WC2",
+   "zone": "FEMALE-TOILET",
+   "item": "WC cubicle, door on the north",
+   "rect": [
+    1117,
+    20550,
+    2138,
+    21750
+   ],
+   "wc_center": [
+    1660,
+    21456
+   ]
+  },
+  {
+   "id": "M-WC1",
+   "zone": "MALE-TOILET",
+   "item": "WC cubicle, door on the north",
+   "rect": [
+    114,
+    23820,
+    1117,
+    25019
+   ],
+   "wc_center": [
+    660,
+    24725
+   ]
+  },
+  {
+   "id": "M-WC2",
+   "zone": "MALE-TOILET",
+   "item": "WC cubicle, door on the north",
+   "rect": [
+    1117,
+    23820,
+    2138,
+    25019
+   ],
+   "wc_center": [
+    1660,
+    24725
+   ]
+  },
+  {
+   "id": "M-URINALS",
+   "zone": "MALE-TOILET",
+   "item": "3 urinals on the north wall",
+   "centers": [
+    [
+     510,
+     22008
+    ],
+    [
+     1352,
+     22008
+    ],
+    [
+     2150,
+     22008
+    ]
+   ]
+  },
+  {
+   "id": "F-DUCT",
+   "zone": "FEMALE-TOILET",
+   "item": "closed duct",
+   "rect": [
+    2138,
+    20550,
+    2505,
+    21750
+   ]
+  },
+  {
+   "id": "M-DUCT",
+   "zone": "MALE-TOILET",
+   "item": "closed box beside the basins",
+   "rect": [
+    3769,
+    21921,
+    4368,
+    22820
+   ]
+  }
+ ],
+ "seat_counts_must_match": {
+  "open_workstations": 37,
+  "cabins": 6,
+  "conference": 11,
+  "meeting_01": 4,
+  "meeting_02": 6,
+  "cafeteria": 12,
+  "booths": 3
+ },
+ "NOT_ON_DRAWING_assumed": {
+  "read_me": "The drawing shows no heights, windows, finishes or lights. Everything in this block is an assumption. Change a number here and rebuild.",
+  "ceiling_height_mm": {
+   "default": 2700,
+   "RECEPTION": 3000,
+   "COLLAB": 3000,
+   "CONFERENCE": 2850,
+   "toilets_server_store": 2400
+  },
+  "wall_build_height_mm": 3000,
+  "door_head_mm": {
+   "glass": 2400,
+   "double": 2400,
+   "timber": 2100,
+   "fire": 2100
+  },
+  "windows": [
+   {
+    "id": "WIN1",
+    "wall": "EXT-N1",
+    "axis": "x",
+    "from": 300,
+    "to": 9250,
+    "sill": 900,
+    "head": 2500,
+    "why": "north-west team"
+   },
+   {
+    "id": "WIN2",
+    "wall": "EXT-N2b",
+    "axis": "x",
+    "from": 12620,
+    "to": 17320,
+    "sill": 900,
+    "head": 2500,
+    "why": "4 desks face this wall"
+   },
+   {
+    "id": "WIN3",
+    "wall": "EXT-E1",
+    "axis": "y",
+    "from": 2500,
+    "to": 9100,
+    "sill": 900,
+    "head": 2500,
+    "why": "north-east team"
+   },
+   {
+    "id": "WIN4",
+    "wall": "CONF-E",
+    "axis": "y",
+    "from": 10480,
+    "to": 13390,
+    "sill": 500,
+    "head": 2500,
+    "why": "built-in sofa seating reads as a window seat"
+   },
+   {
+    "id": "WIN5",
+    "wall": "CONF-E",
+    "axis": "y",
+    "from": 14085,
+    "to": 16730,
+    "sill": 500,
+    "head": 2500,
+    "why": "built-in sofa seating reads as a window seat"
+   },
+   {
+    "id": "WIN6",
+    "wall": "EXT-E2",
+    "axis": "y",
+    "from": 17450,
+    "to": 20450,
+    "sill": 900,
+    "head": 2500,
+    "why": "south-east team"
+   },
+   {
+    "id": "WIN7",
+    "wall": "EXT-E2",
+    "axis": "y",
+    "from": 20750,
+    "to": 23550,
+    "sill": 900,
+    "head": 2500,
+    "why": "Head Cabin 02"
+   },
+   {
+    "id": "WIN8",
+    "wall": "EXT-S1",
+    "axis": "x",
+    "from": 13900,
+    "to": 15150,
+    "sill": 900,
+    "head": 2500,
+    "why": "Head Cabin 01, above the storage"
+   },
+   {
+    "id": "WIN9",
+    "wall": "EXT-S1",
+    "axis": "x",
+    "from": 15400,
+    "to": 17200,
+    "sill": 900,
+    "head": 2500,
+    "why": "Head Cabin 02, above the storage"
+   },
+   {
+    "id": "WIN10",
+    "wall": "EXT-S2",
+    "axis": "x",
+    "from": 5300,
+    "to": 8550,
+    "sill": 1100,
+    "head": 2500,
+    "why": "cafeteria, above the high table"
+   },
+   {
+    "id": "WIN11",
+    "wall": "EXT-S2",
+    "axis": "x",
+    "from": 8850,
+    "to": 12500,
+    "sill": 900,
+    "head": 2500,
+    "why": "Meeting Room 02"
+   }
+  ],
+  "solid_walls_without_windows": "west wall, toilets, lift core",
+  "booth_direction": "open towards the collab area (south), high back towards the desks",
+  "site_for_sun": "Gurugram, India: latitude 28.46 N, longitude 77.03 E"
+ },
+ "check_with_client": [
+  "File name says OPTION-4, title block says FURNITURE LAYOUT OPTION-3, version V6. Is this the approved sheet?",
+  "Schedule asks for 3 meeting rooms of 4 pax; the drawing has 1 of 4 pax and 1 of 6 pax. Built as drawn.",
+  "Two core rooms between OPEN TO SKY and the lift lobby have no name and no door. Built closed."
+ ],
+ "tour": {
+  "about": "Eye-level camera route, computed on the measured plan and checked: a 500 mm wide body never touches a wall, door frame or real-size furniture. Doors on the route are open.",
+  "length_m": 148.7,
+  "eye_height_mm": 1600,
+  "walk_speed_m_per_s": 1.35,
+  "path_xy": [
+   [
+    5500,
+    12850
+   ],
+   [
+    5750,
+    12850
+   ],
+   [
+    6000,
+    12850
+   ],
+   [
+    6250,
+    12850
+   ],
+   [
+    6500,
+    12850
+   ],
+   [
+    6750,
+    12850
+   ],
+   [
+    7000,
+    12850
+   ],
+   [
+    7250,
+    12856
+   ],
+   [
+    7500,
+    12912
+   ],
+   [
+    7750,
+    13020
+   ],
+   [
+    8000,
+    13134
+   ],
+   [
+    8250,
+    13247
+   ],
+   [
+    8475,
+    13350
+   ],
+   [
+    8675,
+    13514
+   ],
+   [
+    8875,
+    13665
+   ],
+   [
+    9075,
+    13851
+   ],
+   [
+    9275,
+    14050
+   ],
+   [
+    9475,
+    14250
+   ],
+   [
+    9675,
+    14449
+   ],
+   [
+    9875,
+    14640
+   ],
+   [
+    10075,
+    14812
+   ],
+   [
+    10300,
+    14955
+   ],
+   [
+    10550,
+    15000
+   ],
+   [
+    10800,
+    15043
+   ],
+   [
+    11025,
+    15192
+   ],
+   [
+    11250,
+    15345
+   ],
+   [
+    11500,
+    15442
+   ],
+   [
+    11750,
+    15485
+   ],
+   [
+    12000,
+    15499
+   ],
+   [
+    12250,
+    15500
+   ],
+   [
+    12500,
+    15500
+   ],
+   [
+    12750,
+    15484
+   ],
+   [
+    12900,
+    15450
+   ],
+   [
+    13067,
+    15250
+   ],
+   [
+    13147,
+    15000
+   ],
+   [
+    13179,
+    14750
+   ],
+   [
+    13220,
+    14500
+   ],
+   [
+    13225,
+    14250
+   ],
+   [
+    13225,
+    14000
+   ],
+   [
+    13225,
+    13750
+   ],
+   [
+    13225,
+    13500
+   ],
+   [
+    13225,
+    13250
+   ],
+   [
+    13225,
+    13000
+   ],
+   [
+    13231,
+    12750
+   ],
+   [
+    13275,
+    12500
+   ],
+   [
+    13389,
+    12275
+   ],
+   [
+    13501,
+    12050
+   ],
+   [
+    13533,
+    11800
+   ],
+   [
+    13614,
+    11550
+   ],
+   [
+    13778,
+    11351
+   ],
+   [
+    13975,
+    11169
+   ],
+   [
+    14200,
+    11001
+   ],
+   [
+    14400,
+    10827
+   ],
+   [
+    14600,
+    10666
+   ],
+   [
+    14850,
+    10574
+   ],
+   [
+    15100,
+    10552
+   ],
+   [
+    15350,
+    10550
+   ],
+   [
+    15600,
+    10550
+   ],
+   [
+    15850,
+    10550
+   ],
+   [
+    16100,
+    10550
+   ],
+   [
+    16350,
+    10549
+   ],
+   [
+    16600,
+    10529
+   ],
+   [
+    16850,
+    10460
+   ],
+   [
+    17100,
+    10409
+   ],
+   [
+    17350,
+    10403
+   ],
+   [
+    17599,
+    10450
+   ],
+   [
+    17792,
+    10607
+   ],
+   [
+    17848,
+    10850
+   ],
+   [
+    17800,
+    11000
+   ],
+   [
+    17850,
+    10750
+   ],
+   [
+    17716,
+    10524
+   ],
+   [
+    17475,
+    10414
+   ],
+   [
+    17225,
+    10402
+   ],
+   [
+    16975,
+    10426
+   ],
+   [
+    16725,
+    10493
+   ],
+   [
+    16475,
+    10544
+   ],
+   [
+    16225,
+    10550
+   ],
+   [
+    15975,
+    10550
+   ],
+   [
+    15725,
+    10550
+   ],
+   [
+    15475,
+    10550
+   ],
+   [
+    15225,
+    10550
+   ],
+   [
+    14975,
+    10559
+   ],
+   [
+    14725,
+    10585
+   ],
+   [
+    14475,
+    10618
+   ],
+   [
+    14225,
+    10703
+   ],
+   [
+    13975,
+    10816
+   ],
+   [
+    13725,
+    10930
+   ],
+   [
+    13475,
+    11043
+   ],
+   [
+    13350,
+    11100
+   ],
+   [
+    13350,
+    10850
+   ],
+   [
+    13346,
+    10600
+   ],
+   [
+    13284,
+    10350
+   ],
+   [
+    13191,
+    10100
+   ],
+   [
+    13175,
+    9850
+   ],
+   [
+    13175,
+    9600
+   ],
+   [
+    13175,
+    9350
+   ],
+   [
+    13176,
+    9100
+   ],
+   [
+    13202,
+    8850
+   ],
+   [
+    13250,
+    8700
+   ],
+   [
+    13176,
+    8450
+   ],
+   [
+    13151,
+    8200
+   ],
+   [
+    13150,
+    7950
+   ],
+   [
+    13150,
+    7700
+   ],
+   [
+    13150,
+    7450
+   ],
+   [
+    13150,
+    7200
+   ],
+   [
+    13150,
+    6950
+   ],
+   [
+    13150,
+    6700
+   ],
+   [
+    13150,
+    6450
+   ],
+   [
+    13150,
+    6200
+   ],
+   [
+    13150,
+    5950
+   ],
+   [
+    13150,
+    5700
+   ],
+   [
+    13150,
+    5450
+   ],
+   [
+    13150,
+    5200
+   ],
+   [
+    13150,
+    4950
+   ],
+   [
+    13150,
+    4700
+   ],
+   [
+    13150,
+    4450
+   ],
+   [
+    13151,
+    4200
+   ],
+   [
+    13193,
+    3950
+   ],
+   [
+    13354,
+    3727
+   ],
+   [
+    13550,
+    3543
+   ],
+   [
+    13600,
+    3500
+   ],
+   [
+    13350,
+    3565
+   ],
+   [
+    13100,
+    3575
+   ],
+   [
+    12850,
+    3569
+   ],
+   [
+    12600,
+    3538
+   ],
+   [
+    12350,
+    3525
+   ],
+   [
+    12100,
+    3528
+   ],
+   [
+    11850,
+    3557
+   ],
+   [
+    11600,
+    3605
+   ],
+   [
+    11350,
+    3626
+   ],
+   [
+    11100,
+    3650
+   ],
+   [
+    10850,
+    3581
+   ],
+   [
+    10600,
+    3572
+   ],
+   [
+    10350,
+    3546
+   ],
+   [
+    10100,
+    3496
+   ],
+   [
+    9850,
+    3476
+   ],
+   [
+    9600,
+    3475
+   ],
+   [
+    9350,
+    3475
+   ],
+   [
+    9100,
+    3475
+   ],
+   [
+    8850,
+    3491
+   ],
+   [
+    8600,
+    3546
+   ],
+   [
+    8350,
+    3573
+   ],
+   [
+    8100,
+    3575
+   ],
+   [
+    7850,
+    3575
+   ],
+   [
+    7600,
+    3575
+   ],
+   [
+    7350,
+    3575
+   ],
+   [
+    7100,
+    3574
+   ],
+   [
+    6850,
+    3557
+   ],
+   [
+    6600,
+    3504
+   ],
+   [
+    6350,
+    3439
+   ],
+   [
+    6100,
+    3413
+   ],
+   [
+    6000,
+    3400
+   ],
+   [
+    6250,
+    3409
+   ],
+   [
+    6500,
+    3469
+   ],
+   [
+    6750,
+    3541
+   ],
+   [
+    7000,
+    3571
+   ],
+   [
+    7250,
+    3575
+   ],
+   [
+    7500,
+    3575
+   ],
+   [
+    7750,
+    3575
+   ],
+   [
+    8000,
+    3575
+   ],
+   [
+    8250,
+    3575
+   ],
+   [
+    8500,
+    3565
+   ],
+   [
+    8750,
+    3539
+   ],
+   [
+    9000,
+    3491
+   ],
+   [
+    9250,
+    3475
+   ],
+   [
+    9500,
+    3475
+   ],
+   [
+    9750,
+    3475
+   ],
+   [
+    10000,
+    3483
+   ],
+   [
+    10250,
+    3527
+   ],
+   [
+    10500,
+    3566
+   ],
+   [
+    10750,
+    3575
+   ],
+   [
+    11000,
+    3581
+   ],
+   [
+    11247,
+    3649
+   ],
+   [
+    11420,
+    3828
+   ],
+   [
+    11473,
+    4075
+   ],
+   [
+    11489,
+    4325
+   ],
+   [
+    11525,
+    4475
+   ],
+   [
+    11479,
+    4225
+   ],
+   [
+    11466,
+    3975
+   ],
+   [
+    11357,
+    3737
+   ],
+   [
+    11125,
+    3600
+   ],
+   [
+    10875,
+    3576
+   ],
+   [
+    10625,
+    3573
+   ],
+   [
+    10375,
+    3550
+   ],
+   [
+    10125,
+    3501
+   ],
+   [
+    9875,
+    3476
+   ],
+   [
+    9625,
+    3475
+   ],
+   [
+    9375,
+    3476
+   ],
+   [
+    9125,
+    3508
+   ],
+   [
+    8909,
+    3656
+   ],
+   [
+    8775,
+    3875
+   ],
+   [
+    8750,
+    4125
+   ],
+   [
+    8750,
+    4375
+   ],
+   [
+    8750,
+    4475
+   ],
+   [
+    8750,
+    4225
+   ],
+   [
+    8741,
+    3975
+   ],
+   [
+    8632,
+    3734
+   ],
+   [
+    8400,
+    3593
+   ],
+   [
+    8150,
+    3575
+   ],
+   [
+    7900,
+    3575
+   ],
+   [
+    7625,
+    3575
+   ],
+   [
+    7375,
+    3575
+   ],
+   [
+    7125,
+    3574
+   ],
+   [
+    6875,
+    3561
+   ],
+   [
+    6625,
+    3523
+   ],
+   [
+    6375,
+    3501
+   ],
+   [
+    6125,
+    3513
+   ],
+   [
+    5879,
+    3638
+   ],
+   [
+    5718,
+    3850
+   ],
+   [
+    5676,
+    4100
+   ],
+   [
+    5684,
+    4350
+   ],
+   [
+    5700,
+    4475
+   ],
+   [
+    5677,
+    4225
+   ],
+   [
+    5666,
+    3975
+   ],
+   [
+    5557,
+    3738
+   ],
+   [
+    5325,
+    3602
+   ],
+   [
+    5075,
+    3576
+   ],
+   [
+    4825,
+    3575
+   ],
+   [
+    4575,
+    3575
+   ],
+   [
+    4325,
+    3575
+   ],
+   [
+    4075,
+    3566
+   ],
+   [
+    3825,
+    3531
+   ],
+   [
+    3575,
+    3503
+   ],
+   [
+    3325,
+    3500
+   ],
+   [
+    3075,
+    3513
+   ],
+   [
+    2831,
+    3638
+   ],
+   [
+    2683,
+    3850
+   ],
+   [
+    2651,
+    4100
+   ],
+   [
+    2650,
+    4350
+   ],
+   [
+    2650,
+    4475
+   ],
+   [
+    2650,
+    4225
+   ],
+   [
+    2656,
+    3975
+   ],
+   [
+    2750,
+    3728
+   ],
+   [
+    2951,
+    3556
+   ],
+   [
+    3200,
+    3502
+   ],
+   [
+    3450,
+    3500
+   ],
+   [
+    3700,
+    3512
+   ],
+   [
+    3950,
+    3551
+   ],
+   [
+    4200,
+    3573
+   ],
+   [
+    4450,
+    3575
+   ],
+   [
+    4700,
+    3575
+   ],
+   [
+    4950,
+    3575
+   ],
+   [
+    5200,
+    3575
+   ],
+   [
+    5450,
+    3575
+   ],
+   [
+    5700,
+    3562
+   ],
+   [
+    5950,
+    3515
+   ],
+   [
+    6200,
+    3500
+   ],
+   [
+    6450,
+    3504
+   ],
+   [
+    6700,
+    3535
+   ],
+   [
+    6950,
+    3568
+   ],
+   [
+    7200,
+    3575
+   ],
+   [
+    7450,
+    3575
+   ],
+   [
+    7700,
+    3575
+   ],
+   [
+    7950,
+    3575
+   ],
+   [
+    8200,
+    3575
+   ],
+   [
+    8450,
+    3568
+   ],
+   [
+    8700,
+    3547
+   ],
+   [
+    8950,
+    3501
+   ],
+   [
+    9200,
+    3476
+   ],
+   [
+    9450,
+    3475
+   ],
+   [
+    9700,
+    3475
+   ],
+   [
+    9950,
+    3479
+   ],
+   [
+    10200,
+    3516
+   ],
+   [
+    10450,
+    3560
+   ],
+   [
+    10700,
+    3574
+   ],
+   [
+    10950,
+    3577
+   ],
+   [
+    11200,
+    3592
+   ],
+   [
+    11450,
+    3599
+   ],
+   [
+    11700,
+    3582
+   ],
+   [
+    11950,
+    3544
+   ],
+   [
+    12200,
+    3526
+   ],
+   [
+    12450,
+    3531
+   ],
+   [
+    12700,
+    3625
+   ],
+   [
+    12894,
+    3801
+   ],
+   [
+    13057,
+    4025
+   ],
+   [
+    13119,
+    4275
+   ],
+   [
+    13125,
+    4525
+   ],
+   [
+    13125,
+    4775
+   ],
+   [
+    13125,
+    5025
+   ],
+   [
+    13125,
+    5275
+   ],
+   [
+    13125,
+    5525
+   ],
+   [
+    13125,
+    5775
+   ],
+   [
+    13125,
+    6025
+   ],
+   [
+    13125,
+    6275
+   ],
+   [
+    13125,
+    6525
+   ],
+   [
+    13125,
+    6775
+   ],
+   [
+    13125,
+    7025
+   ],
+   [
+    13125,
+    7275
+   ],
+   [
+    13125,
+    7525
+   ],
+   [
+    13118,
+    7775
+   ],
+   [
+    13037,
+    8025
+   ],
+   [
+    12872,
+    8224
+   ],
+   [
+    12675,
+    8402
+   ],
+   [
+    12425,
+    8510
+   ],
+   [
+    12175,
+    8525
+   ],
+   [
+    11925,
+    8525
+   ],
+   [
+    11900,
+    8525
+   ],
+   [
+    12150,
+    8525
+   ],
+   [
+    12400,
+    8534
+   ],
+   [
+    12650,
+    8629
+   ],
+   [
+    12848,
+    8802
+   ],
+   [
+    13017,
+    9000
+   ],
+   [
+    13096,
+    9250
+   ],
+   [
+    13100,
+    9500
+   ],
+   [
+    13100,
+    9750
+   ],
+   [
+    13100,
+    10000
+   ],
+   [
+    13099,
+    10250
+   ],
+   [
+    13067,
+    10500
+   ],
+   [
+    12919,
+    10716
+   ],
+   [
+    12700,
+    10850
+   ],
+   [
+    12450,
+    10875
+   ],
+   [
+    12201,
+    10898
+   ],
+   [
+    11979,
+    11037
+   ],
+   [
+    11900,
+    11150
+   ],
+   [
+    12081,
+    10948
+   ],
+   [
+    12325,
+    10880
+   ],
+   [
+    12575,
+    10879
+   ],
+   [
+    12824,
+    10958
+   ],
+   [
+    13025,
+    11151
+   ],
+   [
+    13119,
+    11400
+   ],
+   [
+    13125,
+    11650
+   ],
+   [
+    13125,
+    11900
+   ],
+   [
+    13125,
+    12150
+   ],
+   [
+    13125,
+    12400
+   ],
+   [
+    13125,
+    12650
+   ],
+   [
+    13125,
+    12900
+   ],
+   [
+    13125,
+    13150
+   ],
+   [
+    13125,
+    13400
+   ],
+   [
+    13125,
+    13650
+   ],
+   [
+    13125,
+    13900
+   ],
+   [
+    13125,
+    14150
+   ],
+   [
+    13125,
+    14400
+   ],
+   [
+    13125,
+    14650
+   ],
+   [
+    13125,
+    14900
+   ],
+   [
+    13125,
+    15150
+   ],
+   [
+    13125,
+    15400
+   ],
+   [
+    13125,
+    15650
+   ],
+   [
+    13125,
+    15900
+   ],
+   [
+    13125,
+    16150
+   ],
+   [
+    13125,
+    16400
+   ],
+   [
+    13125,
+    16650
+   ],
+   [
+    13125,
+    16900
+   ],
+   [
+    13125,
+    17150
+   ],
+   [
+    13120,
+    17400
+   ],
+   [
+    13070,
+    17650
+   ],
+   [
+    12959,
+    17900
+   ],
+   [
+    12841,
+    18150
+   ],
+   [
+    12727,
+    18400
+   ],
+   [
+    12614,
+    18650
+   ],
+   [
+    12500,
+    18900
+   ],
+   [
+    12386,
+    19150
+   ],
+   [
+    12273,
+    19400
+   ],
+   [
+    12250,
+    19450
+   ],
+   [
+    12500,
+    19450
+   ],
+   [
+    12750,
+    19450
+   ],
+   [
+    13000,
+    19454
+   ],
+   [
+    13250,
+    19503
+   ],
+   [
+    13500,
+    19609
+   ],
+   [
+    13700,
+    19700
+   ],
+   [
+    13950,
+    19786
+   ],
+   [
+    14200,
+    19800
+   ],
+   [
+    14450,
+    19800
+   ],
+   [
+    14700,
+    19800
+   ],
+   [
+    14950,
+    19800
+   ],
+   [
+    15200,
+    19804
+   ],
+   [
+    15450,
+    19871
+   ],
+   [
+    15662,
+    20052
+   ],
+   [
+    15782,
+    20275
+   ],
+   [
+    15800,
+    20525
+   ],
+   [
+    15800,
+    20775
+   ],
+   [
+    15800,
+    20950
+   ],
+   [
+    15800,
+    20700
+   ],
+   [
+    15798,
+    20450
+   ],
+   [
+    15745,
+    20200
+   ],
+   [
+    15572,
+    19984
+   ],
+   [
+    15350,
+    19850
+   ],
+   [
+    15100,
+    19825
+   ],
+   [
+    14850,
+    19825
+   ],
+   [
+    14600,
+    19825
+   ],
+   [
+    14350,
+    19825
+   ],
+   [
+    14100,
+    19825
+   ],
+   [
+    13850,
+    19825
+   ],
+   [
+    13600,
+    19843
+   ],
+   [
+    13378,
+    19963
+   ],
+   [
+    13205,
+    20175
+   ],
+   [
+    13152,
+    20425
+   ],
+   [
+    13157,
+    20675
+   ],
+   [
+    13174,
+    20925
+   ],
+   [
+    13175,
+    20950
+   ],
+   [
+    13158,
+    20700
+   ],
+   [
+    13149,
+    20450
+   ],
+   [
+    13107,
+    20201
+   ],
+   [
+    12946,
+    20000
+   ],
+   [
+    12700,
+    19907
+   ],
+   [
+    12450,
+    19919
+   ],
+   [
+    12231,
+    20038
+   ],
+   [
+    12063,
+    20250
+   ],
+   [
+    11986,
+    20500
+   ],
+   [
+    11992,
+    20750
+   ],
+   [
+    12019,
+    21000
+   ],
+   [
+    12025,
+    21250
+   ],
+   [
+    12025,
+    21500
+   ],
+   [
+    12025,
+    21750
+   ],
+   [
+    12027,
+    22000
+   ],
+   [
+    12042,
+    22250
+   ],
+   [
+    12050,
+    22500
+   ],
+   [
+    12050,
+    22750
+   ],
+   [
+    12050,
+    23000
+   ],
+   [
+    12050,
+    22750
+   ],
+   [
+    12050,
+    22500
+   ],
+   [
+    12043,
+    22250
+   ],
+   [
+    12028,
+    22000
+   ],
+   [
+    12025,
+    21750
+   ],
+   [
+    12025,
+    21500
+   ],
+   [
+    12025,
+    21250
+   ],
+   [
+    12018,
+    21000
+   ],
+   [
+    11949,
+    20753
+   ],
+   [
+    11772,
+    20580
+   ],
+   [
+    11525,
+    20527
+   ],
+   [
+    11275,
+    20511
+   ],
+   [
+    11125,
+    20475
+   ],
+   [
+    11375,
+    20521
+   ],
+   [
+    11625,
+    20519
+   ],
+   [
+    11868,
+    20425
+   ],
+   [
+    12030,
+    20224
+   ],
+   [
+    12094,
+    19975
+   ],
+   [
+    12075,
+    19725
+   ],
+   [
+    11941,
+    19501
+   ],
+   [
+    11750,
+    19322
+   ],
+   [
+    11525,
+    19217
+   ],
+   [
+    11275,
+    19200
+   ],
+   [
+    11025,
+    19200
+   ],
+   [
+    10775,
+    19200
+   ],
+   [
+    10525,
+    19200
+   ],
+   [
+    10275,
+    19200
+   ],
+   [
+    10025,
+    19200
+   ],
+   [
+    9775,
+    19200
+   ],
+   [
+    9525,
+    19200
+   ],
+   [
+    9275,
+    19200
+   ],
+   [
+    9025,
+    19200
+   ],
+   [
+    8775,
+    19200
+   ],
+   [
+    8525,
+    19200
+   ],
+   [
+    8275,
+    19200
+   ],
+   [
+    8025,
+    19200
+   ],
+   [
+    7775,
+    19200
+   ],
+   [
+    7525,
+    19200
+   ],
+   [
+    7275,
+    19200
+   ],
+   [
+    7025,
+    19200
+   ],
+   [
+    6775,
+    19200
+   ],
+   [
+    6525,
+    19200
+   ],
+   [
+    6275,
+    19200
+   ],
+   [
+    6025,
+    19200
+   ],
+   [
+    5775,
+    19200
+   ],
+   [
+    5525,
+    19200
+   ],
+   [
+    5275,
+    19202
+   ],
+   [
+    5025,
+    19240
+   ],
+   [
+    4800,
+    19384
+   ],
+   [
+    4613,
+    19575
+   ],
+   [
+    4493,
+    19800
+   ],
+   [
+    4475,
+    20050
+   ],
+   [
+    4475,
+    20300
+   ],
+   [
+    4493,
+    20550
+   ],
+   [
+    4613,
+    20774
+   ],
+   [
+    4800,
+    20955
+   ],
+   [
+    5025,
+    21064
+   ],
+   [
+    5275,
+    21112
+   ],
+   [
+    5495,
+    21238
+   ],
+   [
+    5650,
+    21400
+   ],
+   [
+    5757,
+    21625
+   ],
+   [
+    5772,
+    21875
+   ],
+   [
+    5744,
+    22125
+   ],
+   [
+    5700,
+    22300
+   ],
+   [
+    5757,
+    22050
+   ],
+   [
+    5774,
+    21800
+   ],
+   [
+    5757,
+    21550
+   ],
+   [
+    5637,
+    21328
+   ],
+   [
+    5425,
+    21154
+   ],
+   [
+    5175,
+    21090
+   ],
+   [
+    4925,
+    21076
+   ],
+   [
+    4675,
+    21075
+   ],
+   [
+    4425,
+    21088
+   ],
+   [
+    4175,
+    21167
+   ],
+   [
+    3925,
+    21251
+   ],
+   [
+    3675,
+    21274
+   ],
+   [
+    3426,
+    21257
+   ],
+   [
+    3205,
+    21116
+   ],
+   [
+    3106,
+    20875
+   ],
+   [
+    3079,
+    20625
+   ],
+   [
+    3067,
+    20375
+   ],
+   [
+    3050,
+    20150
+   ],
+   [
+    3069,
+    20400
+   ],
+   [
+    3080,
+    20650
+   ],
+   [
+    3106,
+    20900
+   ],
+   [
+    3138,
+    21150
+   ],
+   [
+    3142,
+    21400
+   ],
+   [
+    3113,
+    21650
+   ],
+   [
+    3102,
+    21900
+   ],
+   [
+    3125,
+    22150
+   ],
+   [
+    3158,
+    22400
+   ],
+   [
+    3056,
+    22632
+   ],
+   [
+    2850,
+    22750
+   ],
+   [
+    3067,
+    22591
+   ],
+   [
+    3140,
+    22350
+   ],
+   [
+    3115,
+    22100
+   ],
+   [
+    3102,
+    21850
+   ],
+   [
+    3132,
+    21601
+   ],
+   [
+    3284,
+    21383
+   ],
+   [
+    3525,
+    21304
+   ],
+   [
+    3775,
+    21287
+   ],
+   [
+    4025,
+    21215
+   ],
+   [
+    4244,
+    21046
+   ],
+   [
+    4392,
+    20825
+   ],
+   [
+    4424,
+    20575
+   ],
+   [
+    4425,
+    20325
+   ],
+   [
+    4426,
+    20075
+   ],
+   [
+    4457,
+    19825
+   ],
+   [
+    4587,
+    19600
+   ],
+   [
+    4775,
+    19404
+   ],
+   [
+    4975,
+    19255
+   ],
+   [
+    5225,
+    19202
+   ],
+   [
+    5475,
+    19200
+   ],
+   [
+    5725,
+    19200
+   ],
+   [
+    5975,
+    19200
+   ],
+   [
+    6225,
+    19200
+   ],
+   [
+    6475,
+    19200
+   ],
+   [
+    6725,
+    19200
+   ],
+   [
+    6975,
+    19200
+   ],
+   [
+    7225,
+    19200
+   ],
+   [
+    7475,
+    19200
+   ],
+   [
+    7725,
+    19200
+   ],
+   [
+    7975,
+    19200
+   ],
+   [
+    8225,
+    19200
+   ],
+   [
+    8475,
+    19200
+   ],
+   [
+    8725,
+    19200
+   ],
+   [
+    8975,
+    19200
+   ],
+   [
+    9225,
+    19200
+   ],
+   [
+    9475,
+    19200
+   ],
+   [
+    9725,
+    19200
+   ],
+   [
+    9975,
+    19200
+   ],
+   [
+    10225,
+    19200
+   ],
+   [
+    10475,
+    19199
+   ],
+   [
+    10725,
+    19171
+   ],
+   [
+    10975,
+    19079
+   ],
+   [
+    11225,
+    19051
+   ],
+   [
+    11475,
+    19050
+   ],
+   [
+    11725,
+    19049
+   ],
+   [
+    11975,
+    19027
+   ],
+   [
+    12200,
+    18909
+   ],
+   [
+    12396,
+    18724
+   ],
+   [
+    12551,
+    18525
+   ],
+   [
+    12644,
+    18275
+   ],
+   [
+    12782,
+    18050
+   ],
+   [
+    12950,
+    17850
+   ],
+   [
+    13068,
+    17625
+   ],
+   [
+    13099,
+    17375
+   ],
+   [
+    13100,
+    17125
+   ],
+   [
+    13100,
+    16875
+   ],
+   [
+    13100,
+    16625
+   ],
+   [
+    13100,
+    16375
+   ],
+   [
+    13082,
+    16125
+   ],
+   [
+    12962,
+    15900
+   ],
+   [
+    12775,
+    15709
+   ],
+   [
+    12550,
+    15573
+   ],
+   [
+    12300,
+    15525
+   ],
+   [
+    12050,
+    15502
+   ],
+   [
+    11800,
+    15490
+   ],
+   [
+    11550,
+    15458
+   ],
+   [
+    11300,
+    15401
+   ],
+   [
+    11050,
+    15398
+   ],
+   [
+    10900,
+    15450
+   ],
+   [
+    10700,
+    15265
+   ],
+   [
+    10475,
+    15107
+   ],
+   [
+    10250,
+    14952
+   ],
+   [
+    10050,
+    14792
+   ],
+   [
+    9850,
+    14617
+   ],
+   [
+    9650,
+    14425
+   ],
+   [
+    9450,
+    14225
+   ],
+   [
+    9250,
+    14029
+   ],
+   [
+    9050,
+    13869
+   ],
+   [
+    8800,
+    13769
+   ],
+   [
+    8575,
+    13638
+   ],
+   [
+    8375,
+    13468
+   ],
+   [
+    8150,
+    13335
+   ],
+   [
+    7900,
+    13283
+   ],
+   [
+    7650,
+    13275
+   ],
+   [
+    7400,
+    13275
+   ],
+   [
+    7150,
+    13275
+   ],
+   [
+    6900,
+    13275
+   ],
+   [
+    6650,
+    13273
+   ],
+   [
+    6400,
+    13241
+   ],
+   [
+    6150,
+    13145
+   ],
+   [
+    5900,
+    13032
+   ],
+   [
+    5650,
+    12918
+   ],
+   [
+    5500,
+    12850
+   ]
+  ],
+  "stops": [
+   {
+    "name": "Lift lobby",
+    "path_index": 0,
+    "look_at_xy": [
+     9000,
+     12850
+    ],
+    "look_at_height_mm": 1500,
+    "hold_seconds": 3,
+    "note": "start in front of the lifts, facing the main double door"
+   },
+   {
+    "name": "Reception",
+    "path_index": 12,
+    "look_at_xy": [
+     10900,
+     13500
+    ],
+    "look_at_height_mm": 1000,
+    "hold_seconds": 4,
+    "note": "desk and brand wall; then the lounge"
+   },
+   {
+    "name": "Collab area",
+    "path_index": 32,
+    "look_at_xy": [
+     15500,
+     12500
+    ],
+    "look_at_height_mm": 500,
+    "hold_seconds": 4,
+    "note": "first long view across the floor: sofa, poufs, planter, conference glass behind"
+   },
+   {
+    "name": "Conference room",
+    "path_index": 68,
+    "look_at_xy": [
+     19000,
+     16900
+    ],
+    "look_at_height_mm": 900,
+    "hold_seconds": 4,
+    "note": "along the table to the TV niche; walk out backwards"
+   },
+   {
+    "name": "Booths",
+    "path_index": 88,
+    "look_at_xy": [
+     15500,
+     9400
+    ],
+    "look_at_height_mm": 700,
+    "hold_seconds": 2.5,
+    "note": "3 booths, open towards the collab area"
+   },
+   {
+    "name": "North-east team",
+    "path_index": 98,
+    "look_at_xy": [
+     16300,
+     5900
+    ],
+    "look_at_height_mm": 800,
+    "hold_seconds": 3,
+    "note": "12 desks in two rows"
+   },
+   {
+    "name": "North window team",
+    "path_index": 120,
+    "look_at_xy": [
+     16500,
+     2100
+    ],
+    "look_at_height_mm": 800,
+    "hold_seconds": 3,
+    "note": "4 desks on the north wall"
+   },
+   {
+    "name": "Repro",
+    "path_index": 130,
+    "look_at_xy": [
+     9900,
+     2250
+    ],
+    "look_at_height_mm": 700,
+    "hold_seconds": 1.5,
+    "note": "copier, seen from the passage"
+   },
+   {
+    "name": "North-west team",
+    "path_index": 151,
+    "look_at_xy": [
+     3500,
+     1000
+    ],
+    "look_at_height_mm": 800,
+    "hold_seconds": 3,
+    "note": "12 desks in 3 pods with planters"
+   },
+   {
+    "name": "Cabin 04",
+    "path_index": 176,
+    "look_at_xy": [
+     10150,
+     6250
+    ],
+    "look_at_height_mm": 500,
+    "hold_seconds": 2.5,
+    "note": "step in, look, walk out backwards"
+   },
+   {
+    "name": "Cabin 03",
+    "path_index": 193,
+    "look_at_xy": [
+     7100,
+     6250
+    ],
+    "look_at_height_mm": 500,
+    "hold_seconds": 2.5,
+    "note": "step in, look, walk out backwards"
+   },
+   {
+    "name": "Cabin 02",
+    "path_index": 211,
+    "look_at_xy": [
+     4050,
+     6250
+    ],
+    "look_at_height_mm": 500,
+    "hold_seconds": 2.5,
+    "note": "step in, look, walk out backwards"
+   },
+   {
+    "name": "Cabin 01",
+    "path_index": 229,
+    "look_at_xy": [
+     950,
+     6250
+    ],
+    "look_at_height_mm": 500,
+    "hold_seconds": 2.5,
+    "note": "step in, look, walk out backwards"
+   },
+   {
+    "name": "Quiet team of 4",
+    "path_index": 296,
+    "look_at_xy": [
+     9700,
+     8530
+    ],
+    "look_at_height_mm": 700,
+    "hold_seconds": 2.5,
+    "note": "alcove behind Cabin 04"
+   },
+   {
+    "name": "Store",
+    "path_index": 313,
+    "look_at_xy": [
+     10900,
+     12300
+    ],
+    "look_at_height_mm": 900,
+    "hold_seconds": 1,
+    "note": "look in from the door, walk out backwards; the drawing shows nothing inside"
+   },
+   {
+    "name": "Waiting lounge",
+    "path_index": 352,
+    "look_at_xy": [
+     10600,
+     17850
+    ],
+    "look_at_height_mm": 450,
+    "hold_seconds": 3,
+    "note": "3-seat sofa on the rug"
+   },
+   {
+    "name": "South-east team",
+    "path_index": 358,
+    "look_at_xy": [
+     15600,
+     18000
+    ],
+    "look_at_height_mm": 800,
+    "hold_seconds": 3,
+    "note": "5 desks"
+   },
+   {
+    "name": "Head cabin 02",
+    "path_index": 370,
+    "look_at_xy": [
+     17050,
+     22900
+    ],
+    "look_at_height_mm": 600,
+    "hold_seconds": 3,
+    "note": "step in, look, walk out backwards"
+   },
+   {
+    "name": "Head cabin 01",
+    "path_index": 388,
+    "look_at_xy": [
+     14450,
+     22900
+    ],
+    "look_at_height_mm": 600,
+    "hold_seconds": 3,
+    "note": "step in, look, walk out backwards"
+   },
+   {
+    "name": "Meeting room 02",
+    "path_index": 407,
+    "look_at_xy": [
+     9800,
+     23800
+    ],
+    "look_at_height_mm": 850,
+    "hold_seconds": 3,
+    "note": "6 seats and the wall TV; walk out backwards"
+   },
+   {
+    "name": "Meeting room 01",
+    "path_index": 420,
+    "look_at_xy": [
+     9950,
+     21450
+    ],
+    "look_at_height_mm": 500,
+    "hold_seconds": 3,
+    "note": "4 seats, round table; walk out backwards"
+   },
+   {
+    "name": "Cafeteria",
+    "path_index": 467,
+    "look_at_xy": [
+     7300,
+     22800
+    ],
+    "look_at_height_mm": 800,
+    "hold_seconds": 4,
+    "note": "counter, centre table, high table"
+   },
+   {
+    "name": "Pantry",
+    "path_index": 471,
+    "look_at_xy": [
+     4800,
+     24400
+    ],
+    "look_at_height_mm": 800,
+    "hold_seconds": 2,
+    "note": "pantry counter, coffee, fridge"
+   },
+   {
+    "name": "Female toilet",
+    "path_index": 489,
+    "look_at_xy": [
+     1500,
+     18800
+    ],
+    "look_at_height_mm": 850,
+    "hold_seconds": 2,
+    "note": "basins and mirrors, seen from the door; walk out backwards"
+   },
+   {
+    "name": "Male toilet",
+    "path_index": 500,
+    "look_at_xy": [
+     3950,
+     24000
+    ],
+    "look_at_height_mm": 800,
+    "hold_seconds": 2,
+    "note": "basins, seen from the door; walk out backwards"
+   },
+   {
+    "name": "Reception again",
+    "path_index": 569,
+    "look_at_xy": [
+     9000,
+     13600
+    ],
+    "look_at_height_mm": 900,
+    "hold_seconds": 3,
+    "note": "return view towards the entrance"
+   },
+   {
+    "name": "Lift lobby again",
+    "path_index": 593,
+    "look_at_xy": [
+     9000,
+     12850
+    ],
+    "look_at_height_mm": 1500,
+    "hold_seconds": 2,
+    "note": "same pose as the start, so the film loops"
+   }
+  ]
+ }
+}

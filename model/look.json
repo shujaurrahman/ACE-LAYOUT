@@ -1,0 +1,12 @@
+{
+ "_about": "One file of light and picture settings for Blender and for the browser. Levels are proposals (nothing of this is on the drawing).",
+ "view": "AgX", "look": "AgX - Medium High Contrast",
+ "white_kelvin": 4300, "white_strength": 0.62,
+ "sun": {"azimuth_deg": 137, "elevation_deg": 27, "w_m2": 6.0, "angle_deg": 1.0, "kelvin": 3900},
+ "sky": {"lux": 9000, "kelvin": 6300, "seen": 3.1, "seen_glossy": 3.1, "turn_deg": 0},
+ "states": {
+  "day":    {"ev": 1.7, "sky": 1.0,  "sun": 1.0, "lamps": 0.75, "seen": 1.0, "window": 0.12, "picture": "day"},
+  "sunset": {"ev": 1.8, "sky": 0.22, "sun": 0.0, "lamps": 0.9,  "seen": 0.24, "window": 0.5, "picture": "sunset"},
+  "night":  {"ev": 1.9, "sky": 0.02, "sun": 0.0, "lamps": 1.0,  "seen": 0.03, "window": 1.0, "picture": "night"}
+ }
+}

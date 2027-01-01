@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>ACE Insurance, 2nd floor office</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F5F2EB">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%231F1B18' d='M0 0h32v32H0z'/%3E%3Cpath fill='none' stroke='%23F5F2EB' stroke-width='2' d='M7 25V8h18v17M7 25h5M20 25V14a11 11 0 0 0-8 11'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/jost-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="view" aria-label="View into the office"></canvas>
+<main id="cover">
+  <svg id="sheet" aria-hidden="true"></svg>
+  <div class="title">
+    <h1>ACE INSURANCE</h1>
+    <p>2nd floor office, Gurugram</p>
+    <progress id="progress" max="1" value="0" aria-label="Loading"></progress>
+    <p id="step">Loading</p>
+  </div>
+</main>
+<noscript><p class="plain">This walkthrough needs JavaScript. Please switch it on and reload the page.</p></noscript>
+<script>
+// Opened as a file, the browser blocks every module and the page would stay empty. Say so.
+if (location.protocol === 'file:') { document.getElementById('progress').remove(); document.getElementById('step').textContent = 'Please open the walkthrough with “start.command” in this folder. A browser does not load it as a single file.'; }
+</script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

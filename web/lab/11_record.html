@@ -1,0 +1,28 @@
+<!doctype html><meta charset="utf-8"><title>11 record</title><link rel="icon" href="data:,">
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+<script type="module">
+// Page for record.mjs. window.film.draw( i ) draws picture i of the film: everything depends on i only, never on the clock.
+// film.run( mode, from, to, url ) records pictures: raw (to ffmpeg), png, jpeg, webcodecs. The viewer needs only the same two functions.
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { makeRenderer } from './lib/lab.js';
+const q = new URLSearchParams( location.search ), W = + ( q.get( 'w' ) || 1920 ), H = + ( q.get( 'h' ) || 1080 ), FPS = 30, renderer = makeRenderer( { w: W, h: H, antialias: true, preserveDrawingBuffer: true } ), gl = renderer.getContext();
+renderer.toneMapping = THREE.AgXToneMapping; const scene = new THREE.Scene(), pm = new THREE.PMREMGenerator( renderer ), room = new RoomEnvironment(); scene.add( room ); scene.environment = pm.fromScene( new RoomEnvironment(), .02 ).texture;
+room.traverse( o => { if ( o.isMesh && ! o.material.emissiveIntensity ) o.material.dithering = true; } ); let s = 5; const rnd = () => ( s = ( s * 16807 ) % 2147483647 ) / 2147483647, mat = new THREE.MeshStandardMaterial( { roughness: .35, dithering: true } ), many = new THREE.InstancedMesh( new THREE.TorusKnotGeometry( .35, .1, 128, 16 ), mat, 60 ), M = new THREE.Matrix4();
+for ( let i = 0; i < 60; i ++ ) { many.setMatrixAt( i, M.makeRotationY( rnd() * 6 ).setPosition( rnd() * 14 - 7, rnd() * 3 + .4, rnd() * 14 - 7 ) ); many.setColorAt( i, new THREE.Color().setHSL( rnd(), .3, .5 ) ); } scene.add( many );
+const camera = new THREE.PerspectiveCamera( 50, W / H, .05, 60 ), draw = i => { const t = i / FPS; camera.position.set( Math.sin( t * .3 ) * 5, 1.6, Math.cos( t * .3 ) * 5 ); camera.lookAt( 0, 1.4, 0 ); renderer.render( scene, camera ); };
+const post = ( url, body ) => fetch( url, { method: 'POST', body } ).then( a => { if ( ! a.ok ) throw new Error( 'server ' + a.status ); } ), blob = ( type, k ) => new Promise( ok => renderer.domElement.toBlob( ok, type, k ) );
+async function run( mode, from, to, url ) {
+	const t0 = performance.now(), wait = [];
+	if ( mode === 'webcodecs' ) {
+		const parts = []; let bad = null; const enc = new VideoEncoder( { output: c => { const b = new Uint8Array( c.byteLength ); c.copyTo( b ); parts.push( b ); }, error: e => bad = e } );
+		const conf = { codec: 'avc1.640033', width: W, height: H, bitrate: 80e6, framerate: FPS, latencyMode: 'quality', avc: { format: 'annexb' } }; const ok = await VideoEncoder.isConfigSupported( conf ); if ( ! ok.supported ) throw new Error( 'config not supported' ); enc.configure( conf );
+		for ( let i = from; i < to; i ++ ) { draw( i ); const f = new VideoFrame( renderer.domElement, { timestamp: Math.round( i * 1e6 / FPS ), duration: Math.round( 1e6 / FPS ) } ); enc.encode( f, { keyFrame: ( i - from ) % 30 === 0 } ); f.close(); while ( enc.encodeQueueSize > 4 ) await new Promise( r => enc.addEventListener( 'dequeue', r, { once: true } ) ); if ( bad ) throw bad; }
+		await enc.flush(); enc.close(); await post( url, new Blob( parts ) );
+	} else if ( mode === 'raw' ) { // two pictures may be on their way while the next is drawn
+		for ( let i = from; i < to; i ++ ) { draw( i ); const px = new Uint8Array( W * H * 4 ); gl.readPixels( 0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, px ); while ( wait.length > 1 ) await wait.shift(); wait.push( post( url, new Blob( [ px ] ) ) ); /* as a Blob: the same bytes as an array took 280 ms per picture */ }
+	} else for ( let i = from; i < to; i ++ ) { draw( i ); const b = await blob( mode === 'png' ? 'image/png' : 'image/jpeg', .95 ); while ( wait.length > 3 ) await wait.shift(); wait.push( post( url + String( i ).padStart( 5, '0' ), new Blob( [ b ] ) ) ); /* without a type: no CORS preflight */ }
+	await Promise.all( wait ); return performance.now() - t0;
+}
+draw( 0 ); window.film = { draw, run, W, H, FPS }; window.__result = { ready: true, triangles: renderer.info.render.triangles };
+</script>

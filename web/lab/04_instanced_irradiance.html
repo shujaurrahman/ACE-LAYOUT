@@ -1,0 +1,67 @@
+<!doctype html><meta charset="utf-8"><title>04 baked light per instance and vertex</title><link rel="icon" href="data:,">
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+<script type="module">
+// Chairs: day + lamps irradiance per instance and per vertex from a data texture (gl_InstanceID, gl_VertexID). Proof of the indices, of vertex re-ordering, and the cost.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { LightProbeGridWebGL } from 'three/addons/lighting/LightProbeGridWebGL.js';
+import { bake, setLight, LIGHT } from './lib/baked-material.js';
+import { vertexLightTexture } from './lib/vertex-light.js';
+import { makeRenderer, renderFloat, measure, r, finish } from './lib/lab.js';
+const renderer = makeRenderer( { w: 1600, h: 900, antialias: true } ), gl = renderer.getContext(), out = {}; LIGHT.uDither.value = 0;
+const chair = new THREE.TorusKnotGeometry( .28, .09, 199, 39 ), N = chair.attributes.position.count, SLOTS = 75; out.vertices = N; out.triangles = chair.index.count / 3;
+chair.setAttribute( 'bakeId', new THREE.BufferAttribute( Uint16Array.from( { length: N }, ( _, i ) => i ), 1 ) );
+
+// ---- 1. is gl_VertexID the index value?  every vertex is drawn as a point into its own pixel (from gl_VertexID) and writes the id stored in the vertex buffer
+const W = 128, H = Math.ceil( N / W ), cam = new THREE.Camera(), scene = new THREE.Scene();
+function idTest( geo, { instances = 0, start = 0 } = {} ) {
+	const mat = new THREE.RawShaderMaterial( { glslVersion: THREE.GLSL3, vertexShader: `in vec3 position; in float bakeId; out highp vec2 v; void main(){ v = vec2( bakeId, gl_InstanceID ); ivec2 c = ivec2( gl_VertexID % ${ W }, gl_VertexID / ${ W } ); gl_PointSize = 1.; gl_Position = vec4( ( vec2( c ) + .5 )/vec2( ${ W }, ${ H } )*2. - 1., position.x*0., 1. ); }`, fragmentShader: 'precision highp float; in vec2 v; out vec4 o; void main(){ o = vec4( v, 0., 1. ); }', depthTest: false } );
+	const p = new THREE.Points( geo, mat ); p.frustumCulled = false; if ( start ) geo.setDrawRange( start, Infinity ); scene.add( p );
+	const px = renderFloat( renderer, scene, cam, W, H ); scene.remove( p ); geo.setDrawRange( 0, Infinity ); const used = new Set( Array.from( geo.index.array ).slice( start ) ); let bad = 0; for ( const i of used ) if ( px[ i * 4 ] !== geo.attributes.bakeId.getX( i ) || px[ i * 4 + 3 ] !== 1 ) bad ++; return { checked: used.size, wrong: bad };
+}
+renderer.setClearColor( 0, 0 ); out.id_indexed = idTest( chair ); out.id_indexed_draw_range = idTest( chair, { start: 20001 } );
+
+// ---- 2. re-ordering: a known pattern is baked for the original order, then the vertices are re-ordered
+const pattern = ( s, v, k ) => [ ( ( v * 7 + s * 13 + k * 5 ) % 97 ) / 97 + .1, ( ( v * 3 + s ) % 53 ) / 53 + .1, ( v % 11 ) / 11 + .1 ];
+const data = k => { const a = new Float32Array( SLOTS * N * 3 ); for ( let s = 0; s < SLOTS; s ++ ) for ( let v = 0; v < N; v ++ ) a.set( pattern( s, v, k ), ( s * N + v ) * 3 ); return a; };
+const d0 = data( 0 ), d1 = data( 1 ), t0 = performance.now(), vl = vertexLightTexture( d0, d1, SLOTS, N ); out.pack_two_states_ms = r( performance.now() - t0, 1 ); out.texture = { size: `${ vl.texture.image.width }x${ vl.texture.image.height }x2`, MB: r( vl.texture.image.data.byteLength / 1048576, 2 ) };
+// reads vBaked back for one slot by drawing the vertices as points; returns the share of vertices with a wrong value
+function lightTest( geo, vertex, slot = 42 ) {
+	const m = bake( new THREE.MeshStandardMaterial(), { vertex } ), ids = geo.attributes.bakeId; const g = geo.clone(); g.setAttribute( 'vid', new THREE.Float32BufferAttribute( Float32Array.from( { length: g.attributes.position.count }, ( _, i ) => i ), 1 ) );
+	const mesh = new THREE.InstancedMesh( g, m, SLOTS ); for ( let i = 0; i < SLOTS; i ++ ) mesh.setMatrixAt( i, new THREE.Matrix4() ); mesh.frustumCulled = false; mesh.isMesh = false; mesh.isPoints = true;
+	const hook = m.onBeforeCompile; m.onBeforeCompile = function ( s ) { hook.call( this, s ); s.vertexShader = s.vertexShader.replace( '#include <common>', 'attribute float vid;\n#include <common>' ).replace( '#include <project_vertex>', `#include <project_vertex>\n gl_PointSize = 1.; gl_Position = gl_InstanceID == ${ slot } ? vec4( ( vec2( mod( vid, ${ W }. ), floor( vid/${ W }. ) ) + .5 )/vec2( ${ W }, ${ H } )*2. - 1., 0., 1. ) : vec4( 9, 9, 9, 1 );` ); s.fragmentShader = s.fragmentShader.replace( /\}\s*$/, 'gl_FragColor = vec4( vBaked, 1. ); }' ); };
+	const c = new THREE.PerspectiveCamera(); scene.add( mesh ); setLight( 1, 2 ); const px = renderFloat( renderer, scene, c, W, H ); scene.remove( mesh ); setLight( 1, 1 );
+	let wrong = 0, worst = 0; for ( let v = 0; v < ids.count; v ++ ) { const id = ids.getX( v ), a = pattern( slot, id, 0 ), b = pattern( slot, id, 1 ); let e = 0; for ( let k = 0; k < 3; k ++ ) e = Math.max( e, Math.abs( px[ v * 4 + k ] - a[ k ] - 2 * b[ k ] ) / ( a[ k ] + 2 * b[ k ] ) ); worst = Math.max( worst, e ); if ( e > .02 ) wrong ++; } return { vertices: ids.count, wrong, worst_rel_error: r( worst, 4 ) };
+}
+out.light_original_order = lightTest( chair, vl );
+const { MeshoptEncoder } = await import( '/assets/npm/meshopt_encoder.js' ); await MeshoptEncoder.ready;
+const idx = Uint32Array.from( chair.index.array ), [ remap ] = MeshoptEncoder.reorderMesh( idx, true, true ), re = new THREE.BufferGeometry(); re.setIndex( new THREE.BufferAttribute( idx, 1 ) );
+for ( const [ k, a ] of Object.entries( chair.attributes ) ) { const b = new a.array.constructor( a.array.length ), n = a.itemSize; for ( let v = 0; v < N; v ++ ) for ( let c = 0; c < n; c ++ ) b[ remap[ v ] * n + c ] = a.array[ v * n + c ]; re.setAttribute( k, new THREE.BufferAttribute( b, n ) ); }
+out.id_after_meshopt_reorder = idTest( re ); out.light_meshopt_old_texture_order = lightTest( re, vl ); out.light_meshopt_with_id_attribute = lightTest( re, { ...vl, id: true } );
+const perm = d => { const o = new Float32Array( d.length ); for ( let s = 0; s < SLOTS; s ++ ) for ( let v = 0; v < N; v ++ ) for ( let c = 0; c < 3; c ++ ) o[ ( s * N + remap[ v ] ) * 3 + c ] = d[ ( s * N + v ) * 3 + c ]; return o; };
+out.light_meshopt_texture_reordered_with_remap = lightTest( re, vertexLightTexture( perm( d0 ), perm( d1 ), SLOTS, N ) );
+
+// ---- 3. gltfpack (runs here in the page with files in memory): which attributes survive, in which order
+try {
+	const pack = await import( '/assets/npm/library.js' ); pack.init( fetch( '/assets/npm/library.wasm' ).then( x => x.arrayBuffer() ) );
+	const g = chair.clone(); g.setAttribute( '_id', g.attributes.bakeId ); g.setAttribute( '_bakeid', g.attributes.bakeId ); g.deleteAttribute( 'bakeId' );
+	const glb = new Uint8Array( await new GLTFExporter().parseAsync( new THREE.Mesh( g, new THREE.MeshStandardMaterial() ), { binary: true } ) ), files = { '/in.glb': glb, 'in.glb': glb }; out.gltfpack = { input_kB: r( glb.length / 1024, 1 ) };
+	for ( const flags of [ [ '-cc' ], [ '-noq' ] ] ) { const log = await pack.pack( [ '-i', 'in.glb', '-o', 'out.glb', ...flags ], { read: p => files[ p ], write: ( p, d ) => files[ p ] = d.slice() } );
+		const f = files[ 'out.glb' ] || files[ '/out.glb' ], loader = new GLTFLoader(); loader.setMeshoptDecoder( MeshoptDecoder ); const gltf = await loader.parseAsync( f.buffer.slice( f.byteOffset, f.byteOffset + f.length ), '' ); let q; gltf.scene.traverse( o => { if ( o.isMesh ) q = o.geometry; } );
+		const o = out.gltfpack[ flags.join( ' ' ) ] = { output_kB: r( f.length / 1024, 1 ), attributes: Object.entries( q.attributes ).map( ( [ k, a ] ) => `${ k }:${ ( a.array || a.data.array ).constructor.name }x${ a.itemSize }` ).join( ' ' ), vertices: q.attributes.position.count, log: log.trim().slice( 0, 200 ) };
+		if ( q.attributes._id ) { const n = q.attributes._id.count, ids = Uint16Array.from( { length: n }, ( _, i ) => q.attributes._id.getX( i ) ); o.same_order = ids.every( ( v, i ) => v === i ); o.unique_ids = new Set( ids ).size; const g2 = new THREE.BufferGeometry(); g2.setIndex( q.index ); for ( const k of [ 'position', 'normal' ] ) g2.setAttribute( k, q.attributes[ k ] ); g2.setAttribute( 'bakeId', new THREE.BufferAttribute( ids, 1 ) ); o.light_by_gl_VertexID = lightTest( g2, vl ); o.light_by_id_attribute = lightTest( g2, { ...vl, id: true } ); }
+	}
+} catch ( e ) { out.gltfpack_error = String( e.message || e ); }
+
+// ---- 4. cost for 75 x 8,000 vertices. "tiny" view = vertex work only, "room" view = as seen in a walkthrough
+const view = new THREE.PerspectiveCamera( 55, 16 / 9, .1, 50 ), far = new THREE.PerspectiveCamera( 2, 16 / 9, .1, 5000 ); view.position.set( 0, 1.6, 6 ); view.lookAt( 0, .3, 0 ); far.position.set( 0, 1.6, 4000 ); far.lookAt( 0, 0, 0 ); [ view, far ].forEach( c => c.updateMatrixWorld() );
+const place = m => { let i = 0; for ( let z = 0; z < 5; z ++ ) for ( let x = 0; x < 15; x ++ ) m.setMatrixAt( i ++, new THREE.Matrix4().makeRotationY( x * 1.3 ).setPosition( ( x - 7 ) * .8, .4, ( z - 2 ) * 1.1 ) ); m.frustumCulled = false; return m; };
+const base = () => new THREE.MeshStandardMaterial( { color: 0x8a8378, roughness: .7 } ), half = vertexLightTexture( d0, d1, SLOTS, N, true );
+const grid = new LightProbeGridWebGL( 14, 3, 7, 14, 4, 7 ), world = new THREE.Scene(); world.background = new THREE.Color( .3, .35, .4 );
+const cases = { no_light: base(), rgb9e5: bake( base(), { vertex: vl } ), rgba16f: bake( base(), { vertex: half } ), rgb9e5_with_id_attribute: bake( base(), { vertex: { ...vl, id: true } } ), probe_grid: base() }; out.cost = {};
+for ( const [ k, m ] of Object.entries( cases ) ) { const s = new THREE.Scene(), mesh = place( new THREE.InstancedMesh( chair, m, SLOTS ) ); s.add( mesh ); if ( k === 'probe_grid' ) { grid.position.set( 0, 1.5, 0 ); const q0 = performance.now(); grid.bake( renderer, world ); gl.finish(); out.probe_grid_bake_ms = r( performance.now() - q0, 1 ); s.add( grid ); }
+	const a = await measure( renderer, () => renderer.render( s, far ) ), b = await measure( renderer, () => renderer.render( s, view ) ); out.cost[ k ] = { tiny_wall_ms: a.wall_ms, tiny_gpu_min_ms: a.gpu_min_ms, room_wall_ms: b.wall_ms, room_gpu_min_ms: b.gpu_min_ms }; }
+out.gl_error = gl.getError(); finish( out );
+</script>

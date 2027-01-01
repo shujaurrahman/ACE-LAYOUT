@@ -1,0 +1,538 @@
+[
+ {
+  "id": 1,
+  "use": "Floor slab 1200 x 1200 in honed light limestone look: lift lobby, reception, passages, aisles",
+  "maker": "Ceramiche Refin",
+  "product": "Eidos 120x120 cm, Matt, R, 9 mm, code SB95 (limestone-look porcelain stoneware)",
+  "colour": "Avorio",
+  "size_mm": {
+   "length": 1200,
+   "width": 1200
+  },
+  "thickness_mm": 9,
+  "joint_mm": 2,
+  "link": "https://www.refin-ceramic-tiles.com/tile-flooring/eidos/",
+  "opened": "2026-12-31",
+  "hex_base": "#E8DED1",
+  "hex_dark": "#E1D7C8",
+  "hex_light": "#EFE6D9",
+  "finish": "Matt (page). Honed look: broad soft sheen, no sharp reflections. My estimate: roughness 0.45-0.55.",
+  "pattern": "No direction. Soft tone-on-tone clouds with fine thread-like fossil marks. Colour shading V3 moderate (page), so slabs differ slightly; my suggestion: random 90 degree turns and several different slab faces.",
+  "notes": "Page: sizes and codes. Same colour also 1200 x 2780 x 6 (SF14), and 9 mm in 600 x 1200 Matt (SB70), 600 x 1200 C2 Grip (SC10), 600 x 600 (SC20), 300 x 600 (SC25). 'R' is not spelled out on the page (normally rectified edge). Sampled: maker's colour picture, a bright web scan; extremes #D9CFC0 and #F6EDE0, mean luminance Y 0.74. My suggestion for the render, so that the floor stays darker than the walls: Y 0.55 = #CBC3B7 (dark #C5BCAF, light #D2CABE); Y 0.50 = #C3BAAF. Not confirmed: joint is not on the page; 2 mm is the project's own value. This is NOT quarried stone. Two real honed limestone pages were opened (https://capietra.com/products/wychwood-limestone-honed-slab , https://capietra.com/products/buscot-limestone-honed-slab) but they give only the thickness (from 20 mm), no slab size, so they cannot be named for 1200 x 1200. Same series: Bianco SB96 #F1ECE6, Sabbia SB98 #D2C4B5, Taupe SB99 #CEC6BC."
+ },
+ {
+  "id": 2,
+  "use": "Smoked oak veneer for wall panels, cabin walls, alcove walls and joinery",
+  "maker": "Lignea Veneers (seller: Next Level Decor, India)",
+  "product": "F216 Grimm Fumed Light Oak, natural veneer sheet 2440 x 1220 mm, 4 mm",
+  "colour": "Fumed Light Oak (colour field on the page: Wenge)",
+  "size_mm": {
+   "length": 2440,
+   "width": 1220
+  },
+  "thickness_mm": 4,
+  "joint_mm": null,
+  "link": "https://nextleveldecor.in/products/f216-grimm-fumed-light-oak-2440x1220-mm-veneer-4-mm",
+  "opened": "2026-12-31",
+  "hex_base": "#503A2A",
+  "hex_dark": "#362316",
+  "hex_light": "#674D3A",
+  "finish": "Sheet can be 'finished or polished' (page). My suggestion: matt clear lacquer, roughness 0.5-0.6.",
+  "pattern": "Calm straight grain along the 2440 length; my suggestion: run it vertical, sheets side by side in sequence.",
+  "notes": "Page: sold in India, for wall panels, furniture and doors; Rs 9,646.43 on the day. Sampled: seller's sheet picture, only 161 x 489 px, Y 0.049, so colour is good but fine grain must come from another source. My calculation: walls higher than 2440 (ceilings 2700 to 3000) need a joint, a shadow gap or a plain band. Alternatives opened: Decospan Querkus Terra Mocha 3060 x 1250 x 19, brushed, 0.6 oak layer, #655841 (tall enough for every ceiling) https://www.decospan.com/en-gb/querkus/collection/mocha/q-terra-mocha ; Havwoods HW31054 PurePanel 3D Rustique Grey Smoke 3050 x 1220 x 19, brushed and smoked oak, #655747 https://www.havwoods.com/uk/products/hw31054/ ; Durian Fumed Oak Quarter 8 x 4 ft, #5F4C41 https://www.durian.in/veneers/noir/fumed-oak-quarter ; Lignea F215 Fumed Dark Oak 2440 x 1220 x 4, #2F251D https://nextleveldecor.in/products/f215-grimm-fumed-dark-oak-2440x1220-mm-veneer-4-mm ."
+ },
+ {
+  "id": 3,
+  "use": "Light oak veneer for desk tops",
+  "maker": "Decospan",
+  "product": "Shinnoki prefinished veneered panel, Natural Oak",
+  "colour": "Natural Oak",
+  "size_mm": {
+   "length": 2790,
+   "width": 1240
+  },
+  "thickness_mm": 19,
+  "joint_mm": null,
+  "link": "https://www.decospan.com/en-gb/shinnoki/collection/natural-oak/s4-natural-oak",
+  "opened": "2026-12-31",
+  "hex_base": "#BC9D6C",
+  "hex_dark": "#A58553",
+  "hex_light": "#CEAF7E",
+  "finish": "Brushed, prefinished with six layers of UV lacquer (page). Gloss mat 2 +/-1 or semi-mat 7 +/-3. My estimate: roughness 0.5-0.6.",
+  "pattern": "Straight grain along the length, fine dark pores, a few brown streaks; veneer leaves jointed 'Mix Matched' (page). Run it along the desk length.",
+  "notes": "Page: 2790 x 1240, 0.6 mm oak top layer on MDF Carb 2, structure brushed, quality Premium or Exclusive. The 19 mm total and the lacquer data are on https://www.decospan.com/en-gb/shinnoki/product-overview/panels (opened). Sampled: maker's panel picture, Y 0.358. Not confirmed: edge band; my suggestion: 2 mm solid oak lipping in the same tone. Alternative opened: Havwoods HW31016 Artenay 3050 x 1220 x 19 https://www.havwoods.com/au/products/hw31016/ ."
+ },
+ {
+  "id": 4,
+  "use": "Fluted oak: reception desk front, TV niche, hero wall panels",
+  "maker": "Walls and Floors (UK)",
+  "product": "Trepanel Flex Smoked Oak, flexible wood panel 2400x300, ID 802906",
+  "colour": "Smoked Oak",
+  "size_mm": {
+   "length": 2400,
+   "width": 300,
+   "slat_width": 27,
+   "slat_depth": 12,
+   "slats_per_panel": 11,
+   "slat_pitch": 27.3,
+   "reed_pitch": 13.6
+  },
+  "thickness_mm": 13,
+  "joint_mm": 1,
+  "link": "https://www.wallsandfloors.co.uk/trepanel-flex-smoked-oak-flexible-pole-wrap-wood-panels-2400x300",
+  "opened": "2026-12-31",
+  "hex_base": "#735E51",
+  "hex_dark": "#523D31",
+  "hex_light": "#90796B",
+  "finish": "Matt real wood veneer wrapped round MDF slats (page). My estimate: roughness 0.5-0.6.",
+  "pattern": "Convex half-round reeds, two per slat ('double, semi-circle slat profile'), run vertical, grain along the reed; 1 mm gap between slats; bends round corners.",
+  "notes": "Page: 2400 x 300 x 13, slat 27 x 12, 11 slats per panel, 1 mm gap, 1 mm felt backing, FSC MDF; also 1200 x 600 x 13. joint_mm is the gap between slats; the joint between panels is not stated. My calculation: slat pitch 300 / 11 = 27.3, reed pitch 13.6 (11 x 27 plus gaps gives 307, so the page rounds). Sampled: room close-up, Y 0.123; the studio cut-outs look lighter (#BB9A80, #A0836A). My suggestion: use the colour of id 2 on this profile, so that flat and fluted oak match. Panels are only 2400 long, ceilings are 2700 to 3000. Alternative opened, joint-free to 3000: The Wood Veneer Hub, Flutto Ridge Oak https://www.thewoodveneerhub.com/products/flutto-oak-ridge-flexible-tambour-panels ; maker's UK technical sheet: 1200, 2400 or 3000 x 300 x 13, 11 single half-round reeds per 300 (counted in the drawing, pitch 27.3); the web page says 600 wide and 20 mm deep, so depth is contradictory. Others opened: Havwoods HW31101 concave flutes 2400 x 600 x 12 https://www.havwoods.com/uk/products/hw31101/ ; HW31102 half round 2400 x 600 x 9, unfinished oak https://www.havwoods.com/uk/products/hw31102/ . My calculation against moire: at 4 m with a 1080 px high, 50 degree view one pixel is about 3.5 mm, so a 13.6 mm reed is only about 4 px; bake a normal map with mipmaps instead of geometry in the distance."
+ },
+ {
+  "id": 5,
+  "use": "Carpet tiles in desk zones, first of two close greys (the warmer, darker one)",
+  "maker": "Interface",
+  "product": "Ice Breaker carpet tile 50 x 50 cm, colour no. 4282008",
+  "colour": "Siltstone",
+  "size_mm": {
+   "length": 500,
+   "width": 500,
+   "pile_height": 3.7,
+   "row_pitch": 2.1
+  },
+  "thickness_mm": 6.6,
+  "joint_mm": 0,
+  "link": "https://shop.interface.com/GB/en-GB/carpet-tile/ice-breaker/4282001999K10100.html",
+  "opened": "2026-12-31",
+  "hex_base": "#7C7A7B",
+  "hex_dark": "#4F4D4E",
+  "hex_light": "#9F9E9D",
+  "finish": "Tufted structured loop pile, fully matt. My estimate: roughness 0.9-1.0.",
+  "pattern": "Loop rows about 2.1 mm apart (gauge 1/12, 47.2 ends per 10 cm), irregular broken stone-like figure, low contrast. Page allows non directional or monolithic laying.",
+  "notes": "Page: 50 x 50 cm, total 6.6 mm (+15/-10 %), pile 3.7 mm, 100 % solution dyed nylon, 3,810 g/m2, 190,130 tufts/m2, 20 tiles = 5 m2 per box. Sampled: maker's tile picture, Y 0.197, L* 51.4. Pair with id 22 (Chalk, L* 57.8), colour difference dE76 6.6: seen side by side the change is visible but quiet. Not confirmed: joint is not stated; 0 is my assumption (tiles are laid butt to butt, only the pile edge shows). Other colours sampled: Claystone 4282007 #A4A29C (warm light, for a zone change), Concrete 4282001 #7C7D83 (violet-blue cast), Gritstone 4282005 #66686E, Mushroom 4282022 #B0AA9A."
+ },
+ {
+  "id": 6,
+  "use": "Terrazzo floor of the cafeteria",
+  "maker": "Ceramiche Refin",
+  "product": "Flake White Medium 60x120 cm, R, 9 mm, code NH19 (Venetian-terrazzo-look porcelain stoneware)",
+  "colour": "White Medium",
+  "size_mm": {
+   "length": 1200,
+   "width": 600
+  },
+  "thickness_mm": 9,
+  "joint_mm": 2,
+  "link": "https://www.refin-ceramic-tiles.com/tile-flooring/flake/",
+  "opened": "2026-12-31",
+  "hex_base": "#ECEAE2",
+  "hex_dark": "#DAD7CF",
+  "hex_light": "#F8F7EF",
+  "finish": "The page names no finish for this code (only 'R'); the picture reads matt. A 'Soft' version exists in 60x60. My estimate: roughness 0.45-0.55 (Soft about 0.4).",
+  "pattern": "No direction. Warm white ground, dense pale greige chips up to about 20-25 mm, a few ochre chips, random. Chip size estimated from the maker's picture.",
+  "notes": "Page: White Medium in 60x120 R (NH19), 60x60 R (MK64), 60x60 Soft R (MK63), all 9 mm. Sampled: maker's colour picture, Y 0.82, darkest chips #C6C2BB. My suggestion for the render: tone it to Y 0.62 = #D0CFC7, otherwise the floor is brighter than the walls. Not confirmed: joint is not on the page; 2 mm is my recommendation to match the limestone floor. Alternative opened, real cement terrazzo: Terrazzo Tiles, Terrazzo Cement Tiles, floors up to 1200 x 1200 x 30, honed https://source.thenbs.com/en/gb/product/terrazzo-cement-tiles/d1ysfuLwhggazmpv7JcB5Z/bFc7V5sD5rRrkJcSkigLb2 ."
+ },
+ {
+  "id": 7,
+  "use": "Wool felt in deep teal: booth upholstery; also the one teal wall",
+  "maker": "Camira",
+  "product": "Blazer, wool felt upholstery fabric, colour code CUZ4F",
+  "colour": "Bodmin",
+  "size_mm": {
+   "fabric_width_min": 1400
+  },
+  "thickness_mm": null,
+  "joint_mm": null,
+  "link": "https://www.camirafabrics.com/en/contract/fabrics/blazer",
+  "opened": "2026-12-31",
+  "hex_base": "#095854",
+  "hex_dark": "#064544",
+  "hex_light": "#0C6762",
+  "finish": "Woven and milled (felted) wool, fully matt with a short nap. My estimate: roughness 0.9-1.0, a little sheen at the rim.",
+  "pattern": "Non-directional (page). No visible weave, only fine mottled fibre.",
+  "notes": "Page: 100 % virgin wool, width 140 cm minimum, 460 g/m2 +/-5 %, at least 45,000 Martindale, 10 year guarantee. Sampled: maker's fabric scan. Not confirmed: thickness and weave size are not on the page. Other teals sampled: Hull CUZ1P #14414B (bluer, darker), Ambleside CUZ4G #385353 (greyer)."
+ },
+ {
+  "id": 8,
+  "use": "Upholstery for reception and waiting sofas, warm neutral",
+  "maker": "Camira",
+  "product": "Yoredale, wool boucle upholstery fabric, colour code UDA29",
+  "colour": "Gordale",
+  "size_mm": {
+   "fabric_width_min": 1380,
+   "knot_pitch": [
+    5.5,
+    5.0
+   ]
+  },
+  "thickness_mm": null,
+  "joint_mm": null,
+  "link": "https://www.camirafabrics.com/en/contract/fabrics/yoredale",
+  "opened": "2026-12-31",
+  "hex_base": "#BDB6A4",
+  "hex_dark": "#8D836C",
+  "hex_light": "#E8E3D4",
+  "finish": "Boucle, fully matt, soft. My estimate: roughness 0.95.",
+  "pattern": "Rows of cream loops over a tan ground thread. Pitch about 5.5 x 5.0 mm is inferred from the maker's scan (taken as A4 at 300 dpi), not stated.",
+  "notes": "Page: 95 % virgin wool, 3 % polyester, 2 % polyamide, width 138 cm minimum, 750 g/m2 +/-5 %. Sampled: maker's fabric scan, Y 0.469. Not confirmed: thickness. Alternative opened: Camira Craggan Flax, Bracken CRA03 #8C857E, width 140 cm, 630 g/m2 https://www.camirafabrics.com/en/contract/fabrics/craggan-flax ."
+ },
+ {
+  "id": 9,
+  "use": "Upholstery for conference and visitor chairs",
+  "maker": "Kvadrat",
+  "product": "Steelcut Trio 3, colour 0253",
+  "colour": "0253 (warm mid grey)",
+  "size_mm": {
+   "fabric_width": 1400
+  },
+  "thickness_mm": null,
+  "joint_mm": null,
+  "link": "https://www.kvadrat.dk/en/products/upholstery/2965-steelcut-trio-3",
+  "opened": "2026-12-31",
+  "hex_base": "#6B6861",
+  "hex_dark": "#3F403F",
+  "hex_light": "#8E897F",
+  "finish": "Worsted wool, matt with slightly raised points. My estimate: roughness 0.85-0.95.",
+  "pattern": "Weave of small raised 'pyramids or steel points' in three differently coloured yarns (page); no pattern repeat (0/0), no direction visible at room distance.",
+  "notes": "Page: 90 % worsted wool, 10 % nylon, width approx. 140 cm, 770 g per linear metre, approx. 100,000 Martindale; data sheet: semi-plain weave, no repeat. The colour is chosen on the same page (id=2965:::0253:). Sampled: maker's colour picture, Y 0.139. Not confirmed: weave size in mm and thickness are not on the page. Other colours sampled: 0246 #78746F, 0213 #A69F92, 0976 deep teal #254542."
+ },
+ {
+  "id": 10,
+  "use": "Acoustic felt wall panel: meeting rooms and quiet walls",
+  "maker": "Autex Acoustics",
+  "product": "Cube, PET felt panel 1220 x 2440, 12 or 24 mm",
+  "colour": "Parthenon",
+  "size_mm": {
+   "length": 2440,
+   "width": 1220
+  },
+  "thickness_mm": [
+   12,
+   24
+  ],
+  "joint_mm": 0,
+  "link": "https://www.autexacoustics.co.uk/product/cube/",
+  "opened": "2026-12-31",
+  "hex_base": "#AFA08E",
+  "hex_dark": "#AA9B89",
+  "hex_light": "#B4A694",
+  "finish": "Needled felt, fully matt. My estimate: roughness 0.95-1.0.",
+  "pattern": "No weave and no direction, only a fine mottled fibre surface with very low contrast.",
+  "notes": "Page: 1220 x 2440, 12 or 24 mm, 100 % PET with at least 80 % recycled content, NRC 0.45-0.80, direct fix or SpinFix, B-s1,d0 (12 mm) and B-s2,d0 (24 mm). 1220 x 2740 only in Empire, Savoye and Flatiron. Joint: maker's specification guide butt-joins the panels and recommends bevelled edges, so 0 with a small V. Sampled: maker's swatch picture; maker's own value in the colour guide PDF is #A89F8D (PMS 7529U, 'closest match only'). For ceilings of 2700 and more a joint or a plain band is needed. Other colours (maker value / swatch): Savoye #BFBFB8 / #DAD4CD, Opera swatch #CEC3B2, Flatiron #898F91, Empire #42494A, Tree House #253931."
+ },
+ {
+  "id": 11,
+  "use": "Acoustic felt ceiling baffles above desk rows and collab",
+  "maker": "Autex Acoustics",
+  "product": "Frontier Fins, style Tundra, PET felt",
+  "colour": "Savoye",
+  "size_mm": {
+   "length": 2400,
+   "height": 200,
+   "spacing": 200,
+   "length_options": [
+    2400,
+    2700
+   ],
+   "height_options": [
+    100,
+    150,
+    200,
+    300
+   ],
+   "mounting_span_max": 1200,
+   "clearance_to_walls_min": 100
+  },
+  "thickness_mm": [
+   12,
+   24
+  ],
+  "joint_mm": null,
+  "link": "https://www.autexacoustics.co.uk/product/frontier-fins/",
+  "opened": "2026-12-31",
+  "hex_base": "#DAD4CD",
+  "hex_dark": "#D5CFC8",
+  "hex_light": "#DED8D1",
+  "finish": "Needled felt, fully matt, cut edge in the same colour. My estimate: roughness 0.95-1.0.",
+  "pattern": "Straight parallel fins, no weave, fine mottled fibre. Length runs along the desk row (my suggestion).",
+  "notes": "Page: 2400 long, 12 or 24 mm, 100 % PET, NRC 0.70-1.00. Maker's specification guide PDF (opened, dated 15 Dec 26): lengths 2400 and 2700 (min. 600), heights 100/150/200/300 (custom 60-600), standard spacing equals the height, max. mounting span 1200, at least 100 mm free to walls and obstacles; 2400 x 2400 field: 24 fins of 100, 16 of 150, 12 of 200 or 8 of 300; fixing by channels, cables or cross rail; lights sit flush with the fin base and hang separately, sprinklers and detectors below the fin base. https://cdn.mediavalet.com/aunsw/autex/4FkBsrf7akC6ZzVTM6NQYw/7hfdcnhAmUeZoLQ_LtsYAg/Original/UK%20Frontier%20Fins%20Specification%20Guide.pdf My choice: 2400 x 200 at 200 spacing. Sampled: maker's swatch of the colour; darker options Parthenon #AFA08E, Empire #3E4041. Alternative opened: Knauf FELTWORKS Acoustic Baffles 2800 x 200 x 12 https://knauf.com/en-MY/p/product/feltworks-tm-acoustic-baffles-29911_0240 ."
+ },
+ {
+  "id": 12,
+  "use": "Rug with rounded corners, warm grey: collab and waiting",
+  "maker": "Kateha",
+  "product": "Celia Contract, colour 39335",
+  "colour": "Masi light grey 39335",
+  "size_mm": {
+   "length_max": 13000,
+   "width_max": 5000,
+   "pile_height": 14
+  },
+  "thickness_mm": 17,
+  "joint_mm": null,
+  "link": "https://kateha.se/kollektioner/vara-mattor/celia-contract/",
+  "opened": "2026-12-31",
+  "hex_base": "#AFB0A5",
+  "hex_dark": "#818377",
+  "hex_light": "#D6D8CC",
+  "finish": "Hand-tufted twisted worsted wool, soft and matt. My estimate: roughness 0.95-1.0.",
+  "pattern": "Dense cut pile of twisted yarn, soft low-contrast clouds, no direction; edge finished with a band.",
+  "notes": "Page: New Zealand wool, pile approx. 14 mm, total approx. 17 mm, approx. 4,200 g/m2, made to size up to 500 x 1300 cm (+/-5 %), about 4 weeks. Rounded corners are not literally stated; the page lists the rug under free shape ('Valfri form'), so they are a made-to-order shape. Sampled: maker's picture, Y 0.430. The maker's site carries injected gambling spam text in its page code; it was ignored. Other colours sampled: 39024 Masi natural #C1BBA5, 39022 Masi light brown #857E6D, 39001 Masi grey (dark grey on the sister page) #666867. Alternative opened with rounded corners stated: Roche Bobois Satori 2000 x 3000, hand-tufted, corner radius about 280 mm measured from the photo https://www.roche-bobois.com/en/product/satori-rectangular-rug-with-rounded-corners/A161320088.html ."
+ },
+ {
+  "id": 13,
+  "use": "Thin stone: reception desk top, brand wall slabs, vanity",
+  "maker": "Cosentino",
+  "product": "Dekton Pietra Kode, Avorio VK02 (sintered stone)",
+  "colour": "Avorio",
+  "size_mm": {
+   "length": 3270,
+   "width": 1470
+  },
+  "thickness_mm": [
+   8,
+   12,
+   20
+  ],
+  "joint_mm": 2,
+  "link": "https://www.cosentino.com/en-gb/colours/dekton/avorio/",
+  "opened": "2026-12-31",
+  "hex_base": "#CDC2B3",
+  "hex_dark": "#BAAE9F",
+  "hex_light": "#DDD2C4",
+  "finish": "Matte, 'solid and satin colour' (page). My estimate: roughness 0.45-0.55.",
+  "pattern": "No direction. Fine sandy grain, scattered shell fragments about 5-25 mm, few thin dark curved threads (sizes estimated from the maker's slab picture).",
+  "notes": "Page: format 327 x 147 cm in 0.8, 1.2 and 2.0 cm; the international page https://www.cosentino.com/colors/dekton/avorio/ gives the same in inches. Sampled: maker's slab picture, Y 0.547, darkest marks #9F9383. My suggestion: 12 mm on the desk top and vanity, 8 mm on the wall. Not confirmed: joint is not on the page; 2 mm is my recommendation. My calculation: one slab (1470 high) gives only one 2266 x 750 piece of the brand wall; a 3360 x 1670 slab gives two. Alternative opened with a calm travertine stripe along the length: Dekton Marmorio, up to 3360 x 1670, 4/8/12/20 mm, #CFCABD https://www.cosentino.com/en-gb/colours/dekton/marmorio/ ."
+ },
+ {
+  "id": 14,
+  "use": "Large stone-look porcelain wall and floor tiles for toilets",
+  "maker": "Florim",
+  "product": "FLORIM stone, Stone Life, 60x120 cm, Matte R10: Haze 9 mm code 778705 (floor), Shell 9 mm code 778701 (walls)",
+  "colour": "Haze (floor), Shell (walls)",
+  "size_mm": {
+   "length": 1200,
+   "width": 600,
+   "formats_6mm": [
+    [
+     1200,
+     2800
+    ],
+    [
+     1200,
+     2400
+    ],
+    [
+     1200,
+     1200
+    ],
+    [
+     600,
+     1200
+    ]
+   ],
+   "formats_9mm": [
+    [
+     600,
+     1200
+    ],
+    [
+     600,
+     600
+    ]
+   ]
+  },
+  "thickness_mm": [
+   6,
+   9
+  ],
+  "joint_mm": 2,
+  "link": "https://www.florim.com/en/products/all-collections/stone-life/haze",
+  "opened": "2026-12-31",
+  "hex_base": "#ABA59F",
+  "hex_dark": "#8F8883",
+  "hex_light": "#C8C1BC",
+  "finish": "Matte, R10 (page). My estimate: roughness 0.45-0.55.",
+  "pattern": "Warm grey clouds, whitish speckle 1-5 mm, hairline veins mostly diagonal, about one per 300-500 mm (estimated from the maker's picture). Lay 1200 vertical on walls (my suggestion).",
+  "notes": "Page: Haze in 6 mm 120x280 (778709), 120x240 (778712), 120x120 (778715), 60x120 (779272), rectified, Matte R10. 9 mm sizes and codes come from the maker's catalogue PDF (opened): Haze 60x120 (778705), 60x120 Grip (779247), 60x60 (778704); Shell 60x120 (778701), 60x120 Grip (779245), 60x60 (778698); https://florim-cdn.thron.com/api/v1/content-delivery/shares/rf8vac/contents/a9e6dc39-7f94-41ac-b8f4-54b1a0dd387a/pdf/Rivista_Stone%20Life.pdf The hex values are Haze (Y 0.379). Shell for the walls: #DBD4C6 / #C9C1B2 / #EDE7DA, page https://www.florim.com/en/products/all-collections/stone-life/shell . Not confirmed: joint is not on the page; 2 mm is my recommendation."
+ },
+ {
+  "id": 15,
+  "use": "Slim-frame office glass partition, 75 mm deep, bronze-black frame",
+  "maker": "hOyez PartitionSystems",
+  "product": "Cloison vitrée H7 Transparence (H7T), glazed partition",
+  "colour": "Dark bronze-black frame as in the maker's photo (no colour name on the page)",
+  "size_mm": {
+   "depth": 75,
+   "height": 3000
+  },
+  "thickness_mm": 75,
+  "joint_mm": null,
+  "link": "https://www.hoyez.com/solutions/cloisons-de-bureaux/cloisons-modulaires-h7/cloison-vitree-h7-transparence/",
+  "opened": "2026-12-31",
+  "hex_base": "#1E1B19",
+  "hex_dark": "#050100",
+  "hex_light": "#312E2E",
+  "finish": "Frame reads as satin powder coat (from the photo, not stated). My estimate: roughness 0.4-0.5. Glass clear with polished edges.",
+  "pattern": "Glass edge to edge over the full height, no posts between panes; only a slim head and base profile, polished vertical glass joints.",
+  "notes": "Page: 75 mm thick, 'Grande hauteur' 3000 mm and more (beyond that on request), off-centre single or double glazing, polished edges, 41-47 dB Rw; glass joints held by an anodised aluminium bead, a transparent polycarbonate bead or adhesive; matching doors. Colours are the frame, sampled in the maker's photo in a warm dim room; base and door leaf #1E150D, end post in cool light #2E3243. My suggestion for bronze-black: #2E2A26. Not on any page of the maker that I opened: visible profile height, glass thickness, width of the glass joint, colour name. My rough estimate from one photo (wall height unknown, taken as 2570-3250): base band 40-50 mm, head band 30-37 mm. The BIM object page of this system answered 403 (bot check) and was not opened."
+ },
+ {
+  "id": 16,
+  "use": "Glass door for the partition system of id 15",
+  "maker": "hOyez PartitionSystems",
+  "product": "Porte vitrée Tertial, single glass in a slim aluminium frame",
+  "colour": "Dark grey-black frame as in the maker's photo (no colour name on the page)",
+  "size_mm": {
+   "width_max": 1030,
+   "height_max": 2950,
+   "glass": 6
+  },
+  "thickness_mm": 41,
+  "joint_mm": null,
+  "link": "https://www.hoyez.com/solutions/cloisons-de-bureaux/portes/porte-vitree-tertial/",
+  "opened": "2026-12-31",
+  "hex_base": "#383E3E",
+  "hex_dark": "#292D2D",
+  "hex_light": "#445053",
+  "finish": "Aluminium frame, reads as satin powder coat. My estimate: roughness 0.4-0.5. Clear glass.",
+  "pattern": "Slim frame all round, glass held inside the frame, no middle rail; single or double leaf.",
+  "notes": "Page: 41 mm thick, max. 1030 x 2950, 6 mm single glass, pivots or hinges (anodised, lacquered or stainless), 29-35 dB Rw, recommended with H7. The drawn glass door openings (about 953-1001 x 2400) are within these limits. Colours are the frame in the maker's photo (cooler light than id 15); my suggestion: give door and partition the same bronze-black #2E2A26. Not confirmed: visible stile width and colour name. Alternatives opened: H'flush 71 Aluminium, 71 mm, flush with both faces of the H7 wall, hidden hinges, double glazing, max. 980 x 2960 https://www.hoyez.com/solutions/cloisons-de-bureaux/portes/porte-hflush-71-aluminium/ (a 1001 mm opening is then at its limit; not checked whether 980 is leaf or opening); Lineal, 40 mm, 76 mm stiles, max. 1030 x 2950 https://www.hoyez.com/solutions/cloisons-de-bureaux/portes/porte-lineal/ ."
+ },
+ {
+  "id": 17,
+  "use": "Warm white mineral plaster on walls",
+  "maker": "Clayworks",
+  "product": "Interior Smooth Finish clay plaster, colour WHI-01",
+  "colour": "WHI-01",
+  "size_mm": null,
+  "thickness_mm": 2,
+  "joint_mm": 0,
+  "link": "https://clay-works.com/collections/interior-clay-plaster/smooth/",
+  "opened": "2026-12-31",
+  "hex_base": "#D4CDC7",
+  "hex_dark": "#CBC4BE",
+  "hex_light": "#DCD6D0",
+  "finish": "'Soft sheen and subtle tonal variation' (page). My estimate: roughness 0.7-0.85.",
+  "pattern": "Seamless. Fine random trowel grain 1-3 mm (estimated from the picture), very soft clouds, no direction.",
+  "notes": "Data sheet (opened): top coat 2 mm nominal in two coats of 1 mm, 25 kg bag = 10 m2, class A1, NRC 0.10, light reflectance 37.5 to 60.5 depending on colour (White is the 60.5); not for wet areas or floors. https://clay-works.com/wp-content/uploads/2026/02/Clayworks-Interior-Smooth-Finish-Data-Sheet-v2.pdf ; colours https://clay-works.com/collections/colours/ . size_mm is null because it is a seamless coat. Sampled: maker's colour picture, Y 0.62, which agrees with the stated 60.5 %. It is darker than a white paint, so use it where the plaster should show (lift lobby) and paint elsewhere. Alternatives opened, brighter paint: KEIM Innopro silicate paint, 'warm and pleasant white tone', dull matt, https://www.keim.com/en-de/products/interior-paints/innopro/ (no reflectance or hex given); Sherwin-Williams SW 7008 Alabaster, maker's HEX #EDEAE0, LRV 82 https://www.sherwin-williams.com/sherwinwilliams/SW7008-alabaster ; Asian Paints (India) Retro White L179 #EFE8DD https://www.asianpaints.com/colour-catalogue/off-white-wall-colours/retro-white.html (no LRV on the page). My suggestion for brightness order: ceiling 0.82-0.88, painted wall about 0.82, clay plaster 0.60, floor 0.50-0.55."
+ },
+ {
+  "id": 18,
+  "use": "Jointless perforated gypsum acoustic ceiling",
+  "maker": "Knauf",
+  "product": "Cleaneo Tape Board 8/18 R 12,5 (perforated gypsum board), white fleece 00851991",
+  "colour": "Painted white on site; swatch of Asian Paints Absolute White L161 used",
+  "size_mm": {
+   "length": 1998,
+   "width": 1188,
+   "hole_diameter": 8,
+   "hole_pitch": 18
+  },
+  "thickness_mm": 12.5,
+  "joint_mm": 0,
+  "link": "https://knauf.com/de-AT/p/produkt/cleaneo-tape-board-8-18-r-12-5-29914_0070",
+  "opened": "2026-12-31",
+  "hex_base": "#F3F2EC",
+  "hex_dark": "#EAE9E3",
+  "hex_light": "#F8F7F2",
+  "finish": "Matt ceiling paint. My estimate: roughness 0.9-0.95.",
+  "pattern": "Regular grid of round 8 mm holes at 18 mm pitch, running on across the board joints; joints invisible ('Fugenlose Optik').",
+  "notes": "Page: 1188 x 1998 x 12.5, straight round perforation 8/18 R, about 8.1 kg/m2, A2-s1,d0, black fleece 00851985 or white fleece 00851991. My calculation: 1188 = 66 x 18 and 1998 = 111 x 18, so the grid closes at the joints; open area about 15.5 %. This is a visible 8 mm perforation, NOT micro-perforation: whoever names this product must show the holes. Base hex is the paint swatch (https://www.asianpaints.com/colour-catalogue/off-white-wall-colours/absolute-white.html); dark and light are my estimate. If the ceiling is modelled plain and smooth, name instead (opened): Rockfon Mono Acoustic Direct, seamless render on stone wool panels 1200 x 1200 or 1200 x 1800 x 40, light reflectance 94.5 % in White, NRC 0.95 https://source.thenbs.com/en/gb/product/rockfon-mono-acoustic-direct/cW52LgoRDc5Spbh6CCrNgR/5s14EYSEHukjVRsdekdLcF (stone wool, not gypsum)."
+ },
+ {
+  "id": 19,
+  "use": "Desk inlay, leather",
+  "maker": "Sørensen Leather",
+  "product": "DUNES aniline leather, colour 21001",
+  "colour": "Dark Brown 21001",
+  "size_mm": {
+   "hide_area_m2_min": 4.5,
+   "hide_area_m2_max": 5.5
+  },
+  "thickness_mm": [
+   1.1,
+   1.3
+  ],
+  "joint_mm": null,
+  "link": "https://sorensenleather.com/collections-2/dunes/",
+  "opened": "2026-12-31",
+  "hex_base": "#3B3129",
+  "hex_dark": "#392E27",
+  "hex_light": "#3D332B",
+  "finish": "'Elegant, matt surface with a somewhat velvety look and feel' (maker). My estimate: roughness 0.7-0.85.",
+  "pattern": "Calm natural leather, no visible direction, colour varies a little within and between hides.",
+  "notes": "Data sheet (opened): thickness 1.1-1.3 mm, hides 4.5-5.5 m2 (size_mm holds the hide area in m2, there is no fixed module) https://sorensenleather.com/wp-content/uploads/2026/09/Technical-report_DUNES.pdf . Sampled: maker's colour picture, Y 0.033. Lighter option: Stone 21010 #786E64. Maker's care note: never use soap or water, so it is delicate for a daily work desk. Alternatives opened, leather-look vinyl: skai Toledo EN choco F6470009, 1.3 mm, 1400 wide, #513C39 https://www.skai.com/en/interior/product/details/skai-toledo-en-choco/ ; skai Palma NF torf F6411197, 1.2 mm, 1370 wide, #7C5B3E https://www.skai.com/en/interior/product/details/skai-palma-nf-torf/ ."
+ },
+ {
+  "id": 20,
+  "use": "Flush veneered timber door set (cabins, meeting rooms, service rooms)",
+  "maker": "Optima (UK)",
+  "product": "44 mm Thick Timber Door in Microflush Frame",
+  "colour": "Veneer to order; the maker's photo shows a dark brown leaf in a dark frame",
+  "size_mm": {
+   "leaf_width": 926,
+   "height_max": 3000,
+   "frame_width_min": 986,
+   "frame_width_max": 1006
+  },
+  "thickness_mm": 44,
+  "joint_mm": null,
+  "link": "https://source.thenbs.com/en/gb/product/44-mm-thick-timber-door-in-microflush-frame-wood-doorsets/5NF41qUjTD3jb4VvEKUQv1/nKHgrV8gVhj3Mj8gTWGeyS",
+  "opened": "2026-12-31",
+  "hex_base": "#56494B",
+  "hex_dark": "#413738",
+  "hex_light": "#695A5D",
+  "finish": "Veneered or spray-lacquered leaf (page). My estimate: roughness 0.4-0.55; frame satin.",
+  "pattern": "Plain flush leaf, square edges, grain vertical (seen in the photo), slim non-rebated aluminium frame.",
+  "notes": "Page: solid chipboard core, leaf 926 wide, 44 mm, overall frame width 986-1006, up to 3000 high, aluminium Microflush frame anodised or powder-coated in RAL colours, 31 dB Rw, ten year warranty. Sampled: maker's photo in cool light, Y 0.073. My suggestion: use the veneer colour of id 2 and frame #2E2A26. Not stated: veneer species and colour, frame depth and visible width, gap, fire rating. Alternatives opened: 54 mm rebated version, 33 dB https://source.thenbs.com/en/gb/product/54-mm-thick-timber-door-in-microflush-frame-wood-doorsets/aiEdgp5qguDyRQhXP9KNHj/rA9dtmreoCZpHoaDNvnSLP ; fire door leaf: Todd Doors Flush Oak FD30, 44 mm, max. 926 x 2250, American white oak veneer https://www.todd-doors.co.uk/wmfcoak-l-bespoke-size-44mm ."
+ },
+ {
+  "id": 21,
+  "use": "Roller blind fabric for the office windows",
+  "maker": "Mermet",
+  "product": "M-Screen 3, colour 00020004",
+  "colour": "White Linen 00020004",
+  "size_mm": {
+   "width_options": [
+    2000,
+    2500,
+    3200
+   ],
+   "roll_length": 33000
+  },
+  "thickness_mm": 0.4,
+  "joint_mm": null,
+  "link": "https://www.mermet.eu.com/en/interior/essentials/m-screen-3?sku=NMS03.00020004.A",
+  "opened": "2026-12-31",
+  "hex_base": "#E0D9C7",
+  "hex_dark": "#C9C2B0",
+  "hex_light": "#F9F2E0",
+  "finish": "PVC-coated glass fibre screen, matt to slightly satin, translucent. My estimate: roughness 0.6-0.8.",
+  "pattern": "Fine basket weave 'Natte 1x2', white warp over beige weft, tiny openings (3 %). Weave is finer than one pixel at room distance: use a flat colour plus transmission.",
+  "notes": "Page: 36 % glass fibre, 64 % PVC, 415 g/m2, 0.4 mm +/-5 %, openness 3 %, solar reflectance 60.2 %, solar transmittance 17.4 %, visible transmittance 0.146 (0.027 direct, 0.119 diffuse), fire M1/B1. Sampled: maker's fabric picture, Y 0.699. My calculation: use transmission about 0.15, mostly diffuse, in the bake. PVC-free alternative opened: Mermet Screen Nature, Linen 00040004, widths 1800 and 2400, 0.23 mm, 4 %, A2-s1,d0 https://www.mermet.eu.com/en/interior/evolution/screen-nature?sku=SNA04.00040004.A ."
+ },
+ {
+  "id": 22,
+  "use": "Carpet tiles in desk zones, second of two close greys (the lighter one); belongs to id 5, surface no. 5 of the task",
+  "maker": "Interface",
+  "product": "Ice Breaker carpet tile 50 x 50 cm, colour no. 4282004",
+  "colour": "Chalk",
+  "size_mm": {
+   "length": 500,
+   "width": 500,
+   "pile_height": 3.7,
+   "row_pitch": 2.1
+  },
+  "thickness_mm": 6.6,
+  "joint_mm": 0,
+  "link": "https://shop.interface.com/GB/en-GB/carpet-tile/ice-breaker/4282001999K10100.html",
+  "opened": "2026-12-31",
+  "hex_base": "#898B8D",
+  "hex_dark": "#3F3F43",
+  "hex_light": "#B9BBBD",
+  "finish": "Tufted structured loop pile, fully matt. My estimate: roughness 0.9-1.0.",
+  "pattern": "Same construction as id 5; the figure is livelier (light and dark stone-like patches), slightly cool.",
+  "notes": "Page: same data as id 5 (50 x 50 cm, 6.6 mm total, pile 3.7 mm). Sampled: maker's tile picture, Y 0.256, L* 57.8. Pair with id 5, dE76 6.6. Not confirmed: joint is not stated; 0 is my assumption. My suggestion: keep each colour in fields along the desk rows, not as a checkerboard."
+ }
+]

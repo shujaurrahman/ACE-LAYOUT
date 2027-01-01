@@ -1,0 +1,26 @@
+You are a strict judge of interior photography and architectural visualisation (picture editor of a design magazine). In this folder are pairs of pictures, pair_01_A.jpg and pair_01_B.jpg, pair_02_A.jpg and pair_02_B.jpg and so on, all 1600 x 900. Both pictures of a pair show a similar kind of room from a similar kind of view, but not the same room. Some pictures may be photographs, some may be computer pictures, and you are not told which. Judge only what you see. Look at nothing outside this folder, do not search for the origin of a picture, and do not read file dates, file sizes or metadata to guess.
+
+How to look: open every picture in full, one after the other. Then cut out and enlarge the places that matter (floor joints, chair legs on the floor, glass edges, ceiling lines, fabric, window areas) before you score. You may write enlarged cut-outs only to a new folder made with mktemp -d.
+
+Ignore people and ignore lettering and signs: a picture gets neither better nor worse through them. Judge the finished room as if it stood in the magazine.
+
+Score every single picture from 0 to 10, steps of 0.5 allowed, 10 = a flawless magazine photograph, 8 = very good professional picture, 6 = good but clearly flawed, 4 = weak, 2 = poor:
+  light      how believable and beautiful the light is: direction, falloff, contrast, colour temperatures, exposure, windows
+  materials  stone, wood, textile, metal, plaster: true structure, true scale, no repeat, right shine
+  furniture  quality, detail and proportion of the furniture and how it stands in the room
+  design     level of the interior design: composition of the room, restraint, details, how expensive it feels
+  edges      edges and contact: bevels, joints, skirting, contact shadows, nothing floats, no jagged or broken lines
+  glass      glass and reflections: windows, partitions, mirrors, shine on floors and tables
+  life       signs of life: small things, plants, traces of use, without clutter
+  real       does not look computer-made: 10 = certainly a photograph, 0 = certainly a cheap computer picture
+
+Score each picture on its own merit first. Use the whole scale, and do not give both pictures of a pair the same number out of politeness.
+
+List every mistake you find in each picture with its place (pixel position x,y and what stands there), the worst first, short and concrete, so that somebody could repair it. Say for each pair which picture you take for the computer-made one (A, B, both or none) and name what gave it away.
+
+Your final message is one JSON object and nothing else (no introduction, no code fence):
+{"pairs":[{"pair":1,
+  "A":{"scores":{"light":0,"materials":0,"furniture":0,"design":0,"edges":0,"glass":0,"life":0,"real":0},"mistakes":["x,y: what is wrong","..."]},
+  "B":{"scores":{"light":0,"materials":0,"furniture":0,"design":0,"edges":0,"glass":0,"life":0,"real":0},"mistakes":["..."]},
+  "computer_made":"A|B|both|none","gave_it_away":"..."}],
+ "general":"what the weaker pictures have in common, and the five changes that would help them most"}

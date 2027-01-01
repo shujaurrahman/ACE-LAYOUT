@@ -1,0 +1,589 @@
+{
+ "color": {
+  "assets/art/art_4.jpg": {
+   "file": "tex/art_4.avif",
+   "w": 1536,
+   "h": 1096,
+   "bytes": 248268,
+   "mark": "beda5970980a"
+  },
+  "assets/textures/oak_smoked/color_veneer.jpg": {
+   "file": "tex/oak_smoked_color_veneer.avif",
+   "w": 2048,
+   "h": 1024,
+   "bytes": 124600,
+   "mark": "e6e7f1ce3f77"
+  },
+  "assets/textures/wool_fabric/color.jpg": {
+   "file": "tex/wool_fabric_color.avif",
+   "w": 1000,
+   "h": 1024,
+   "bytes": 237254,
+   "mark": "a1392e697e15"
+  },
+  "assets/textures/leather/color.jpg": {
+   "file": "tex/leather_color.avif",
+   "w": 1024,
+   "h": 1024,
+   "bytes": 674,
+   "mark": "f3757a7deb0d"
+  },
+  "assets/textures/oak_light/color_veneer.jpg": {
+   "file": "tex/oak_light_color_veneer.avif",
+   "w": 2048,
+   "h": 1024,
+   "bytes": 172585,
+   "mark": "aff117ba14a4"
+  },
+  "assets/textures/felt/color.jpg": {
+   "file": "tex/felt_color.avif",
+   "w": 1024,
+   "h": 1024,
+   "bytes": 77103,
+   "mark": "6cabe22aef8a"
+  },
+  "assets/art/screen_desk.jpg": {
+   "file": "tex/art_screen_desk.avif",
+   "w": 1024,
+   "h": 576,
+   "bytes": 5627,
+   "mark": "12b5c28a199d"
+  },
+  "assets/textures/stone_slab_b/color.jpg": {
+   "file": "tex/stone_slab_b_color.avif",
+   "w": 1536,
+   "h": 1536,
+   "bytes": 87528,
+   "mark": "81c0f7662611"
+  },
+  "assets/art/art_2.jpg": {
+   "file": "tex/art_2.avif",
+   "w": 1536,
+   "h": 1536,
+   "bytes": 43568,
+   "mark": "be95a772f873"
+  },
+  "assets/art/art_3.jpg": {
+   "file": "tex/art_3.avif",
+   "w": 1152,
+   "h": 1536,
+   "bytes": 128847,
+   "mark": "d03de761f046"
+  },
+  "assets/props/bowl_wood/textures/wooden_bowl_02_diff_2k.jpg": {
+   "file": "tex/bowl_wood_wooden_bowl_02_diff.avif",
+   "w": 768,
+   "h": 768,
+   "bytes": 62813,
+   "mark": "7c1574bf0e30"
+  },
+  "assets/props/vase_bottle/textures/ceramic_vase_01_diff_2k.jpg": {
+   "file": "tex/vase_bottle_ceramic_vase_01_diff.avif",
+   "w": 768,
+   "h": 768,
+   "bytes": 1728,
+   "mark": "78b34b847a31"
+  },
+  "assets/art/screen_laptop.jpg": {
+   "file": "tex/art_screen_laptop.avif",
+   "w": 1024,
+   "h": 576,
+   "bytes": 7217,
+   "mark": "a7fee7d65855"
+  },
+  "assets/props/jug_handle/textures/ceramic_vase_04_diff_2k.jpg": {
+   "file": "tex/jug_handle_ceramic_vase_04_diff.avif",
+   "w": 768,
+   "h": 768,
+   "bytes": 22836,
+   "mark": "21de7d3ea5c0"
+  },
+  "assets/textures/stone_slab/color_vein.jpg": {
+   "file": "tex/stone_slab_color_vein.avif",
+   "w": 2048,
+   "h": 1368,
+   "bytes": 268052,
+   "mark": "85caa1fd9f8b"
+  },
+  "assets/textures/limestone/color_slabs.jpg": {
+   "file": "tex/limestone_color_slabs.avif",
+   "w": 2048,
+   "h": 2048,
+   "bytes": 461382,
+   "mark": "817b73fbaa5d"
+  },
+  "assets/props/vase_shoulder/textures/ceramic_vase_02_diff_2k.jpg": {
+   "file": "tex/vase_shoulder_ceramic_vase_02_diff.avif",
+   "w": 768,
+   "h": 768,
+   "bytes": 23938,
+   "mark": "e473cba5e19b"
+  },
+  "assets/plants/fern_low/textures/fern_02_diff_2k_rgba.png": {
+   "file": "tex/fern_low_fern_02_diff.avif",
+   "w": 1024,
+   "h": 1024,
+   "bytes": 78917,
+   "mark": "2ea6ada0cb37"
+  },
+  "assets/art/art_1.jpg": {
+   "file": "tex/art_1.avif",
+   "w": 2048,
+   "h": 1184,
+   "bytes": 105768,
+   "mark": "d3b61c12faca"
+  },
+  "assets/textures/boucle_b/color.jpg": {
+   "file": "tex/boucle_b_color.avif",
+   "w": 1024,
+   "h": 1024,
+   "bytes": 248715,
+   "mark": "2cb7a11b8c78"
+  },
+  "assets/textures/plaster/color.jpg": {
+   "file": "tex/plaster_color.avif",
+   "w": 1024,
+   "h": 1024,
+   "bytes": 895,
+   "mark": "bda5417f868f"
+  },
+  "assets/plants/haworthia_desk/textures/potted_plant_04_diff_2k.jpg": {
+   "file": "tex/haworthia_desk_potted_plant_04_diff.avif",
+   "w": 1024,
+   "h": 1024,
+   "bytes": 107304,
+   "mark": "8d991fe7f7c5"
+  },
+  "assets/props/tray_board/textures/wooden_cutting_board_diff_2k.jpg": {
+   "file": "tex/tray_board_wooden_cutting_board_diff.avif",
+   "w": 768,
+   "h": 768,
+   "bytes": 51967,
+   "mark": "9aa4bf35bf47"
+  },
+  "assets/textures/oak_light_b/color_veneer.jpg": {
+   "file": "tex/oak_light_b_color_veneer.avif",
+   "w": 2048,
+   "h": 1024,
+   "bytes": 172879,
+   "mark": "04a8b718f649"
+  },
+  "assets/textures/ceiling_tile/color.jpg": {
+   "file": "tex/ceiling_tile_color.avif",
+   "w": 1024,
+   "h": 1024,
+   "bytes": 5112,
+   "mark": "d52191cf7834"
+  },
+  "assets/textures/fabric_teal/color.jpg": {
+   "file": "tex/fabric_teal_color.avif",
+   "w": 1024,
+   "h": 1000,
+   "bytes": 117711,
+   "mark": "be7007bcee98"
+  },
+  "assets/textures/felt/color_teal.jpg": {
+   "file": "tex/felt_color_teal.avif",
+   "w": 1024,
+   "h": 1024,
+   "bytes": 14795,
+   "mark": "5e167b6f502b"
+  },
+  "assets/art/screen_wall.jpg": {
+   "file": "tex/art_screen_wall.avif",
+   "w": 1024,
+   "h": 576,
+   "bytes": 7519,
+   "mark": "63a2a1bcf466"
+  },
+  "assets/textures/wool_fabric_b/color.jpg": {
+   "file": "tex/wool_fabric_b_color.avif",
+   "w": 1024,
+   "h": 1024,
+   "bytes": 195937,
+   "mark": "1b56cb2701ee"
+  },
+  "assets/textures/stone_tile/color.jpg": {
+   "file": "tex/stone_tile_color.avif",
+   "w": 1536,
+   "h": 1536,
+   "bytes": 27437,
+   "mark": "51a0b7d60bd9"
+  },
+  "assets/textures/plaster_b/color.jpg": {
+   "file": "tex/plaster_b_color.avif",
+   "w": 1024,
+   "h": 1024,
+   "bytes": 1222,
+   "mark": "a5e84991d4a5"
+  },
+  "assets/textures/rug/color.jpg": {
+   "file": "tex/rug_color.avif",
+   "w": 1536,
+   "h": 1536,
+   "bytes": 187523,
+   "mark": "d6639bf577bb"
+  },
+  "assets/textures/terrazzo/color.jpg": {
+   "file": "tex/terrazzo_color.avif",
+   "w": 1024,
+   "h": 1024,
+   "bytes": 123122,
+   "mark": "ac4ed2e7b92d"
+  },
+  "assets/textures/carpet_a/color_loop.jpg": {
+   "file": "tex/carpet_a_color_loop.avif",
+   "w": 1024,
+   "h": 1024,
+   "bytes": 286502,
+   "mark": "d73bc3e3b493"
+  },
+  "assets/textures/limestone/color_slabs_entry.jpg": {
+   "file": "tex/limestone_color_slabs_entry.avif",
+   "w": 2048,
+   "h": 2048,
+   "bytes": 462928,
+   "mark": "7bc32157cb38"
+  },
+  "assets/textures/rug_b/color.jpg": {
+   "file": "tex/rug_b_color.avif",
+   "w": 1024,
+   "h": 1024,
+   "bytes": 470537,
+   "mark": "b15cce29d31a"
+  },
+  "assets/plants/anthurium_low/textures/anthurium_botany_01_diff_2k_rgba.png": {
+   "file": "tex/anthurium_low_anthurium_botany_01_diff.avif",
+   "w": 1024,
+   "h": 1024,
+   "bytes": 70790,
+   "mark": "fbe93a751b35"
+  },
+  "assets/plants/pachira_tall/textures/pachira_aquatica_01_bark_diff_2k.jpg": {
+   "file": "tex/pachira_tall_pachira_aquatica_01_bark_diff.avif",
+   "w": 1024,
+   "h": 1024,
+   "bytes": 94878,
+   "mark": "07a06d007a2e"
+  },
+  "assets/plants/pachira_tall/textures/pachira_aquatica_01_leaves_diff_2k_rgba.png": {
+   "file": "tex/pachira_tall_pachira_aquatica_01_leaves_diff.avif",
+   "w": 1536,
+   "h": 1536,
+   "bytes": 127271,
+   "mark": "2c5ccfcdc836"
+  },
+  "assets/plants/calathea_low/textures/calathea_orbifolia_01_diff_2k_rgba.png": {
+   "file": "tex/calathea_low_calathea_orbifolia_01_diff.avif",
+   "w": 1536,
+   "h": 1536,
+   "bytes": 109240,
+   "mark": "66f40f5e3621"
+  },
+  "assets/plants/syngonium_medium/textures/potted_plant_02_leaves_diff_2k_rgba.png": {
+   "file": "tex/syngonium_medium_potted_plant_02_leaves_diff.avif",
+   "w": 1024,
+   "h": 1024,
+   "bytes": 167500,
+   "mark": "7494dc344302"
+  }
+ },
+ "nr": {
+  "assets/art/art_4_normal.jpg|": {
+   "file": "tex/art_4_normalx_nr.avif",
+   "w": 1536,
+   "h": 1096,
+   "bytes": 229045,
+   "mark": "944d448086c7"
+  },
+  "assets/textures/oak_smoked/normal_veneer.jpg|assets/textures/oak_smoked/rough_veneer.jpg": {
+   "file": "tex/oak_smoked_normal_veneer_nr.avif",
+   "w": 2048,
+   "h": 1024,
+   "bytes": 171426,
+   "mark": "8323355ba388"
+  },
+  "assets/textures/brushed_metal/normal_hair_fine.jpg|assets/textures/brushed_metal/rough_hair_fine.jpg": {
+   "file": "tex/brushed_metal_normal_hair_fine_nr.avif",
+   "w": 512,
+   "h": 1024,
+   "bytes": 15285,
+   "mark": "2d091b1624e6"
+  },
+  "assets/textures/wool_fabric/normal.jpg|assets/textures/wool_fabric/rough.jpg": {
+   "file": "tex/wool_fabric_normal_nr.avif",
+   "w": 1000,
+   "h": 1024,
+   "bytes": 397871,
+   "mark": "c005535ae287"
+  },
+  "assets/textures/leather/normal.jpg|assets/textures/leather/rough.jpg": {
+   "file": "tex/leather_normal_nr.avif",
+   "w": 1024,
+   "h": 1024,
+   "bytes": 373512,
+   "mark": "b191a9004c85"
+  },
+  "assets/textures/oak_light/normal_veneer.jpg|assets/textures/oak_light/rough_veneer.jpg": {
+   "file": "tex/oak_light_normal_veneer_nr.avif",
+   "w": 2048,
+   "h": 1024,
+   "bytes": 110915,
+   "mark": "5f2da8e9dff1"
+  },
+  "assets/textures/felt/normal.jpg|assets/textures/felt/rough.jpg": {
+   "file": "tex/felt_normal_nr.avif",
+   "w": 1024,
+   "h": 1024,
+   "bytes": 723638,
+   "mark": "f37a107b7c2b"
+  },
+  "assets/textures/stone_slab_b/normal.jpg|assets/textures/stone_slab_b/rough.jpg": {
+   "file": "tex/stone_slab_b_normal_nr.avif",
+   "w": 1536,
+   "h": 1536,
+   "bytes": 364291,
+   "mark": "096319c42395"
+  },
+  "assets/art/art_2_normal.jpg|": {
+   "file": "tex/art_2_normalx_nr.avif",
+   "w": 1536,
+   "h": 1536,
+   "bytes": 37475,
+   "mark": "b655a4284175"
+  },
+  "assets/art/art_3_normal.jpg|": {
+   "file": "tex/art_3_normalx_nr.avif",
+   "w": 1152,
+   "h": 1536,
+   "bytes": 135747,
+   "mark": "efd658c4f742"
+  },
+  "assets/props/bowl_wood/textures/wooden_bowl_02_nor_gl_2k.jpg|assets/props/bowl_wood/textures/wooden_bowl_02_arm_2k.jpg": {
+   "file": "tex/bowl_wood_wooden_bowl_02_nor_gl_nr.avif",
+   "w": 768,
+   "h": 768,
+   "bytes": 215172,
+   "mark": "38587d880a89"
+  },
+  "assets/props/vase_bottle/textures/ceramic_vase_01_nor_gl_2k.jpg|assets/props/vase_bottle/textures/ceramic_vase_01_arm_2k.jpg": {
+   "file": "tex/vase_bottle_ceramic_vase_01_nor_gl_nr.avif",
+   "w": 768,
+   "h": 768,
+   "bytes": 12069,
+   "mark": "af55a381772e"
+  },
+  "assets/props/jug_handle/textures/ceramic_vase_04_nor_gl_2k.jpg|assets/props/jug_handle/textures/ceramic_vase_04_rough_2k.jpg": {
+   "file": "tex/jug_handle_ceramic_vase_04_nor_gl_nr.avif",
+   "w": 768,
+   "h": 768,
+   "bytes": 73147,
+   "mark": "2650ec7d1d94"
+  },
+  "assets/textures/stone_slab/normal_vein.jpg|assets/textures/stone_slab/rough_vein.jpg": {
+   "file": "tex/stone_slab_normal_vein_nr.avif",
+   "w": 2048,
+   "h": 1368,
+   "bytes": 19537,
+   "mark": "7327789aeca6"
+  },
+  "assets/textures/limestone/normal_slabs.jpg|assets/textures/limestone/rough_slabs.jpg": {
+   "file": "tex/limestone_normal_slabs_nr.avif",
+   "w": 2048,
+   "h": 2048,
+   "bytes": 50126,
+   "mark": "65971ca314f4"
+  },
+  "assets/props/vase_shoulder/textures/ceramic_vase_02_nor_gl_2k.jpg|assets/props/vase_shoulder/textures/ceramic_vase_02_rough_2k.jpg": {
+   "file": "tex/vase_shoulder_ceramic_vase_02_nor_gl_nr.avif",
+   "w": 768,
+   "h": 768,
+   "bytes": 134597,
+   "mark": "048f999b07ed"
+  },
+  "assets/plants/fern_low/textures/fern_02_nor_gl_2k.jpg|assets/plants/fern_low/textures/fern_02_arm_2k.jpg": {
+   "file": "tex/fern_low_fern_02_nor_gl_nr.avif",
+   "w": 1024,
+   "h": 1024,
+   "bytes": 114454,
+   "mark": "6712dd433f3e"
+  },
+  "assets/art/art_1_normal.jpg|": {
+   "file": "tex/art_1_normalx_nr.avif",
+   "w": 2048,
+   "h": 1184,
+   "bytes": 437362,
+   "mark": "7d4b4cee51e3"
+  },
+  "assets/textures/boucle_b/normal.jpg|assets/textures/boucle_b/rough.jpg": {
+   "file": "tex/boucle_b_normal_nr.avif",
+   "w": 1024,
+   "h": 1024,
+   "bytes": 814150,
+   "mark": "46d0ab30ddb5"
+  },
+  "assets/textures/plaster/normal.jpg|assets/textures/plaster/rough.jpg": {
+   "file": "tex/plaster_normal_nr.avif",
+   "w": 1024,
+   "h": 1024,
+   "bytes": 259710,
+   "mark": "186a7cb3a153"
+  },
+  "assets/plants/haworthia_desk/textures/potted_plant_04_nor_gl_2k.jpg|assets/plants/haworthia_desk/textures/potted_plant_04_arm_2k.jpg": {
+   "file": "tex/haworthia_desk_potted_plant_04_nor_gl_nr.avif",
+   "w": 1024,
+   "h": 1024,
+   "bytes": 322423,
+   "mark": "18785f48534a"
+  },
+  "assets/props/tray_board/textures/wooden_cutting_board_nor_gl_2k.jpg|assets/props/tray_board/textures/wooden_cutting_board_arm_2k.jpg": {
+   "file": "tex/tray_board_wooden_cutting_board_nor_gl_nr.avif",
+   "w": 768,
+   "h": 768,
+   "bytes": 75383,
+   "mark": "1ec7e9a001ec"
+  },
+  "assets/textures/oak_light_b/normal_veneer.jpg|assets/textures/oak_light_b/rough_veneer.jpg": {
+   "file": "tex/oak_light_b_normal_veneer_nr.avif",
+   "w": 2048,
+   "h": 1024,
+   "bytes": 144339,
+   "mark": "fd059e15bc3a"
+  },
+  "assets/textures/ceiling_tile/normal.jpg|assets/textures/ceiling_tile/rough.jpg": {
+   "file": "tex/ceiling_tile_normal_nr.avif",
+   "w": 1024,
+   "h": 1024,
+   "bytes": 473989,
+   "mark": "bea507efbcb0"
+  },
+  "assets/textures/fabric_teal/normal.jpg|assets/textures/fabric_teal/rough.jpg": {
+   "file": "tex/fabric_teal_normal_nr.avif",
+   "w": 1024,
+   "h": 1000,
+   "bytes": 427012,
+   "mark": "caf5f8b9da8b"
+  },
+  "assets/textures/wool_fabric_b/normal.jpg|assets/textures/wool_fabric_b/rough.jpg": {
+   "file": "tex/wool_fabric_b_normal_nr.avif",
+   "w": 1024,
+   "h": 1024,
+   "bytes": 545037,
+   "mark": "2749d7303a5d"
+  },
+  "assets/textures/stone_tile/normal.jpg|assets/textures/stone_tile/rough.jpg": {
+   "file": "tex/stone_tile_normal_nr.avif",
+   "w": 1536,
+   "h": 1536,
+   "bytes": 20753,
+   "mark": "1da91cfbc483"
+  },
+  "assets/textures/plaster_b/normal.jpg|assets/textures/plaster_b/rough.jpg": {
+   "file": "tex/plaster_b_normal_nr.avif",
+   "w": 1024,
+   "h": 1024,
+   "bytes": 248220,
+   "mark": "dcb08c23f7a4"
+  },
+  "assets/textures/rug/normal.jpg|assets/textures/rug/rough.jpg": {
+   "file": "tex/rug_normal_nr.avif",
+   "w": 1536,
+   "h": 1536,
+   "bytes": 1248467,
+   "mark": "e32cb42ce0f7"
+  },
+  "assets/textures/terrazzo/normal.jpg|assets/textures/terrazzo/rough.jpg": {
+   "file": "tex/terrazzo_normal_nr.avif",
+   "w": 1024,
+   "h": 1024,
+   "bytes": 15228,
+   "mark": "eeb34ca3a92f"
+  },
+  "assets/textures/carpet_a/normal_loop.jpg|": {
+   "file": "tex/carpet_a_normal_loopx_nr.avif",
+   "w": 1024,
+   "h": 1024,
+   "bytes": 544421,
+   "mark": "47e5f39c3f20"
+  },
+  "assets/textures/limestone/normal_slabs_entry.jpg|assets/textures/limestone/rough_slabs_entry.jpg": {
+   "file": "tex/limestone_normal_slabs_entry_nr.avif",
+   "w": 2048,
+   "h": 2048,
+   "bytes": 50158,
+   "mark": "9d07683d2e48"
+  },
+  "assets/textures/rug_b/normal.jpg|assets/textures/rug_b/rough.jpg": {
+   "file": "tex/rug_b_normal_nr.avif",
+   "w": 1024,
+   "h": 1024,
+   "bytes": 906242,
+   "mark": "a13b36a05474"
+  },
+  "assets/plants/anthurium_low/textures/anthurium_botany_01_nor_gl_2k.jpg|assets/plants/anthurium_low/textures/anthurium_botany_01_arm_2k.jpg": {
+   "file": "tex/anthurium_low_anthurium_botany_01_nor_gl_nr.avif",
+   "w": 1024,
+   "h": 1024,
+   "bytes": 95776,
+   "mark": "7d5b73ab4947"
+  },
+  "assets/plants/pachira_tall/textures/pachira_aquatica_01_bark_nor_gl_2k.jpg|assets/plants/pachira_tall/textures/pachira_aquatica_01_bark_arm_2k.jpg": {
+   "file": "tex/pachira_tall_pachira_aquatica_01_bark_nor_gl_nr.avif",
+   "w": 1024,
+   "h": 1024,
+   "bytes": 218632,
+   "mark": "6a664f1514df"
+  },
+  "assets/plants/pachira_tall/textures/pachira_aquatica_01_leaves_nor_gl_2k.jpg|assets/plants/pachira_tall/textures/pachira_aquatica_01_leaves_arm_2k.jpg": {
+   "file": "tex/pachira_tall_pachira_aquatica_01_leaves_nor_gl_nr.avif",
+   "w": 1536,
+   "h": 1536,
+   "bytes": 185954,
+   "mark": "dc9b5739b0f9"
+  },
+  "assets/plants/calathea_low/textures/calathea_orbifolia_01_nor_gl_2k.jpg|assets/plants/calathea_low/textures/calathea_orbifolia_01_arm_2k.jpg": {
+   "file": "tex/calathea_low_calathea_orbifolia_01_nor_gl_nr.avif",
+   "w": 1536,
+   "h": 1536,
+   "bytes": 214696,
+   "mark": "9a4b4fe9e258"
+  },
+  "assets/plants/pachira_tall/textures/pachira_aquatica_01_bark_nor_gl_2k.jpg|": {
+   "file": "tex/pachira_tall_pachira_aquatica_01_bark_nor_glx_nr.avif",
+   "w": 1024,
+   "h": 1024,
+   "bytes": 196672,
+   "mark": "b05223454da5"
+  },
+  "assets/plants/syngonium_medium/textures/potted_plant_02_leaves_nor_gl_2k.jpg|assets/plants/syngonium_medium/textures/potted_plant_02_leaves_rough_2k.jpg": {
+   "file": "tex/syngonium_medium_potted_plant_02_leaves_nor_gl_nr.avif",
+   "w": 1024,
+   "h": 1024,
+   "bytes": 111758,
+   "mark": "c28119af725a"
+  },
+  "assets/textures/mesh_fabric/normal_knit.jpg|": {
+   "file": "tex/mesh_fabric_normal_knitx_nr.avif",
+   "w": 256,
+   "h": 256,
+   "bytes": 19689,
+   "mark": "14d30603c20f"
+  }
+ },
+ "cover": {
+  "assets/art/glass_band_alpha.png": {
+   "file": "tex/art_glass_band_alpha_cover.webp",
+   "w": 256,
+   "h": 2048,
+   "bytes": 532,
+   "mark": "c2da9fcded5f"
+  },
+  "assets/textures/mesh_fabric/opacity_knit.png": {
+   "file": "tex/mesh_fabric_opacity_knit_cover.webp",
+   "w": 256,
+   "h": 256,
+   "bytes": 10976,
+   "mark": "6f38760e4a23"
+  }
+ }
+}

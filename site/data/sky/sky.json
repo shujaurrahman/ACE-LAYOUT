@@ -1,0 +1,32 @@
+{
+ "day": {
+  "file": "sky/day.exr",
+  "small": "sky/day_small.exr",
+  "mean": 5.478219724523036,
+  "band": [
+   0.2109375,
+   0.5
+  ],
+  "bytes": 2302515
+ },
+ "sunset": {
+  "file": "sky/sunset.exr",
+  "small": "sky/sunset_small.exr",
+  "mean": 1.3546973284662691,
+  "band": [
+   0.2109375,
+   0.5
+  ],
+  "bytes": 1428047
+ },
+ "night": {
+  "file": "sky/night.exr",
+  "small": "sky/night_small.exr",
+  "mean": 2.255341073531327,
+  "band": [
+   0.2109375,
+   0.5
+  ],
+  "bytes": 1454864
+ }
+}

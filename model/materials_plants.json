@@ -1,0 +1,294 @@
+{
+ "plant_anthurium_leaf": {
+  "color": "#37431F",
+  "rough": 0.44,
+  "kind": "leaf",
+  "cut": true,
+  "use": "scanned object plant_anthurium_leaf",
+  "unit": true,
+  "map": "assets/plants/anthurium_low/textures/anthurium_botany_01_diff_2k_rgba.png",
+  "map_avg": [
+   0.0387,
+   0.0564,
+   0.014
+  ],
+  "normal": "assets/plants/anthurium_low/textures/anthurium_botany_01_nor_gl_2k.jpg",
+  "normal_scale": 1.0,
+  "rough_map": "assets/plants/anthurium_low/textures/anthurium_botany_01_arm_2k.jpg",
+  "rough_avg": 0.438
+ },
+ "plant_calathea_leaf": {
+  "color": "#454E2D",
+  "rough": 0.43,
+  "kind": "leaf",
+  "cut": true,
+  "use": "scanned object plant_calathea_leaf",
+  "unit": true,
+  "map": "assets/plants/calathea_low/textures/calathea_orbifolia_01_diff_2k_rgba.png",
+  "map_avg": [
+   0.0592,
+   0.0758,
+   0.0258
+  ],
+  "normal": "assets/plants/calathea_low/textures/calathea_orbifolia_01_nor_gl_2k.jpg",
+  "normal_scale": 1.0,
+  "rough_map": "assets/plants/calathea_low/textures/calathea_orbifolia_01_arm_2k.jpg",
+  "rough_avg": 0.43
+ },
+ "plant_fern_leaf": {
+  "color": "#4B5B23",
+  "rough": 0.64,
+  "kind": "leaf",
+  "cut": true,
+  "use": "scanned object plant_fern_leaf",
+  "unit": true,
+  "map": "assets/plants/fern_low/textures/fern_02_diff_2k_rgba.png",
+  "map_avg": [
+   0.0702,
+   0.1043,
+   0.0166
+  ],
+  "normal": "assets/plants/fern_low/textures/fern_02_nor_gl_2k.jpg",
+  "normal_scale": 1.0,
+  "rough_map": "assets/plants/fern_low/textures/fern_02_arm_2k.jpg",
+  "rough_avg": 0.637
+ },
+ "plant_haworthia": {
+  "color": "#A19B91",
+  "rough": 0.45,
+  "kind": "solid",
+  "use": "scanned object plant_haworthia",
+  "unit": true,
+  "map": "assets/plants/haworthia_desk/textures/potted_plant_04_diff_2k.jpg",
+  "map_avg": [
+   0.3548,
+   0.328,
+   0.2814
+  ],
+  "normal": "assets/plants/haworthia_desk/textures/potted_plant_04_nor_gl_2k.jpg",
+  "normal_scale": 1.0,
+  "rough_map": "assets/plants/haworthia_desk/textures/potted_plant_04_arm_2k.jpg",
+  "rough_avg": 0.454
+ },
+ "plant_pachira_bark": {
+  "color": "#535526",
+  "rough": 0.71,
+  "kind": "solid",
+  "use": "scanned object plant_pachira_bark",
+  "unit": true,
+  "map": "assets/plants/pachira_tall/textures/pachira_aquatica_01_bark_diff_2k.jpg",
+  "map_avg": [
+   0.0869,
+   0.0897,
+   0.0192
+  ],
+  "normal": "assets/plants/pachira_tall/textures/pachira_aquatica_01_bark_nor_gl_2k.jpg",
+  "normal_scale": 1.0,
+  "rough_map": "assets/plants/pachira_tall/textures/pachira_aquatica_01_bark_arm_2k.jpg",
+  "rough_avg": 0.707
+ },
+ "plant_pachira_leaf": {
+  "color": "#3F5220",
+  "rough": 0.47,
+  "kind": "leaf",
+  "cut": true,
+  "use": "scanned object plant_pachira_leaf",
+  "unit": true,
+  "map": "assets/plants/pachira_tall/textures/pachira_aquatica_01_leaves_diff_2k_rgba.png",
+  "map_avg": [
+   0.0495,
+   0.0851,
+   0.0146
+  ],
+  "normal": "assets/plants/pachira_tall/textures/pachira_aquatica_01_leaves_nor_gl_2k.jpg",
+  "normal_scale": 1.0,
+  "rough_map": "assets/plants/pachira_tall/textures/pachira_aquatica_01_leaves_arm_2k.jpg",
+  "rough_avg": 0.466
+ },
+ "plant_syngonium_leaf": {
+  "color": "#6C864E",
+  "rough": 0.39,
+  "kind": "leaf",
+  "cut": true,
+  "use": "scanned object plant_syngonium_leaf",
+  "unit": true,
+  "map": "assets/plants/syngonium_medium/textures/potted_plant_02_leaves_diff_2k_rgba.png",
+  "map_avg": [
+   0.1506,
+   0.2389,
+   0.0771
+  ],
+  "normal": "assets/plants/syngonium_medium/textures/potted_plant_02_leaves_nor_gl_2k.jpg",
+  "normal_scale": 1.0,
+  "rough_map": "assets/plants/syngonium_medium/textures/potted_plant_02_leaves_rough_2k.jpg",
+  "rough_avg": 0.393
+ },
+ "plant_syngonium_pot": {
+  "color": "#A86C49",
+  "rough": 0.64,
+  "kind": "solid",
+  "use": "scanned object plant_syngonium_pot",
+  "unit": true,
+  "map": "assets/plants/syngonium_medium/textures/potted_plant_02_pot_diff_2k.jpg",
+  "map_avg": [
+   0.3936,
+   0.1492,
+   0.0668
+  ],
+  "normal": "assets/plants/syngonium_medium/textures/potted_plant_02_pot_nor_gl_2k.jpg",
+  "normal_scale": 1.0,
+  "rough_map": "assets/plants/syngonium_medium/textures/potted_plant_02_pot_rough_2k.jpg",
+  "rough_avg": 0.64
+ },
+ "prop_bowl_wood": {
+  "color": "#634733",
+  "rough": 0.64,
+  "kind": "solid",
+  "use": "scanned object prop_bowl_wood",
+  "unit": true,
+  "map": "assets/props/bowl_wood/textures/wooden_bowl_02_diff_2k.jpg",
+  "map_avg": [
+   0.126,
+   0.0621,
+   0.033
+  ],
+  "normal": "assets/props/bowl_wood/textures/wooden_bowl_02_nor_gl_2k.jpg",
+  "normal_scale": 1.0,
+  "rough_map": "assets/props/bowl_wood/textures/wooden_bowl_02_arm_2k.jpg",
+  "rough_avg": 0.644
+ },
+ "prop_desk_lamp": {
+  "color": "#8C8A87",
+  "rough": 0.43,
+  "kind": "solid",
+  "use": "scanned object prop_desk_lamp",
+  "unit": true,
+  "map": "assets/props/desk_lamp/textures/desk_lamp_arm_01_diff_2k.jpg",
+  "map_avg": [
+   0.2616,
+   0.2554,
+   0.2408
+  ],
+  "normal": "assets/props/desk_lamp/textures/desk_lamp_arm_01_nor_gl_2k.jpg",
+  "normal_scale": 1.0,
+  "rough_map": "assets/props/desk_lamp/textures/desk_lamp_arm_01_arm_2k.jpg",
+  "rough_avg": 0.425
+ },
+ "prop_jug_handle": {
+  "color": "#D2CCC1",
+  "rough": 0.42,
+  "kind": "solid",
+  "use": "scanned object prop_jug_handle",
+  "unit": true,
+  "map": "assets/props/jug_handle/textures/ceramic_vase_04_diff_2k.jpg",
+  "map_avg": [
+   0.6456,
+   0.6013,
+   0.5327
+  ],
+  "normal": "assets/props/jug_handle/textures/ceramic_vase_04_nor_gl_2k.jpg",
+  "normal_scale": 1.0,
+  "rough_map": "assets/props/jug_handle/textures/ceramic_vase_04_rough_2k.jpg",
+  "rough_avg": 0.415
+ },
+ "prop_tray_board": {
+  "color": "#5C4636",
+  "rough": 0.83,
+  "kind": "solid",
+  "use": "scanned object prop_tray_board",
+  "unit": true,
+  "map": "assets/props/tray_board/textures/wooden_cutting_board_diff_2k.jpg",
+  "map_avg": [
+   0.1066,
+   0.0613,
+   0.0369
+  ],
+  "normal": "assets/props/tray_board/textures/wooden_cutting_board_nor_gl_2k.jpg",
+  "normal_scale": 1.0,
+  "rough_map": "assets/props/tray_board/textures/wooden_cutting_board_arm_2k.jpg",
+  "rough_avg": 0.83
+ },
+ "prop_vase_bottle": {
+  "color": "#D5D2CD",
+  "rough": 0.15,
+  "kind": "solid",
+  "use": "scanned object prop_vase_bottle",
+  "unit": true,
+  "map": "assets/props/vase_bottle/textures/ceramic_vase_01_diff_2k.jpg",
+  "map_avg": [
+   0.6665,
+   0.6446,
+   0.6124
+  ],
+  "normal": "assets/props/vase_bottle/textures/ceramic_vase_01_nor_gl_2k.jpg",
+  "normal_scale": 1.0,
+  "rough_map": "assets/props/vase_bottle/textures/ceramic_vase_01_arm_2k.jpg",
+  "rough_avg": 0.148
+ },
+ "prop_vase_shoulder": {
+  "color": "#CEC4B5",
+  "rough": 0.36,
+  "kind": "solid",
+  "use": "scanned object prop_vase_shoulder",
+  "unit": true,
+  "map": "assets/props/vase_shoulder/textures/ceramic_vase_02_diff_2k.jpg",
+  "map_avg": [
+   0.6191,
+   0.5518,
+   0.4647
+  ],
+  "normal": "assets/props/vase_shoulder/textures/ceramic_vase_02_nor_gl_2k.jpg",
+  "normal_scale": 1.0,
+  "rough_map": "assets/props/vase_shoulder/textures/ceramic_vase_02_rough_2k.jpg",
+  "rough_avg": 0.359
+ },
+ "prop_vase_square": {
+  "color": "#D7D3CE",
+  "rough": 0.68,
+  "kind": "solid",
+  "use": "scanned object prop_vase_square",
+  "unit": true,
+  "map": "assets/props/vase_square/textures/ceramic_vase_03_diff_2k.jpg",
+  "map_avg": [
+   0.6773,
+   0.652,
+   0.615
+  ],
+  "normal": "assets/props/vase_square/textures/ceramic_vase_03_nor_gl_2k.jpg",
+  "normal_scale": 1.0,
+  "rough_map": "assets/props/vase_square/textures/ceramic_vase_03_rough_2k.jpg",
+  "rough_avg": 0.683
+ },
+ "prop_wall_clock": {
+  "color": "#8A8886",
+  "rough": 0.38,
+  "kind": "solid",
+  "use": "scanned object prop_wall_clock",
+  "unit": true,
+  "map": "assets/props/wall_clock/textures/wall_clock_diff_2k.jpg",
+  "map_avg": [
+   0.2534,
+   0.2449,
+   0.2371
+  ],
+  "normal": "assets/props/wall_clock/textures/wall_clock_nor_gl_2k.jpg",
+  "normal_scale": 1.0,
+  "rough_map": "assets/props/wall_clock/textures/wall_clock_arm_2k.jpg",
+  "rough_avg": 0.379
+ },
+ "planter_mulch": {
+  "color": "#5E4B39",
+  "rough": 0.92,
+  "kind": "solid",
+  "use": "bark pieces on the soil of planters (plain bark parts of the pachira picture)",
+  "unit": true,
+  "map": "assets/plants/pachira_tall/textures/pachira_aquatica_01_bark_diff_2k.jpg",
+  "map_avg": [
+   0.0866,
+   0.0589,
+   0.0269
+  ],
+  "normal": "assets/plants/pachira_tall/textures/pachira_aquatica_01_bark_nor_gl_2k.jpg",
+  "normal_scale": 1.0
+ }
+}

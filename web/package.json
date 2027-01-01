@@ -1,0 +1,17 @@
+{
+  "name": "ace-walkthrough",
+  "private": true,
+  "type": "module",
+  "description": "Walkthrough of the ACE Insurance office. Everything is local.",
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node lab/serve.mjs 8080 ./node_modules/three .."
+  },
+  "dependencies": {
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "playwright": "^1.66.1"
+  }
+}

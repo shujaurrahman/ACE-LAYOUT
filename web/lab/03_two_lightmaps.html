@@ -1,0 +1,25 @@
+<!doctype html><meta charset="utf-8"><title>03 two light maps</title><link rel="icon" href="data:,">
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+<script type="module">
+// day * uDay * tint + lamps * uLamps * tint in one MeshStandardMaterial: read-back proof of the sum, of the pi convention and of "no double ambient light".
+import * as THREE from 'three';
+import { bake, setLight } from './lib/baked-material.js';
+import { makeRenderer, renderFloat, measure, r, finish } from './lib/lab.js';
+const renderer = makeRenderer( { w: 256, h: 256 } ), S = 33, mid = ( ( S >> 1 ) * S + ( S >> 1 ) ) * 4, out = {};
+const tex = ( ...c ) => { const t = new THREE.DataTexture( new Float32Array( [ ...c, 1 ] ), 1, 1, THREE.RGBAFormat, THREE.FloatType ); t.channel = 1; t.needsUpdate = true; return t; };
+const day = tex( .5, .6, .7 ), lamps = tex( .3, .2, .1 ), geo = new THREE.PlaneGeometry( 2, 2 ); geo.setAttribute( 'uv1', geo.attributes.uv );
+const camera = new THREE.PerspectiveCamera( 1, 1, .1, 200 ), scene = new THREE.Scene(); camera.position.z = 50; camera.updateMatrixWorld();
+const mat = () => new THREE.MeshStandardMaterial( { color: new THREE.Color().setRGB( .8, .8, .8 ), roughness: 1 } );
+const value = m => { const o = new THREE.Mesh( geo, m ); scene.add( o ); const p = renderFloat( renderer, scene, camera, S, S ); scene.remove( o ); return r( p.slice( mid, mid + 3 ), 4 ); };
+const plain = mat(); plain.lightMap = day; plain.lightMapIntensity = Math.PI; out.three_day_only = value( plain );
+const m = bake( mat(), { day, lamps } );
+setLight( 1, 0 ); out.patch_day = value( m ); setLight( 0, 1 ); out.patch_lamps = value( m ); setLight( .5, 2, [ 1, .8, .6 ], [ 1, .9, .7 ] ); out.patch_mix = value( m );
+const f = out.patch_day[ 0 ] / .4; out.expected_mix = r( [ .8 * f * ( .5 * .5 + .3 * 2 ), .8 * f * ( .6 * .5 * .8 + .2 * 2 * .9 ), .8 * f * ( .7 * .5 * .6 + .1 * 2 * .7 ) ], 4 );
+// an environment of radiance 1: three adds its diffuse part on top of the light map, the patch only its reflection
+const env = new THREE.Scene(); env.background = new THREE.Color( 1, 1, 1 ); const pmrem = new THREE.PMREMGenerator( renderer ), e = pmrem.fromScene( env ).texture;
+setLight( 1, 0 ); plain.envMap = e; plain.needsUpdate = true; out.three_day_plus_env = value( plain ); m.envMap = e; m.needsUpdate = true; out.patch_day_plus_env = value( m );
+// cost of the second map at 1600x900
+renderer.setSize( 1600, 900 ); const cam = new THREE.OrthographicCamera( - 1, 1, 1, - 1, 0, 10 ); cam.position.z = 1; const full = new THREE.Mesh( geo ); scene.add( full ); plain.envMap = m.envMap = null; plain.needsUpdate = m.needsUpdate = true;
+for ( const [ k, v ] of [ [ 'cost_one_map', plain ], [ 'cost_two_maps', m ] ] ) { full.material = v; out[ k ] = await measure( renderer, () => renderer.render( scene, cam ) ); }
+out.programs = renderer.info.programs.length; out.gl_error = renderer.getContext().getError(); finish( out );
+</script>

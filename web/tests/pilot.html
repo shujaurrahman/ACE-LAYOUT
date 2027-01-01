@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<!-- Test page for the pilot alone, with the stand-in engine: http://localhost:8090/tests/pilot.html
+     ?opening=off  stand at the entrance at once    ?clock=hand  time only runs with app.run(seconds), in pictures of 1/60 s -->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pilot test</title>
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #dfe6ea; font: 13px/1.5 system-ui, sans-serif; }
+  canvas { display: block; width: 100vw; height: 100vh; height: 100dvh; }
+  #veil { position: fixed; inset: 0; background: #14181b; opacity: 0; pointer-events: none; }
+  #stick { position: fixed; width: 96px; height: 96px; margin: -48px; border: 1px solid #fff; border-radius: 50%; background: #0003; pointer-events: none; }
+  #stick i { position: absolute; left: 26px; top: 26px; width: 44px; height: 44px; border-radius: 50%; background: #fffc; }
+  #say { position: fixed; left: 12px; top: 10px; padding: 4px 10px; background: #fffd; pointer-events: none; }
+  #type { position: fixed; right: 12px; top: 10px; width: 120px; }
+</style>
+<canvas id="view"></canvas>
+<div id="veil"></div>
+<div id="stick" hidden><i></i></div>
+<div id="say"></div>
+<input id="type" aria-label="Text field for the focus test" placeholder="text field">
+<dialog id="box">Dialog <button onclick="this.parentElement.close()">Close</button></dialog>
+<script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js" } }</script>
+<script type="module">
+  import { Office } from '/src/engine-mock.js';
+  import { Pilot } from '/src/pilot.js';
+
+  const $ = id => document.getElementById(id), ask = new URLSearchParams(location.search), office = new Office($('view'), { data: '/data/' }); await office.load();
+  const pilot = new Pilot(office, $('view')), log = []; let at = 0;
+  for (const name of ['mode', 'room', 'tour', 'step', 'target', 'stick', 'door', 'fade']) pilot.on(name, v => log.push({ name, at, v: name === 'tour' ? { playing: v.playing, direction: v.direction, speed: v.speed, stop: v.stop, frame: v.frame } : structuredClone(v) }));
+  pilot.on('fade', ({ on, ms }) => $('veil').animate({ opacity: on ? 1 : 0 }, { duration: ms, fill: 'forwards' }));
+  pilot.on('stick', s => { $('stick').hidden = !s.active; $('stick').style.left = s.x + 'px'; $('stick').style.top = s.y + 'px'; $('stick').firstChild.style.transform = `translate(${s.dx * 48}px, ${s.dy * 48}px)`; });
+  addEventListener('resize', () => office.resize());
+
+  const picture = dt => { at += dt; pilot.update(dt); office.render(dt); };
+  // One line per picture while app.trace is a list: what the camera really did
+  const note = () => { const c = office.camera, t = window.app.trace; if (t) t.push([at, c.position.x, c.position.y, c.position.z, c.rotation.y + Math.PI / 2, c.rotation.x, c.fov, pilot.pose.x, pilot.pose.z, pilot.tour.frame]); };
+  window.app = { office, pilot, log, trace: null, run(seconds, dt = 1 / 60) { for (let n = Math.round(seconds / dt); n > 0; n--) { picture(dt); note(); } }, get time() { return at; } };
+  if (ask.get('opening') !== 'off') pilot.startOpening();
+  if (ask.get('clock') !== 'hand') { let last = performance.now(); const loop = now => { requestAnimationFrame(loop); const dt = Math.min(.1, (now - last) / 1000); last = now; if (dt > 0) { picture(dt); note(); } $('say').textContent = `${pilot.mode} · ${pilot.room.name}`; }; requestAnimationFrame(loop); } else picture(1e-6);
+</script>
+</html>

@@ -1,0 +1,41 @@
+<!doctype html><meta charset="utf-8"><title>06 soft mirror for stone floors</title><link rel="icon" href="data:,">
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+<script type="module">
+// Soft planar mirror against a path traced ground truth: error on the floor, width of the lobe, cost per size.
+// ?view=sheet (ref | probe only / mirror 7 lines | mirror 1 look-up), &rough=.3, &quick skips the timing, &fit sweeps the lobe factor
+import * as THREE from 'three';
+import { TestRoom, ROOMS } from './lib/testroom.js';
+import { RoomProbes } from './lib/room-probes.js';
+import { FloorMirror } from './lib/planar-mirror.js';
+import { bake, setLight, LIGHT } from './lib/baked-material.js';
+import { makeRenderer, renderFloat, measure, r, finish } from './lib/lab.js';
+const q = new URLSearchParams( location.search ), quick = q.has( 'quick' ), W = 960, H = 540, out = {}, V = a => new THREE.Vector3( ...a ), rough = + ( q.get( 'rough' ) || .3 );
+const renderer = makeRenderer( { w: W, h: H, antialias: true, preserveDrawingBuffer: true } ), gl = renderer.getContext(); renderer.toneMapping = THREE.AgXToneMapping; renderer.toneMappingExposure = .55;
+const room = new TestRoom( renderer ), day = room.bake( 'day' ), lamps = room.bake( 'lamps' ), scene = new THREE.Scene(); scene.background = new THREE.Color( 0 ); scene.add( room.group ); setLight( 1, 1 );
+const rooms = Object.entries( ROOMS ).map( ( [ name, b ] ) => ( { name, min: V( b.min ), max: V( b.max ), position: V( [ ( b.min[ 0 ] + b.max[ 0 ] ) / 2, 1.4, ( b.min[ 2 ] + b.max[ 2 ] ) / 2 ] ) } ) ), roomOf = m => m.name[ 0 ] === 'A' ? 0 : 1;
+const camera = new THREE.PerspectiveCamera( 62, W / H, .05, 60 ); camera.position.set( 7.3, 1.55, 5.5 ); camera.lookAt( 2.2, .75, .9 ); camera.updateMatrixWorld();
+const probes = new RoomProbes( renderer, scene, rooms, { size: 256 } ), floors = Object.values( room.meshes ).filter( m => m.name.endsWith( 'stone' ) );
+// layer 1 = seen in the floor: everything except the floors
+room.group.children.forEach( m => { if ( ! floors.includes( m ) ) m.layers.enable( 1 ); } );
+const mirror = new FloorMirror( { height: 0, layer: 1 } ); mirror.floors = floors.map( m => new THREE.Box3().setFromObject( m ) );
+Object.values( room.meshes ).forEach( m => bake( m.material, { day, lamps, room: rooms[ roomOf( m ) ] } ) ); floors.forEach( m => m.material.roughness = rough ); probes.captureAll( 2 );
+const floorSetup = ( on, taps = 3, lobe = '1.1' ) => floors.forEach( m => bake( m.material, { day, lamps, room: rooms[ roomOf( m ) ], mirror: on ? mirror : null, mirrorTaps: taps, mirrorLobe: lobe } ) );
+
+const ref = room.reference( camera, W, H, { passes: + ( q.get( 'passes' ) || 64 ), spp: 4, floorRoughness: rough } );
+const mask = ( () => { const keep = new Map(); room.group.children.forEach( m => { keep.set( m, m.material ); m.material = new THREE.MeshBasicMaterial( { color: floors.includes( m ) ? 0xffffff : 0x000000 } ); } ); const p = renderFloat( renderer, scene, camera, W, H ); keep.forEach( ( v, m ) => m.material = v ); return p; } )();
+const code = l => { l = Math.min( 1, l * .55 ); return 255 * ( l <= .0031308 ? 12.92 * l : 1.055 * l ** ( 1 / 2.4 ) - .055 ); }, lum = ( p, i ) => .2126 * p[ i ] + .7152 * p[ i + 1 ] + .0722 * p[ i + 2 ];
+const error = () => { LIGHT.uDither.value = 0; const p = renderFloat( renderer, scene, camera, W, H ); LIGHT.uDither.value = 1; let s = 0, n = 0, b = 0; for ( let i = 0; i < p.length; i += 4 ) if ( mask[ i ] > .5 ) { const e = code( lum( p, i ) ) - code( lum( ref, i ) ); s += e * e; b += e; n ++; } return { rms_codes: r( Math.sqrt( s / n ), 2 ), bias: r( b / n, 2 ) }; };
+out.roughness = rough; out.error = {}; floorSetup( false ); out.error.probe_only = error(); mirror.update( renderer, scene, camera );
+for ( const taps of [ 3, 1, 0 ] ) { floorSetup( true, taps ); out.error[ 'mirror_half_taps' + taps ] = error(); }
+if ( q.has( 'fit' ) ) { out.fit = {}; for ( const f of [ '0.35', '0.5', '0.65', '0.75', '0.9', '1.1', '1.4' ] ) { floorSetup( true, 3, f ); out.fit[ f ] = error().rms_codes; } }
+for ( const s of [ .25, 1 ] ) { mirror.scale = s; mirror.update( renderer, scene, camera ); floorSetup( true ); out.error[ 'mirror_scale_' + s ] = error(); } mirror.scale = .5; mirror.update( renderer, scene, camera );
+
+if ( ! quick ) { renderer.setSize( 1600, 900 ); out.update_ms_1600x900 = {};
+	for ( const [ s, samples ] of [ [ .25, 0 ], [ .5, 0 ], [ .5, 4 ], [ 1, 0 ] ] ) { const m = new FloorMirror( { height: 0, layer: 1, scale: s, samples } ), c = await measure( renderer, () => m.update( renderer, scene, camera ), { target: m.soft } ); out.update_ms_1600x900[ `scale ${ s } samples ${ samples }` ] = { size: m.soft.width + 'x' + m.soft.height, wall_ms: c.wall_ms, gpu_min_ms: c.gpu_min_ms, cpu_ms: c.cpu_ms, MB: r( m.megabytes, 1 ) }; m.dispose(); }
+	out.main_pass_ms_1600x900 = {}; mirror.update( renderer, scene, camera ); for ( const [ k, on, taps ] of [ [ 'probe only', false, 0 ], [ 'mirror taps 0', true, 0 ], [ 'mirror taps 1', true, 1 ], [ 'mirror taps 3', true, 3 ] ] ) { floorSetup( on, taps ); const c = await measure( renderer, () => renderer.render( scene, camera ) ); out.main_pass_ms_1600x900[ k ] = { wall_ms: c.wall_ms, gpu_min_ms: c.gpu_min_ms }; } renderer.setSize( W, H ); mirror.update( renderer, scene, camera ); }
+
+const draw = { ref: () => { for ( let i = 0; i < ref.length; i ++ ) if ( ! ( ref[ i ] >= 0 ) ) ref[ i ] = 0; const tx = new THREE.DataTexture( ref, W, H, THREE.RGBAFormat, THREE.FloatType ); tx.needsUpdate = true; const s = new THREE.Scene(), m = new THREE.Mesh( new THREE.PlaneGeometry( 2, 2 ), new THREE.MeshBasicMaterial( { map: tx } ) ); s.add( m ); renderer.render( s, new THREE.OrthographicCamera( - 1, 1, 1, - 1, - 1, 1 ) ); },
+	probe: () => { floorSetup( false ); renderer.render( scene, camera ); }, mirror: () => { floorSetup( true, 3 ); renderer.render( scene, camera ); }, cheap: () => { floorSetup( true, 0 ); renderer.render( scene, camera ); } };
+if ( q.get( 'view' ) === 'sheet' ) { renderer.setSize( 2 * W, 2 * H ); renderer.setScissorTest( true ); [ 'ref', 'probe', 'mirror', 'cheap' ].forEach( ( k, i ) => { const b = [ ( i % 2 ) * W, i < 2 ? H : 0, W, H ]; renderer.setViewport( ...b ); renderer.setScissor( ...b ); draw[ k ](); } ); } else draw[ q.get( 'view' ) || 'mirror' ]();
+out.gl_error = gl.getError(); finish( out );
+</script>

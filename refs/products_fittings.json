@@ -1,0 +1,772 @@
+[
+  {
+    "id": 1,
+    "use": "Passage light line: recessed trimless linear LED profile",
+    "maker": "iGuzzini",
+    "product": "iN60 Evo System Opal, recessed Minimal (frameless), RU11 with opal screen RU45 and LED plate RV12",
+    "size_mm": {
+      "housing_width": 60,
+      "housing_height": 100,
+      "luminous_width": 57,
+      "module_lengths": [
+        597,
+        895,
+        1192,
+        2384,
+        3576
+      ],
+      "ceiling_cut_out_width": 66,
+      "recess_height_min": 130,
+      "line_length_max": 30000,
+      "opal_screen_roll_lengths": [
+        7300,
+        10900,
+        14500,
+        18100,
+        21700
+      ]
+    },
+    "light": {
+      "cct_k": 3000,
+      "cri": 90,
+      "lumen": 3296,
+      "watt": 32.9,
+      "per_length_mm": 2384,
+      "lumen_per_m": 1383,
+      "beam_deg": [
+        97.1,
+        101.7
+      ],
+      "ies": "assets/ies/linear_recessed_opal_3000k.ies"
+    },
+    "link": "https://www.iguzzini.com/en/ru11/",
+    "opened": "2026-12-31",
+    "notes": "Housing 2384 x 60 x 100 and luminous face 2379 x 57 are from the maker's LDT file. Cut-out 66 +/-1, recess 130, line opening = total length x 1.00035 + 4 mm, at least 50 mm to a wall: instruction sheet IS20433/01, https://www.iguzzini.com/globalassets/shared-product-media/r/u/1/ru11_instruction_sheet.pdf . The opal screen is one roll, so a line up to 21.7 m shows no joint in the diffuser. The page lists a BIS certificate (India) and offers DWG/.MAX files (not downloaded)."
+  },
+  {
+    "id": 2,
+    "use": "Recessed downlight",
+    "maker": "iGuzzini",
+    "product": "Laser Evo recessed 75 mm, Cone, Medium 29 deg, LSEVO-AAH44A (black body, black optic)",
+    "size_mm": {
+      "trim_diameter": 83,
+      "height": 95,
+      "cut_out_diameter": 75
+    },
+    "light": {
+      "cct_k": 3000,
+      "cri": 90,
+      "lumen": 1233,
+      "watt": 12,
+      "beam_deg": 28.8,
+      "ies": "assets/ies/downlight_29deg_3000k.ies"
+    },
+    "link": "https://www.iguzzini.com/en/productconfig/lsevo-aah44a/",
+    "opened": "2026-12-31",
+    "notes": "Range page: https://www.iguzzini.com/en/laser-evo-recessed-o-75-mm-cone/ . Optics 15, 29, 40 and 60 deg; the 60 deg version LSEVO-AAH6GG gives 1237 lm (assets/ies/downlight_60deg_3000k.ies). Bronze optic: LSEVO-AAH44K. DALI-2, 0.37 kg, IP20/23. The maker offers 2D/3D files (DWG/.MAX, not downloaded)."
+  },
+  {
+    "id": 3,
+    "use": "Recessed wall washer",
+    "maker": "iGuzzini",
+    "product": "Laser Evo recessed 96 mm, Wall Washer, LSEVO-AAKJJA (black)",
+    "size_mm": {
+      "trim_diameter": 104,
+      "height": 108,
+      "cut_out_diameter": 96
+    },
+    "light": {
+      "cct_k": 3000,
+      "cri": 90,
+      "lumen": 1166,
+      "watt": 17.7,
+      "beam_deg": {
+        "to_wall": 58.9,
+        "to_room": 12.2,
+        "along_wall": 63.3
+      },
+      "ies": "assets/ies/wallwasher_3000k.ies"
+    },
+    "link": "https://www.iguzzini.com/en/productconfig/lsevo-aakjja/",
+    "opened": "2026-12-31",
+    "notes": "Range page: https://www.iguzzini.com/en/laser-evo-recessed-o-96-mm-wall-washer/ . 0.585 kg, IP20/IP43. The wide side of the light curve is C0; I take that as the wall side (the file does not say it in words). See assets/ies/SOURCES.md for the direction in Cycles."
+  },
+  {
+    "id": 4,
+    "use": "Desk rows: long linear pendant, direct/indirect",
+    "maker": "iGuzzini",
+    "product": "iN60 Evo Stand-alone, MMO up/down pendant, RZ46",
+    "size_mm": {
+      "length": 2400,
+      "width": 60,
+      "height": 100,
+      "luminous_length": 2379,
+      "luminous_width": 57,
+      "suspension_spacing": 2360,
+      "suspension_length_min": 500,
+      "suspension_length_max": 1500
+    },
+    "light": {
+      "cct_k": 4000,
+      "cri": 90,
+      "lumen": 7847,
+      "lumen_down": 5066,
+      "lumen_up": 2781,
+      "watt": 60.3,
+      "beam_deg": [
+        72.1,
+        71.5
+      ],
+      "ugr": "<19",
+      "ies": "assets/ies/pendant_direct_indirect_4000k.ies"
+    },
+    "link": "https://www.iguzzini.com/en/rz46/",
+    "opened": "2026-12-31",
+    "notes": "Length 2400 is from the maker's LDT file; the instruction sheet IS20442/00 prints 2388 (https://www.iguzzini.com/globalassets/shared-product-media/r/z/4/rz46_instruction_sheet.pdf). The page prints CRI 92, the IES file CRI 90. 8.02 kg. Aluminium, white or black. Drawn desk rows are 2400 mm (2 desks) and 3600 mm (3 desks), so the lamp equals a 2-desk row. The page lists a BIS certificate (India) and offers 3D/Revit files (not downloaded)."
+  },
+  {
+    "id": 5,
+    "use": "Conference table: one long slim pendant",
+    "maker": "Focal Point",
+    "product": "Seem 1 Direct/Indirect, FSM1BS",
+    "size_mm": {
+      "width": 42.4,
+      "height": 88.9,
+      "height_with_drop_lens": 101.6,
+      "length_step": 25.4,
+      "length_min": 1219,
+      "one_piece_length_max": 2438,
+      "cable_lengths": [
+        610,
+        1219,
+        2438
+      ]
+    },
+    "light": {
+      "cct_k": [
+        3000,
+        3500,
+        4000
+      ],
+      "cri": [
+        80,
+        90
+      ],
+      "lumen_per_ft_direct": [
+        125,
+        625
+      ],
+      "lumen_per_ft_indirect": [
+        125,
+        1000
+      ]
+    },
+    "link": "https://www.focalpointlights.com/products/suspended-linear/seem-1-directindirect-fsm1bs",
+    "opened": "2026-12-31",
+    "notes": "Cut sheet: https://www.focalpointlights.com/sites/default/files/FSM1BS__Z.pdf . The drawn table is 3890 mm long: 10 to 11 ft (3048 to 3353 mm) leaves about 270 to 420 mm free at each end; my suggestion, not the maker's. Over 8 ft the lamp is made of two pieces (10 ft = 6 + 4, 11 ft = 7 + 4, 12 ft = 8 + 4). 8 ft weighs 15 lb (6.8 kg). Finishes: black, white, titanium, light oak, gray elm, chestnut, walnut, woven linen. US product (120/277 V, UL). The maker's terms (https://www.focalpointlights.com/terms-use) allow downloads only for personal, non-commercial use, so no file from this maker is in the project. For the light curve use the iN60 pendant file, scaled by length."
+  },
+  {
+    "id": 6,
+    "use": "Cafeteria table: small dome pendant",
+    "maker": "Louis Poulsen",
+    "product": "Above Pendant 175 mm, black, 5741099362 (design Mads Odgård)",
+    "size_mm": {
+      "diameter": 175,
+      "height": 210,
+      "cord_length": 3000
+    },
+    "light": {
+      "cct_k": null,
+      "lumen": 351,
+      "lamp": "E27, max 60 W"
+    },
+    "link": "https://www.louispoulsen.com/en/c/indoor-lighting/pendants/above-pendant?v=91691-5741099362-01",
+    "opened": "2026-12-31",
+    "notes": "The colour temperature depends on the E27 lamp; use 3000 K. 1.4 kg, IP20. Also 250 mm and 400 mm in diameter. Black or white. The drawn centre table is 2098 x 799 mm: three lamps in a row fit."
+  },
+  {
+    "id": 7,
+    "use": "Booth: small reading light",
+    "maker": "Astro",
+    "product": "Enna Recess Switched LED, matt black 1058067 (bronze 1058088)",
+    "size_mm": {
+      "height": 110,
+      "width": 97.5,
+      "projection": 132,
+      "plate_diameter": 97.5,
+      "plate_thickness": 7,
+      "head_diameter": 30,
+      "cut_out_diameter": 51,
+      "recess_depth": 75
+    },
+    "light": {
+      "cct_k": 2700,
+      "cri": 90,
+      "lumen": 151,
+      "watt": 3.9,
+      "beam_deg": 18
+    },
+    "link": "https://www.astrolighting.com/products/1058067-enna-recess-switched-led",
+    "opened": "2026-12-31",
+    "notes": "Data sheet: https://assets.astrolighting.com/pdfs/original/74143-datasheet-ennarecessswitched-issue5.pdf . Sold only in 2700 K. Tilts 90 deg, turns 330 deg. Own switch."
+  },
+  {
+    "id": 8,
+    "use": "Cabins: desk lamp",
+    "maker": "Flos",
+    "product": "Kelvin Edge Base, black, F3452030 (design Antonio Citterio)",
+    "size_mm": {
+      "arm_projection": 473,
+      "height_max": 480,
+      "height_to_joint": 420,
+      "base_diameter": 150,
+      "head_width": 85
+    },
+    "light": {
+      "cct_k": [
+        2700,
+        3200
+      ],
+      "cri": ">90",
+      "lumen": 306,
+      "watt": 7
+    },
+    "link": "https://professional.flos.com/en/global/product/kelvin-edge-base-f3452030/",
+    "opened": "2026-12-31",
+    "notes": "Sizes are from the drawing on the page. 3.86 kg. The page offers LDT/IES and 2D files (not downloaded)."
+  },
+  {
+    "id": 9,
+    "use": "Waiting area: soft wall light",
+    "maker": "Marset",
+    "product": "Aura Plus, opal blown glass, A676-301-51-3CCT",
+    "size_mm": {
+      "diameter": 253,
+      "depth": 100,
+      "wall_base_diameter": 74
+    },
+    "light": {
+      "cct_k": [
+        2200,
+        2700,
+        3000
+      ],
+      "cri": 90,
+      "lumen": 342,
+      "watt": 8.7
+    },
+    "link": "https://www.marset.com/en/indoor-lighting/wall-lamps/aura-wall-2/",
+    "opened": "2026-12-31",
+    "notes": "Specification sheet: https://www.marset.com/wp-content/uploads/lamparas/wall-lamps/aura-wall-2/MARSET_AURA_Spec-sheet-1.pdf (sizes read from its drawing). 342 lm is the value at 3000 K; 332 lm at 2700 K. 0.72 kg. Smoked glass: A676-301-53-3CCT. Smaller Aura: 179 diameter x 100, 332 lm at 3000 K."
+  },
+  {
+    "id": 10,
+    "use": "Toilets: backlit mirror",
+    "maker": "Astro",
+    "product": "Ascot 800, 1486003",
+    "size_mm": {
+      "height": 800,
+      "width": 600,
+      "depth": 24
+    },
+    "light": {
+      "cct_k": [
+        2700,
+        6000
+      ],
+      "cri": 90,
+      "lumen": [
+        940,
+        1020
+      ],
+      "watt": 50
+    },
+    "link": "https://www.astrolighting.com/products/1486003-ascot-800",
+    "opened": "2026-12-31",
+    "notes": "Data sheet: https://assets.astrolighting.com/pdfs/original/85764-datasheet-ascot800-issue2.pdf . IP44, can hang upright or lying. The maker's numbers do not agree: 50 W and 940 to 1020 lm on the page, 40 to 42 lm/W in the sheet. Drawn basins are 1110/1060 mm apart (female) and 799/746 mm apart (male), so 600 mm wide mirrors fit over each basin."
+  },
+  {
+    "id": 11,
+    "use": "Coves: LED strip",
+    "maker": "iGuzzini",
+    "product": "Underscore Ledstrip Tube High Performance, 5 W/m, ST70",
+    "size_mm": {
+      "length": 5018,
+      "width": 10,
+      "height": 4
+    },
+    "light": {
+      "cct_k": 3000,
+      "cri": 90,
+      "lumen": 3300,
+      "watt": 25,
+      "lumen_per_m": 660,
+      "watt_per_m": 5
+    },
+    "link": "https://www.iguzzini.com/en/st70/",
+    "opened": "2026-12-31",
+    "notes": "In a silicone tube, 132 lm/W, IP65 as long as it is not cut. The maker recommends mounting it on a profile for cooling."
+  },
+  {
+    "id": 12,
+    "use": "Wall-hung WC",
+    "maker": "Duravit",
+    "product": "ME by Starck wall-mounted toilet, rimless, #252909 (252909AA00, white)",
+    "size_mm": {
+      "width": 370,
+      "depth": 570,
+      "height": 355
+    },
+    "light": null,
+    "link": "https://pro.duravit.com/pro/content/homepage/products/categories/overview/products~402880943a1b6e1b013a1bd2494e0047.com-en.html?product=2333563&nser=2105&ncat=toilets",
+    "opened": "2026-12-31",
+    "notes": "26.0 kg, flush 4.5/3 l. Chosen because the drawn WC centre is 294 mm from the wall behind: the middle of a 570 mm deep bowl is at 285 mm. It leaves 630 mm in front of the bowl in the drawn 1200 mm deep cubicle. Shorter version: #253009, 370 x 480 x 350, https://pro.duravit.com/pro/html/default/product-details.com-en.html?ncat=toilets&product=2350420&nser=2105 . Seat #002019 or #002011: 374 x 438. The page lists the maker's own 3D files (SKP, DWG, DXF, STP, BIM; not downloaded)."
+  },
+  {
+    "id": 13,
+    "use": "Urinal",
+    "maker": "Duravit",
+    "product": "ME by Starck urinal, rimless, concealed inlet, #280930 (280930AA00, white)",
+    "size_mm": {
+      "width": 300,
+      "depth": 350,
+      "height": 585
+    },
+    "light": null,
+    "link": "https://pro.duravit.in/pro/content/homepage/products/series/overview/products~402880943a1b6e1b013a1bd20b39003d.in-en.html?product=2405866&nser=2105&ncat=urinals",
+    "opened": "2026-12-31",
+    "notes": "From the maker's Indian site. 20.2 kg. Drawn urinals are 842 and 798 mm apart, which leaves at least 498 mm between two bowls. The page lists 3D files (FBX, SKP, STP, DWG, DXF, BIM; not downloaded)."
+  },
+  {
+    "id": 14,
+    "use": "Under-counter basin",
+    "maker": "Duravit",
+    "product": "Starck 3 undercounter basin, #030549 (0305490000, white)",
+    "size_mm": {
+      "width": 530,
+      "depth": 365,
+      "height": 180,
+      "inner_width": 490
+    },
+    "light": null,
+    "link": "https://pro.duravit.com/pro/content/homepage/products/series/overview/products~402880943a1b6e1b013a1bd20b39003d.com-en.html?product=613327&nser=2100&ncat=washbasins",
+    "opened": "2026-12-31",
+    "notes": "8.1 kg, with overflow, no tap platform. The page prints the inside size as 490 x 365. Drawn basin centres are at least 746 mm apart, so 216 mm of counter stays between two basins. The page lists 3D files (OBJ, FBX, 3DS, SKP, STP, DWG, DXF, BIM; not downloaded) and says they are for space planning and room rendering only."
+  },
+  {
+    "id": 15,
+    "use": "Basin tap, black",
+    "maker": "hansgrohe",
+    "product": "Finoris single lever basin mixer 110 with pop-up waste set, matt black, 76020670",
+    "size_mm": {
+      "height": 182,
+      "height_lever_up": 217,
+      "depth": 169,
+      "spout_projection": 139,
+      "outlet_height": 113,
+      "base_diameter": 49,
+      "spout_width": 22
+    },
+    "light": null,
+    "link": "https://www.hansgrohe.com/articledetail-finoris-single-lever-basin-mixer-110-with-pop-up-waste-set-76020670",
+    "opened": "2026-12-31",
+    "notes": "Sizes are from the maker's scale drawing. 5 l/min. The page lists 3DS, FBX, SKP, STL and IFC files (not downloaded)."
+  },
+  {
+    "id": 16,
+    "use": "Pantry: double under-mount sink",
+    "maker": "BLANCO",
+    "product": "ANDANO 340/340-U, stainless steel, 522983",
+    "size_mm": {
+      "width": 745,
+      "depth": 440,
+      "cut_out_width": 705,
+      "cut_out_depth": 400,
+      "cut_out_corner_radius": 22,
+      "bowl_width": 340,
+      "bowl_depth": 400,
+      "bowl_height": 190,
+      "gap_between_bowls": 25,
+      "cabinet_width_min": 800
+    },
+    "light": null,
+    "link": "https://www.blanco.com/int/sinks/andano/blancoandano340-340-u_59.133/522983",
+    "opened": "2026-12-31",
+    "notes": "Sizes are from the maker's drawing. The drawn sink is 682 x 343 mm, so the visible opening of this product is 23 mm wider and 57 mm deeper. The drawing wins: model the drawn outline with two equal bowls in this style."
+  },
+  {
+    "id": 17,
+    "use": "Pantry: kitchen tap, black",
+    "maker": "hansgrohe",
+    "product": "Talis M54 single lever kitchen mixer 220, 1jet, matt black, 72804670",
+    "size_mm": {
+      "height": 390,
+      "outlet_height": 223,
+      "reach": 222,
+      "depth": 235,
+      "tube_diameter": 25,
+      "base_width": 54,
+      "base_depth": 44,
+      "lever_top_height": 155,
+      "lever_top_height_up": 185
+    },
+    "light": null,
+    "link": "https://www.hansgrohe.com/articledetail-talis-m54-single-lever-kitchen-mixer-220-1jet-72804670",
+    "opened": "2026-12-31",
+    "notes": "Sizes are from the maker's scale drawing. The lever sits at the side and reaches 63 to 99 mm. 9 l/min."
+  },
+  {
+    "id": 18,
+    "use": "Pantry: bean-to-cup coffee machine",
+    "maker": "JURA",
+    "product": "GIGA X8, Aluminium Black (EB), 15566",
+    "size_mm": {
+      "width": 370,
+      "height": 565,
+      "depth": 497
+    },
+    "light": null,
+    "link": "https://uk.jura.com/en/professional/machines/giga-x8-aluminium-black-eb-15566",
+    "opened": "2026-12-31",
+    "notes": "19 kg, 230 V, 2700 W, 5 l tank, 2 x 650 g beans, model year 2023. The drawn counter is 600 mm deep, so 103 mm stay free. British page; the Indian version was not checked. In the model it stays unbranded."
+  },
+  {
+    "id": 19,
+    "use": "Toilet cubicles",
+    "maker": "Greenlam Sturdo",
+    "product": "Fuse-In, Magna Collection, 12 mm compact laminate (India)",
+    "size_mm": {
+      "height_overall": 1985,
+      "panel_top_height": 1950,
+      "door_height": 1790,
+      "floor_gap": 150,
+      "door_width": 600,
+      "middle_panel_width": 400,
+      "end_panel_width": 200,
+      "panel_thickness": 12,
+      "lock_height": 1000,
+      "top_rail": [
+        48,
+        35
+      ],
+      "profiles": [
+        [
+          60,
+          27
+        ],
+        [
+          35,
+          27
+        ]
+      ],
+      "standard_cubicle": [
+        1000,
+        1500
+      ]
+    },
+    "light": null,
+    "link": "https://www.greenlamsturdo.com/product_category/restroom-cubicles/magna-collection/fuse-in/",
+    "opened": "2026-12-31",
+    "notes": "Drawing: https://www.greenlamsturdo.com/wp-content/uploads/2023/06/Technical-Drawings-Fuse-in.pdf . Material list: https://www.greenlamsturdo.com/wp-content/uploads/2023/06/BOQ-Fuse-in.pdf (floor gap 100 to 150). Three hinges per door, the top one 150 mm below the door top. Legs 100 mm to each side of a divider. Metal in charcoal black and antique gold. Drawn cubicles are 1003 and 1021 mm wide and 1200 mm deep: use the drawn size, with shorter side panels."
+  },
+  {
+    "id": 20,
+    "use": "Glass doors: pull handle",
+    "maker": "d line",
+    "product": "Knud Holscher collection, pull handle straight, PVD black, 19 mm, 650 mm (144212P4657)",
+    "size_mm": {
+      "length": 669,
+      "fixing_centres": 650,
+      "diameter": 19,
+      "projection": 65
+    },
+    "light": null,
+    "link": "https://dline.com/products/global/knud-holscher-collection-pull-handle-straight-pvd-black/",
+    "opened": "2026-12-31",
+    "notes": "Data sheet: https://dline.com/upload/files/product-data-sheet/144212P4657.pdf (it describes the stainless steel base item 14421202657; same sizes). Stainless steel AISI 316, made to order. Also 14 or 32 mm thick and 125 to 650 mm between fixings. The sheet also lists PVD bronze; a separate page for that finish did not open (404)."
+  },
+  {
+    "id": 21,
+    "use": "Timber doors: lever handle",
+    "maker": "d line",
+    "product": "Knud Holscher collection, lever handle L, PVD bronze, 14 mm (140416P5011)",
+    "size_mm": {
+      "length_overall": 135,
+      "lever_length": 117,
+      "tube_diameter": 14,
+      "rose_diameter": 50,
+      "projection": 49,
+      "door_face_to_tube_centre": 42,
+      "door_thickness_min": 33,
+      "door_thickness_max": 59
+    },
+    "light": null,
+    "link": "https://dline.com/products/global/knud-holscher-collection-lever-handle-l-pvd-bronze/",
+    "opened": "2026-12-31",
+    "notes": "Data sheet: https://dline.com/upload/files/product-data-sheet/140416P5011.pdf (it describes the stainless steel base item 14041602011). The rose thickness is not printed. Made to order. Same lever in PVD black, 140416P4011: https://dline.com/products/global/knud-holscher-collection-lever-handle-l-pvd-black/"
+  },
+  {
+    "id": 22,
+    "use": "Glass doors: floor spring",
+    "maker": "dormakaba",
+    "product": "BTS 75 V",
+    "size_mm": {
+      "length": 285,
+      "width": 82,
+      "height": 50,
+      "cover_plate_length": 308,
+      "cover_plate_width": 105,
+      "cover_plate_thickness": 1.5,
+      "door_width_max": 1100
+    },
+    "light": null,
+    "link": "https://www.dormakaba.com/in-en/offering/products/door-hardware/door-closers/bts-75-v--do_293",
+    "opened": "2026-12-31",
+    "notes": "From the maker's Indian site. Brochure: https://my.dormakaba.com/medias/bts80-75v-gb-0415-pdf.pdf?context=bWFzdGVyfHJvb3R8Mzg0ODg0fGFwcGxpY2F0aW9uL3BkZnxoOTgvaDNjLzg4ODQ3Nzc0MTg3ODIucGRmfGRjNjQ2MjZlMDc1YzU0MDAwYjVlNGQxNWRhNDdhOTY2Y2MwMWRkZTQzYzljYThkNWNkN2VhNWI0MjRiNDQ4NjQ . Doors up to 120 kg, EN 1 to 4, 3.0 kg. Only the cover plate is visible in the floor: stainless steel or satin brass."
+  },
+  {
+    "id": 23,
+    "use": "Desks: monitor arm",
+    "maker": "Colebrook Bosson Saunders",
+    "product": "Ollin single monitor arm, black",
+    "size_mm": {
+      "reach_max": 674,
+      "height_max": 508,
+      "vertical_travel": 367,
+      "vesa": [
+        75,
+        100
+      ],
+      "desk_clamp_max": 65,
+      "desk_top_mount": [
+        12,
+        25
+      ]
+    },
+    "light": null,
+    "link": "https://www.colebrookbossonsaunders.com/products/ollin",
+    "opened": "2026-12-31",
+    "notes": "Maximum height, reach and 2.35 kg are from https://eustore.hermanmiller.com/pages/product-details-ollin-monitor-arm . Carries 0 to 9 kg. The size of the base is not printed."
+  },
+  {
+    "id": 24,
+    "use": "Desks: 27 inch monitor (size only, stays unbranded)",
+    "maker": "Dell",
+    "product": "Dell Pro P 27 QHD USB-C Hub Monitor, P2725DE",
+    "size_mm": {
+      "width": 612.5,
+      "height": 356.6,
+      "depth": 50,
+      "height_with_stand_min": 385.7,
+      "height_with_stand_max": 535.7,
+      "depth_with_stand": 192.2,
+      "stand_width": 272.8,
+      "stand_depth": 189,
+      "stand_height": 428.3,
+      "bezel_top_left_right": 7.88,
+      "bezel_bottom": 13,
+      "vesa": 100
+    },
+    "light": null,
+    "link": "https://www.dell.com/en-in/shop/monitors/apd/dell-pro-p-27-qhd-usb-c-hub-monitor-p2725de/p2725de_monitor/-",
+    "opened": "2026-12-31",
+    "notes": "From the Indian shop. The panel weighs 4.60 kg, so the arm in no. 23 carries it."
+  },
+  {
+    "id": 25,
+    "use": "Conference table: flush power box",
+    "maker": "EVOline (Schulte-Elektrotechnik)",
+    "product": "BackFlip",
+    "size_mm": {
+      "lid_length": 225.2,
+      "lid_width": 104.8,
+      "plate_thickness": 3,
+      "body_length": 212,
+      "depth": 53
+    },
+    "light": null,
+    "link": "https://www.evoline.com/en/products/systems/backflip",
+    "opened": "2026-12-31",
+    "notes": "Data sheet: https://www.evoline.com/fileadmin/Medien/Downloads/Datenblaetter/EVOline_Datenblatt_BackFlip.pdf . The plate is 2.7 to 3 mm in stainless steel or lacquered metal, 5 mm in glass or ceramic. Can be mounted flush. Two sockets and USB, IP20. The drawn table slot is 100 x 1738 mm: the lid is 4.8 mm wider than drawn, and at most 7 units fit in line (1576 mm). The drawing wins: keep the slot 100 mm wide."
+  },
+  {
+    "id": 26,
+    "use": "Ceilings: linear slot diffuser",
+    "maker": "TROX",
+    "product": "PURELINE35, one slot, PL35-1",
+    "size_mm": {
+      "face_width": 35,
+      "face_width_with_border": 55,
+      "length_min": 600,
+      "length_max": 1950,
+      "length_step": 150,
+      "face_width_2_3_4_slots": [
+        62,
+        89,
+        116
+      ],
+      "face_width_with_border_2_3_4_slots": [
+        82,
+        109,
+        136
+      ]
+    },
+    "light": null,
+    "link": "https://www.trox.de/en/slot-diffusers/pureline35-664106b2aa1834b4",
+    "opened": "2026-12-31",
+    "notes": "Data sheet: https://cdn.trox.de/564fe0ba4e577b9d/bff61fdc3d6b/PURELINE35_PD_2026_03_02_DE_en.pdf . Blades black, grey or white; frame anodised or any RAL colour; end plates and corner pieces are available. The 55 mm face comes close to the 57 mm light line."
+  },
+  {
+    "id": 27,
+    "use": "Ceilings: concealed sprinkler",
+    "maker": "Viking",
+    "product": "VK4621 concealed pendent sprinkler, K5.6",
+    "size_mm": {
+      "cover_plate_diameter": 70,
+      "cover_plate_diameter_large": 84,
+      "ceiling_opening_min": 57,
+      "adjustment": 13
+    },
+    "light": null,
+    "link": "https://www.vikinggroupinc.com/index%2Ephp/products/fire-sprinklers/standard-coverage-qr/pendent/vk4621",
+    "opened": "2026-12-31",
+    "notes": "Data sheet: https://www.vikinggroupinc.com/sites/default/files/2026-10/092121_09a.pdf . Only the flat cover plate is visible (2 3/4 or 3 5/16 inch). Colours include white, ivory, black, brushed copper and antique brass. Positions are not on the drawing; a fire engineer has to set them."
+  },
+  {
+    "id": 28,
+    "use": "Ceilings: smoke detector",
+    "maker": "Hochiki",
+    "product": "SOC-E3N photoelectric smoke detector, white, on base YBN-R/6",
+    "size_mm": {
+      "diameter": 100,
+      "height": 38,
+      "base_height": 8,
+      "height_with_base": 46
+    },
+    "light": null,
+    "link": "https://www.hochikiasiapacific.com/soc-e3n",
+    "opened": "2026-12-31",
+    "notes": "Data sheet: https://assets.hochikiglobal.com/assetbank-hochikieurope/assetfile/16291.pdf . Base: https://www.hochikiasiapacific.com/ybn-r-6 . The total of 46 mm is my sum (38 + 8). Also in black and ivory. EN 54-7, IP42. Not a flush type: I found no confirmed sizes for flush detectors."
+  },
+  {
+    "id": 29,
+    "use": "Two passenger lifts, landing doors and call panel",
+    "maker": "TK Elevator",
+    "product": "EOX, landing doors two-panel (L2 side opening or C2 centre opening), Series 50 landing fixtures",
+    "size_mm": {
+      "door_width_min": 800,
+      "door_width_max": 1000,
+      "door_height_min": 2000,
+      "door_height_max": 2300,
+      "cabin_1000kg": [
+        1600,
+        1400
+      ],
+      "shaft_width_1000kg_L2": 2100,
+      "shaft_width_1000kg_C2": 2220,
+      "call_panel_LOP51": [
+        91,
+        171,
+        19
+      ],
+      "indicator_over_door_LIP50": [
+        260,
+        91,
+        19
+      ],
+      "frame_width": null
+    },
+    "light": null,
+    "link": "https://digital.brochure.tkelevator.com/en-IL/brochure/eox1b/series-50-landing-fixtures/",
+    "opened": "2026-12-31",
+    "notes": "Door sizes are for cars up to 1000 kg (13 persons): https://digital.brochure.tkelevator.com/en-IL/brochure/eox1b/planning-8/ and https://digital.brochure.tkelevator.com/en-IL/brochure/eox1b/shaft-dimensions-1000-kg-at-1-0-m-s/ . Landing doors in stainless steel, primed or framed glass. The door frame width is NOT printed; a sister US model (evolution 200) prints at least 51 mm. The drawn openings are 1000 and 999 mm wide in a 115 mm wall: a 900 mm door with 50 mm on each side fits (my arithmetic). Sale in India not confirmed: the maker's Indian page lists only enta100, 200 and 300. Indian alternative: Schindler 3000, https://www.schindler.in/en/elevators/passenger/schindler-3000.html , 1020 kg, car 1600 x 1500, centre door 900 x 2000 or 2100, hairline, linen or mirror stainless steel. Bronze landing doors were not confirmed for either; Schindler lists rose gold for car doors."
+  },
+  {
+    "id": 30,
+    "use": "Meeting display, 75 inch",
+    "maker": "LG",
+    "product": "75UH5N UHD signage display (India)",
+    "size_mm": {
+      "width": 1679.5,
+      "height": 958.7,
+      "depth": 29.7,
+      "bezel": 12.9,
+      "vesa": [
+        600,
+        400
+      ]
+    },
+    "light": null,
+    "link": "https://www.lg.com/in/business/information-display/digital-signage/standard-premium/75uh5n/",
+    "opened": "2026-12-31",
+    "notes": "35.7 kg. 86 inch, 86UH5N: 1928.8 x 1099.8 x 29.7, bezel 13.4, 53 kg, https://www.lg.com/in/business/information-display/digital-signage/standard-premium/86uh5n/ ; it also fits the drawn 2781 mm wide conference niche. 55 inch, 55UH5N-M (global page): 1231.4 x 707.2 x 29.7, bezel 8.9 and 12.9 at the bottom, https://www.lg.com/global/business/commercial-display/digital-signage/standard/55uh5n-m/ ; the TV drawn in Meeting 02 is 1199 mm wide, 32 mm less. Screens stay unbranded in the model."
+  },
+  {
+    "id": 31,
+    "use": "Pantry: built-in microwave",
+    "maker": "Bosch",
+    "product": "Series 6 built-in microwave oven CMA585MS0I (India)",
+    "size_mm": {
+      "height": 454,
+      "width": 594,
+      "depth": 570,
+      "niche_height": [
+        450,
+        452
+      ],
+      "niche_width": [
+        560,
+        568
+      ],
+      "niche_depth": 550
+    },
+    "light": null,
+    "link": "https://www.bosch-home.in/en/product/cooking-baking/built-in-ovens/builtinovenswithmicrowave/CMA585MS0I",
+    "opened": "2026-12-31",
+    "notes": "Data sheet: https://media3.bosch-home.com/Documents/specsheet/en-IN/CMA585MS0I.pdf . Stainless steel, 900 W, 44 l; the shop said \"Limited Stock\". Fridge: the drawn one is 561 mm wide and 482 mm deep. Bosch KIN86AF30I is 1772 high x 558 x 545 (https://www.bosch-home.in/en/product/built-in-bottom-freezer/KIN86AF30I), 63 mm deeper than drawn and marked \"Currently unavailable\" that day. No fridge as shallow as 482 mm was found."
+  },
+  {
+    "id": 32,
+    "use": "Flush floor box",
+    "maker": "OBO Bettermann",
+    "product": "UDHOME4 2V floor box, stainless steel, 7427232",
+    "size_mm": {
+      "visible_width": 199,
+      "visible_length": 199,
+      "installation_width": 202,
+      "installation_length": 202,
+      "lid_recess_for_stone": 15,
+      "depth_min": 95,
+      "depth_max": 125
+    },
+    "light": null,
+    "link": "https://www.obo-bettermann.com/en-xi/products/udhome4-floor-box-freely-equippable-stainless-steel-15-7427232.html",
+    "opened": "2026-12-31",
+    "notes": "The lid takes a 15 mm stone inlay, so in the limestone floor only a thin steel frame is visible. Stainless steel 1.4301, IK10, IP20 in use and IP40 closed, 3000 N on a small and 5000 N on a large area, up to 6 Modul 45 units. Larger: UDHOME9 7427316, 243 x 243 visible, https://www.obo-bettermann.com/en-xi/products/floor-box-udhome9-two-double-nf-stainless-steel-15-7427316.html"
+  },
+  {
+    "id": 33,
+    "use": "Light switch plate (European format)",
+    "maker": "JUNG",
+    "product": "LS 990 frame 1-gang, dark (lacquered aluminium), AL 2981 D",
+    "size_mm": {
+      "width": 81,
+      "height": 81,
+      "depth": 11,
+      "rocker_width": 70,
+      "rocker_height": 70,
+      "depth_at_rocker_tip": 18,
+      "corner_radius": 1.5,
+      "length_2_3_4_5_gang": [
+        152,
+        223,
+        294,
+        365
+      ]
+    },
+    "light": null,
+    "link": "https://www.jung-group.com/en-DE/p/Frame-1-gang-dark/AL-2981-D",
+    "opened": "2026-12-31",
+    "notes": "Depth, rocker and radius are from the maker's drawing of the anthracite version of the same frame: https://www.jung.de/application/filebrowser/assets/customer-downloads/Designdata/LS990M/eng/JUNG_EN_Designdata_LS990_metal_anthracite.pdf . Several gangs can be mounted side by side or one above the other. The bronze version (BRG 2981) did not open (403)."
+  }
+]

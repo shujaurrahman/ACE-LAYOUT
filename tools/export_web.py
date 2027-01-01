@@ -95,14 +95,14 @@ class Sets:
         if nr != "|" and nr not in T["nr"]: nr = next(k for k in T["nr"] if [v if v != "None" else "" for v in k.split("|")] == nr.split("|"))
         color, nrf, cover = f("color", d.get("map")), f("nr", nr), f("cover", d.get("alpha_map"))
         if kind in ("solid", "glow", "mirror") and not (color or nrf or cover): return -1
-        k = (kind, color, nrf, cover, bool(d.get("cut")), d.get("normal_scale", 1.) if nrf else 0, .15 if name.startswith(SOFT) else .5, float(d.get("metal") or 0), d.get("emit"), d.get("aspect"), name if kind in ("glass", "mirror") else None)
+        k = (kind, color, nrf, cover, bool(d.get("cut")), d.get("normal_scale", 1.) if nrf else 0, d.get("spec", .15 if name.startswith(SOFT) else .5), float(d.get("metal") or 0), d.get("emit"), d.get("aspect"), name if kind in ("glass", "mirror") else None)
         if k not in s.key: s.key[k] = len(s.list); s.list.append(dict(name=name.split("|")[0], kind=kind, color=color, nr=nrf, cover=cover, cut=k[4], normal=k[5], spec=k[6], metal=k[7], **{n: d[n] for n in ("emit", "aspect", "alpha", "rough") if n in d and kind in ("screen", "glass")}))
         return s.key[k]
 
 
 def look_of(d, name, textured):
     """Colour factor, roughness factor (or roughness), metal, emission code, specular of one material."""
-    c = lin(d.get("color", "#ff00ff")); rough = d.get("rough", .8); metal = float(d.get("metal") or 0); glow = 0; spec = .15 if name.startswith(SOFT) else .5
+    c = lin(d.get("color", "#ff00ff")); rough = d.get("rough", .8); metal = float(d.get("metal") or 0); glow = 0; spec = d.get("spec", .15 if name.startswith(SOFT) else .5)
     if d.get("map"): c = c / np.maximum(d.get("map_avg") or [1, 1, 1], 1e-4)
     if textured: rough = rough / max(d.get("rough_avg") or 1, 1e-3) if d.get("rough_map") else rough
     if d.get("kind") == "glow": c = c / lum(c); mx = c.max(); c = c / mx; glow = int(round(16 * (math.log2(mx * d.get("nits", 2000) / LM_PER_W) + 8))); spec = 0
@@ -300,7 +300,7 @@ def main():
                 d = min([area.exterior.distance(q) if area.geom_type == "Polygon" else 9, *(s.distance(q) for s in solid)]); v = min(d, .9) - .12 * q.distance(cm)
                 if best is None or v > best[0]: best = (v, x, z)
         a = np.array([mean["cells"][c]["area"] for c in pc]); E = {k: (np.array([mean["cells"][c][k] for c in pc]) * a[:, None]).sum(0) / max(a.sum(), 1e-6) for k in ("day", "lamps")}; ev = {}
-        for sn, s in look["states"].items(): e = lum(E["day"]) * (s["sky"] if sn != "day" else 1) + lum(E["lamps"]) * s["lamps"]; ev[sn] = round(float(np.clip(au["base"] + au["gain"] * math.log2(1 / max(e, 1e-3)), au["min"], au["max"])), 2)
+        for sn, s in look["states"].items(): e = lum(E["day"]) * (s["sky"] if sn != "day" else 1) + lum(E["lamps"]) * s["lamps"]; ev[sn] = round(float(np.clip(au["base"] + au["gain"] * math.log2(1 / max(e, 1e-3)), au["min"], au["max"])) + au.get("trim", {}).get(pc[0], 0), 2)
         rooms.append(dict(id=pc[0], cells=pc, min=[round(x0, 3), 0, round(z0, 3)], max=[round(x1, 3), max(shape[c][1] for c in pc), round(z1, 3)], at=[round(float(best[1]), 2), 1.5, round(float(best[2]), 2)], ev=ev))
     R3 = lambda v: [round(float(x), 5) for x in v]; movers = []
     for i, m in enumerate(J["movers"]):
@@ -311,7 +311,7 @@ def main():
         movers.append(o)
     table = {k: F.close() for k, F in files.items()}; zones = [dict(id=z, **{k: f"lm/{z}_{k}.exr" for k in ("day", "lamps")}, **{"small_" + k: f"lm/s/{z}_{k}.exr" for k in ("day", "lamps")}) for z in J["zones"]]
     cs = [dict(id=c, room=int(probe[i]), region=rn[region[i]], zone=int(J["zone_of"][i]) if isinstance(J["zone_of"], list) else J["zone_of"][c], ceil=shape[c][1], ring=[[round(float(a), 3) for a in q] for q in shape[c][0].exterior.coords[:-1]]) for i, c in enumerate(cells)]
-    json.dump(dict(version=1, fingerprint=J["fingerprint"], grid=dict(at=ORIGIN.tolist(), step=STEP), look=look, files=table, regions=rn, rooms=rooms, cells=cs, zones=zones, materials=sets.list, chunks=chunks, lod=LOD, movers=movers, models=models, seats=seats, seatlight=seatlight), open("web/data/scene.json", "w"), separators=(",", ":"))
+    json.dump(dict(version=1, fingerprint=J["fingerprint"], grid=dict(at=ORIGIN.tolist(), step=STEP), look=look, sun=dict(json.load(open("build/bake/sun.json")), solid=[[round(v / 1000, 3) for v in ((a[0] - g, a[1] - g, a[2] + g, a[3] + g))] for s in json.load(open("plan/ace_plan.json"))["shafts_closed"] for a, g in [(s["inner"], 40) if "inner" in s else (s["outer"], -60)]]), files=table, regions=rn, rooms=rooms, cells=cs, zones=zones, materials=sets.list, chunks=chunks, lod=LOD, movers=movers, models=models, seats=seats, seatlight=seatlight), open("web/data/scene.json", "w"), separators=(",", ":"))
     LIGHTER.close(); tot = lambda d: sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(d) for f in fs if "/s" != r[-2:]) / 1e6
     print("rooms", [(r["id"], r["at"][0], r["at"][2], r["ev"]["day"], r["ev"]["night"]) for r in rooms]); print("files", {k: f"{v['bytes'] / 1e6:.1f}>{v['packed'] / 1e6:.2f}" for k, v in table.items()}); print(f"MB: geo {tot('web/data/geo'):.1f}, tex {tot('web/data/tex'):.1f}, light maps {tot('web/data/lm'):.1f}, scene.json {os.path.getsize('web/data/scene.json') / 1e6:.2f}"); print(f"EXPORT OK {time.time() - t0:.0f} s")
 

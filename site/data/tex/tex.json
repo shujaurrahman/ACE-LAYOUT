@@ -11,8 +11,8 @@
    "file": "tex/oak_smoked_color_veneer.avif",
    "w": 2048,
    "h": 1024,
-   "bytes": 124600,
-   "mark": "e6e7f1ce3f77"
+   "bytes": 201180,
+   "mark": "e29d53ef61fa"
   },
   "assets/textures/wool_fabric/color.jpg": {
    "file": "tex/wool_fabric_color.avif",
@@ -32,8 +32,8 @@
    "file": "tex/oak_light_color_veneer.avif",
    "w": 2048,
    "h": 1024,
-   "bytes": 172585,
-   "mark": "aff117ba14a4"
+   "bytes": 282635,
+   "mark": "05fbbc4e4ea4"
   },
   "assets/textures/felt/color.jpg": {
    "file": "tex/felt_color.avif",
@@ -109,8 +109,8 @@
    "file": "tex/limestone_color_slabs.avif",
    "w": 2048,
    "h": 2048,
-   "bytes": 461382,
-   "mark": "817b73fbaa5d"
+   "bytes": 471369,
+   "mark": "8f01642a4e27"
   },
   "assets/props/vase_shoulder/textures/ceramic_vase_02_diff_2k.jpg": {
    "file": "tex/vase_shoulder_ceramic_vase_02_diff.avif",
@@ -118,6 +118,13 @@
    "h": 768,
    "bytes": 23938,
    "mark": "e473cba5e19b"
+  },
+  "assets/art/screen_dunes.jpg": {
+   "file": "tex/art_screen_dunes.avif",
+   "w": 1024,
+   "h": 576,
+   "bytes": 3819,
+   "mark": "514e0f3af0e1"
   },
   "assets/plants/fern_low/textures/fern_02_diff_2k_rgba.png": {
    "file": "tex/fern_low_fern_02_diff.avif",
@@ -132,6 +139,13 @@
    "h": 1184,
    "bytes": 105768,
    "mark": "d3b61c12faca"
+  },
+  "assets/art/screen_mist.jpg": {
+   "file": "tex/art_screen_mist.avif",
+   "w": 1024,
+   "h": 576,
+   "bytes": 5094,
+   "mark": "bafb9241b3ba"
   },
   "assets/textures/boucle_b/color.jpg": {
    "file": "tex/boucle_b_color.avif",
@@ -165,8 +179,8 @@
    "file": "tex/oak_light_b_color_veneer.avif",
    "w": 2048,
    "h": 1024,
-   "bytes": 172879,
-   "mark": "04a8b718f649"
+   "bytes": 236868,
+   "mark": "acc6ba9e4507"
   },
   "assets/textures/ceiling_tile/color.jpg": {
    "file": "tex/ceiling_tile_color.avif",
@@ -193,8 +207,8 @@
    "file": "tex/art_screen_wall.avif",
    "w": 1024,
    "h": 576,
-   "bytes": 7519,
-   "mark": "63a2a1bcf466"
+   "bytes": 22753,
+   "mark": "9d781935370b"
   },
   "assets/textures/wool_fabric_b/color.jpg": {
    "file": "tex/wool_fabric_b_color.avif",
@@ -242,8 +256,8 @@
    "file": "tex/limestone_color_slabs_entry.avif",
    "w": 2048,
    "h": 2048,
-   "bytes": 462928,
-   "mark": "7bc32157cb38"
+   "bytes": 477632,
+   "mark": "efffa17494fe"
   },
   "assets/textures/rug_b/color.jpg": {
    "file": "tex/rug_b_color.avif",
@@ -251,6 +265,13 @@
    "h": 1024,
    "bytes": 470537,
    "mark": "b15cce29d31a"
+  },
+  "assets/art/screen_rings.jpg": {
+   "file": "tex/art_screen_rings.avif",
+   "w": 1024,
+   "h": 576,
+   "bytes": 15480,
+   "mark": "b4e2ad9de05a"
   },
   "assets/plants/anthurium_low/textures/anthurium_botany_01_diff_2k_rgba.png": {
    "file": "tex/anthurium_low_anthurium_botany_01_diff.avif",
@@ -300,8 +321,8 @@
    "file": "tex/oak_smoked_normal_veneer_nr.avif",
    "w": 2048,
    "h": 1024,
-   "bytes": 171426,
-   "mark": "8323355ba388"
+   "bytes": 177801,
+   "mark": "8e1d76811907"
   },
   "assets/textures/brushed_metal/normal_hair_fine.jpg|assets/textures/brushed_metal/rough_hair_fine.jpg": {
    "file": "tex/brushed_metal_normal_hair_fine_nr.avif",
@@ -328,8 +349,8 @@
    "file": "tex/oak_light_normal_veneer_nr.avif",
    "w": 2048,
    "h": 1024,
-   "bytes": 110915,
-   "mark": "5f2da8e9dff1"
+   "bytes": 113475,
+   "mark": "f9b0cc63d9ad"
   },
   "assets/textures/felt/normal.jpg|assets/textures/felt/rough.jpg": {
    "file": "tex/felt_normal_nr.avif",
@@ -447,8 +468,8 @@
    "file": "tex/oak_light_b_normal_veneer_nr.avif",
    "w": 2048,
    "h": 1024,
-   "bytes": 144339,
-   "mark": "fd059e15bc3a"
+   "bytes": 144581,
+   "mark": "2e54ebcf6eed"
   },
   "assets/textures/ceiling_tile/normal.jpg|assets/textures/ceiling_tile/rough.jpg": {
    "file": "tex/ceiling_tile_normal_nr.avif",
@@ -573,10 +594,10 @@
  "cover": {
   "assets/art/glass_band_alpha.png": {
    "file": "tex/art_glass_band_alpha_cover.webp",
-   "w": 256,
-   "h": 2048,
-   "bytes": 532,
-   "mark": "c2da9fcded5f"
+   "w": 64,
+   "h": 1024,
+   "bytes": 38,
+   "mark": "d223749d2862"
   },
   "assets/textures/mesh_fabric/opacity_knit.png": {
    "file": "tex/mesh_fabric_opacity_knit_cover.webp",

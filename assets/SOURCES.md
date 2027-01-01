@@ -84,7 +84,7 @@ All from Poly Haven, CC0, Radiance .hdr, each in 2K (2048x1024) and 4K (4096x204
 
 | Name | Asset (makers) | Link | Use | Brightest point above the horizon |
 |---|---|---|---|---|
-| `outside_4k.hdr` | fort_schanskop_morning (Dimitrios Savva, Jarod Guest) | https://polyhaven.com/a/fort_schanskop_morning | the view out of the windows: a photographed hill view with trees, haze and a far city. Only 4K. `tools/sky_make.py` lays it round the building and makes `assets/sky/day.exr`, `sunset.exr`, `night.exr` from it and the two skies below | not needed |
+| `outside_4k.hdr` | fort_schanskop_morning (Dimitrios Savva, Jarod Guest) | https://polyhaven.com/a/fort_schanskop_morning | the view out of the windows: a photographed hill view with trees, haze and a far city. `outside_8k.hdr` is the same picture with twice the detail, for the day. `tools/sky_make.py` lays it round the building and makes `assets/sky/day.exr`, `sunset.exr`, `night.exr` from it and the two skies below | not needed |
 | `day_soft_2k.hdr`, `day_soft_4k.hdr` | kloofendal_misty_morning_puresky (Greg Zaal) | https://polyhaven.com/a/kloofendal_misty_morning_puresky | daylight without a visible sun, soft and bright; best plain backplate behind the windows | 43.6 deg |
 | `day_hazy_sun_2k.hdr`, `day_hazy_sun_4k.hdr` | kloofendal_28d_misty_puresky (Greg Zaal, Jenelle van Heerden) | https://polyhaven.com/a/kloofendal_28d_misty_puresky | hazy daylight with a soft sun; elevation close to a winter morning sun | 28.5 deg |
 | `day_sun_2k.hdr`, `day_sun_4k.hdr` | qwantani_mid_morning_puresky (Greg Zaal, Jarod Guest) | https://polyhaven.com/a/qwantani_mid_morning_puresky | pale blue daylight with a real sun, for direct light with clear shadows | 40.1 deg |

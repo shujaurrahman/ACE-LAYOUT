@@ -128,7 +128,7 @@ def lift(n, id):
     p.add("gap_dark", upright(shrink(bars[0].union(bars[1]).union(bars[2]).buffer(.01), 9), p0, p1, 0, 8, bevel=0, skip="TB")); out.append(p)
     # lining of the drawn opening
     p = Part(N + "LINING", id=id, coll="DOORS"); s = 6
-    p.add("bronze", box(x0 + 1, y0 + .4, 2, a - s, y1 + 3, top + s, bevel=1.5, skip="BT"), box(b + s, y0 + .4, 2, x1 - 1, y1 + 3, top + s, bevel=1.5, skip="BT"), box(x0 + 1, y0 + .4, top + s, x1 - 1, y1 + 3, PORTAL_H - 20, bevel=1.5, skip="T")); out.append(p)      # reaches from the wall face into the dark pocket: closed all round
+    p.add("bronze_brushed", box(x0 + 1, y0 + .4, 2, a - s, y1 + 3, top + s, bevel=1.5, skip="BT"), box(b + s, y0 + .4, 2, x1 - 1, y1 + 3, top + s, bevel=1.5, skip="BT"), box(x0 + 1, y0 + .4, top + s, x1 - 1, y1 + 3, PORTAL_H - 20, bevel=1.5, skip="T"), light="lm"); out.append(p)      # reaches from the wall face into the dark pocket: closed all round
     # sill with grooves: landing sill, gap, car sill
     pr = [(0, -2), (0, 1), (34, 1)]
     for i in range(6): pr += [(36 + i * 11, 1), (37 + i * 11, -.8), (40 + i * 11, -.8), (41 + i * 11, 1)]
@@ -200,7 +200,7 @@ def relief():
     y = W["LOBBY-N"][3]; x0 = W["STUB-4"][2] + 110; x1 = min(pl.leaf_rect(l, 1)[0] for l in pl.door_leaves("D20")) - 117; z0, z1 = 76, 2688; g = rng("strata", 3); x = np.linspace(x0, x1, 53); u = (x - x0) / 1000
     gaps = np.array([150, 235, 165, 270, 190, 145, 285, 205, 160, 250, 180, 225, 152.]); gaps *= (z1 - z0) / gaps.sum(); base = z1 - np.cumsum(gaps)[:-1]; n = len(gaps); lines = [np.full_like(x, z1)]
     for i, b in enumerate(base): lines.append(b + 40 * np.sin(2 * np.pi * u / 4.6 + .4 + .34 * i) + 15 * np.sin(2 * np.pi * u / 1.9 + 1.1 + .55 * i) + 14 * (g.random() - .5))
-    lines.append(np.full_like(x, z0)); rows = []; low = 5.; e = np.clip(np.minimum(x - x0, x1 - x) / 620, 0, 1); calm = e * e * (3 - 2 * e)     # towards both ends the layers run out into flat plaster
+    lines.append(np.full_like(x, z0)); rows = []; low = 5.; e = np.clip(np.minimum(x - x0, x1 - x) / 620, 0, 1); calm = .08 + .92 * e * e * (3 - 2 * e)     # towards both ends the layers get flatter and run into a metal edge that is deeper than they are
     for i in range(n):
         U, V = lines[i], lines[i + 1]; lip = low + .6 + calm * (5.4 + 24 * (.5 + .5 * np.sin(2 * np.pi * u / 3.4 + 1.9 * i + .8)) ** 1.1); top = U - (4 if i else 0)
         for t in (0, .14, .34, .54, .72, .87, .96, 1): rows.append((top + (V - top) * t, low + (lip - low) * t ** 1.5))
@@ -208,7 +208,7 @@ def relief():
     Z = np.array([r[0] for r in rows]); D = np.array([r[1] for r in rows]); X = np.broadcast_to(x, Z.shape); G = np.stack([X, y + D, Z], 2); m = grid(G, smooth=0, key="relief")
     if kit._flat(m.P)[0][:, 1].mean() > 0: m.flip()
     m.UV = np.stack([m.P[..., 0], m.P[..., 2]], -1); p = Part("LOBBY_RELIEF"); p.add("plaster", m.smooth(32), light="vx")
-    p.add("bronze_brushed", box(x0 - 5, y + 1, z0, x0 + .5, y + 12, z1, bevel=1, skip="N"), box(x1 - .5, y + 1, z0, x1 + 5, y + 12, z1, bevel=1, skip="N"), light="vx")
+    p.add("bronze_brushed", box(x0 - 5, y + 1, z0, x0 + .5, y + 28, z1, bevel=1, skip="N"), box(x1 - .5, y + 1, z0, x1 + 5, y + 28, z1, bevel=1, skip="N"), light="vx")
     return [p]
 
 
@@ -250,7 +250,7 @@ def strokes(ch, b, h):
     return []
 
 
-def wall_lamp(name, X, Y, facing, a=1150, b=2150, lm=190):
+def wall_lamp(name, X, Y, facing, a=1150, b=2150, lm=135):
     """Slim upright wall lamp: bronze bar in front of an opal rod, so only the wall beside it is lit."""
     p = Part(name); p.add("bronze", box(-9, 62, a, 9, 72, b, bevel=1.5, skip=""), *[box(-7, 1, k - 14, 7, 61, k + 14, bevel=1.5, skip="NS") for k in (a + 160, b - 160)], light="vx"); p.add("glow_35", box(-6, 54, a + 4, 6, 61, b - 4, bevel=0, skip="S"), light="none")
     return [p.at(X, Y, facing)] + [Lamp(f"{name}_{k}", "area", (*placed(sx * 9, 55, X, Y, facing), (a + b) / 2), lm, 3500, aim=(*placed(sx, -.9, 0, 0, facing), 0), size=(b - a - 20, 8), along=(0, 0, 1)) for k, sx in (("A", -1), ("B", 1))]
@@ -318,7 +318,7 @@ def desk():
     p = Part("REC_DESK", id="REC-DESK", coll="FURNITURE"); outline = Polygon(rrect(X0, N, X1, Y1, [0, 0, R, R], 14)); top = outline.difference(Polygon(rrect(X0 + CW, N - 60, X1 + 60, Y1 - CS, [0, 0, 0, 120], 12)))
     st = prism(top, TOP - T, TOP, bevel=1.5, skip="B", grain="y"); p.add("stone_top", st)
     ye = Y1 - 250; ribs = grain(fluted(line(15, ye + 20), 92, 1046, pitch=29.5, depth=11, seg=6, dice=240, key="deskfront"), .9, "deskfront"); p.add("oak_smoked", ribs, light="vx")
-    p.add("bronze_brushed", sweep(line(15, ye + 20), [(-12, 1047), (11.6, 1047), (11.6, 1054), (-12, 1054), (-12, 1047)], smooth=30), light="vx"); p.add("gap_dark", sweep(line(26, ye + 20), [(0, 1054), (0, TOP - T)], smooth=40), light="vx"); p.add("bronze", sweep(line(55, ye + 20), [(0, 0), (0, 92)], smooth=40), light="vx")
+    p.add("bronze_brushed", sweep(line(15, ye + 20), [(-12, 1047), (11.6, 1047), (11.6, 1054), (-12, 1054), (-12, 1047)], smooth=30), light="vx"); p.add("bronze", sweep(line(26, ye + 20), [(0, 1054), (0, TOP - T)], smooth=40), light="vx"); p.add("bronze", sweep(line(55, ye + 20), [(0, 0), (0, 92)], smooth=40), light="vx")
     xi = X0 + 261; ox = lambda *a, k=None, **kw: grain(box(*a, **kw), .85, "desk", k)
     p.add("oak_smoked", ox(xi - 18, wall_f, WT + 2, xi, ye, TOP - T, k=1, bevel=0, skip="WTBNS", grain="y"), ox(xi - 18, Y0 + 418, 92, xi, ye, WT - 27, k=2, bevel=0, skip="WTNS", grain="y"), ox(xi + 1, ye, 92, X1 - 4, ye + 18, TOP - T, k=3, bevel=1.5, skip="WTB", grain="z"))
     p.add("oak_smoked", ox(xi + 1, wall_f, WT - 25, X1 - 2, ye - 1, WT, k=4, bevel=2, skip="NWSB", grain="y"), ox(xi + 1, Y0 + 398, 92, X1 - 40, Y0 + 416, WT - 26, k=5, bevel=1.5, skip="NWTB", grain="z"))
@@ -332,7 +332,7 @@ def desk():
         if i == 1: [d.add(["book_a", "book_b", "book_c", "book_b", "book_b"][k], box(u0 + 20, v0 + 24 + k * 34, a + 15, u0 + 250, v0 + 54 + k * 34, a + 160, bevel=1.5, skip="B"), light="vx") for k in range(5)]
         out.append(d)
     # what lies on it
-    cy = pl.FURN["REC-CHAIR"]["center"][1]; q = Part("REC_DESK_WORK"); monitor(q, X0 + 440, cy, "E", WT); keyboard(q, X1 - 90, cy + 6, "E", WT, 1.5); q.add("plastic_black", cushion(X1 - 145, cy - 318, WT, X1 - 40, cy - 256, WT + 32, r=22, puff=3, n=5, skip="B"), light="vx"); phone(q, X0 + 440, ye - 130, "E", WT, -9)
+    cy = pl.FURN["REC-CHAIR"]["center"][1]; q = Part("REC_DESK_WORK"); monitor(q, X0 + 440, cy, "E", WT, 500, 282, 20); keyboard(q, X1 - 90, cy + 6, "E", WT, 1.5); q.add("plastic_black", cushion(X1 - 145, cy - 318, WT, X1 - 40, cy - 256, WT + 32, r=22, puff=3, n=5, skip="B"), light="vx"); phone(q, X0 + 440, ye - 130, "E", WT, -9)
     q.add("leather_tan", prism(rrect(X1 - 190, cy - 420, X1 - 8, cy + 260, 6, 4), WT, WT + 2.4, bevel=.8).tint(.42)); book(q, X1 - 120, cy + 372, WT, 148, 210, 13, 86, "book_a"); q.add("bronze", tube([(X1 - 175, cy + 330, WT + 17), (X1 - 70, cy + 390, WT + 17)], 3.6, 8), light="vx")
     q.add("plastic_black", cyl(X0 + 320, cy + 190, 30, WT, WT + 2.5, 1, 28), light="vx"); q.add("rubber", tube(bend([(X0 + 344, cy + 8, WT + 150), (X0 + 332, cy + 60, WT + 30), (X0 + 322, cy + 170, WT + 6), (X0 + 320, cy + 188, WT + 1)], 25), 2.6, 6), light="vx"); out.append(q)
     q = Part("REC_DESK_COUNTER"); tx, ty = X0 + 150, cy + 250; tray = Polygon(rrect(tx - 60, ty - 130, tx + 60, ty + 130, 12, 5)); q.add("bronze", prism(tray.difference(shrink(tray, 2.4)), TOP + .4, TOP + 13, bevel=.8, skip=""), prism(shrink(tray, 2.4), TOP + .4, TOP + 3, bevel=0, skip="BR"), light="vx")

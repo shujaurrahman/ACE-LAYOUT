@@ -207,7 +207,7 @@ def cabin_wall(tag, n):
 # ------------------------------------------------------------------ things
 def monitor(name, lift=128, foot=True):
     """27 inch monitor 611 x 355 on a flat foot; looks south, stands at 0, 0."""
-    p = made(name, "27 inch monitor, 611 x 355"); w, h = 305.5, 355; z = lift; p.add("plastic_black", box(-w, -9, z, w, 0, z + h, bevel=1.4, skip="")); p.add("screen_desk", picture((-w + 4, 1.1), (w - 4, 1.1), z + 13, z + h - 4))
+    p = made(name, "27 inch monitor, 611 x 355"); w, h = 305.5, 355; z = lift; p.add("plastic_black", box(-w, -9, z, w, 0, z + h, bevel=1.4, skip="")); p.add(("screen_desk", "screen_rings", "screen_dunes", "screen_mist")[sum(map(ord, name)) % 4], picture((-w + 4, 1.1), (w - 4, 1.1), z + 13, z + h - 4))
     p.add("metal_dark", upright(rrect(-132, -84, 132, 84, 16, 4), (0, -9), (-1, -9), z + h / 2 + 6, 24, bevel=5), box(-27, -62, z + h / 2 - 34, 27, -33, z + h / 2 + 46, bevel=3, skip="S"), light="vx")
     if foot: p.add("metal_dark", prism(rrect(-124, -128, 124, 62, 16, 4), 0, 7, bevel=1.6), box(-25, -60, 6, 25, -50, z + h / 2 + 10, bevel=1.5, skip="B"), light="vx")
     return p
@@ -302,12 +302,12 @@ def small_frame(name, motif, w, h, edge=10, mount=18, mat="bronze", lean=7, leg=
     return p
 
 
-def tumbler(x, y, z, fill=0, seg=18):
+def tumbler(x, y, z, fill=0, seg=28):
     m = [lathe(x, y, [(0, z + .8), (27, z + .8), (30.4, z + 3), (31, z + 6), (36, z + 88), (35.3, z + 89), (34.6, z + 88)], seg, 50, key=(x, y)), disc(x, y, 30, z + 10, seg)]
     return m + ([disc(x, y, 30.4 + fill * .06, z + 11 + fill, seg)] if fill else [])
 
 
-def carafe(x, y, z, seg=22):
+def carafe(x, y, z, seg=32):
     """Glass and water: one skin only, because the glass material already counts a skin as a whole pane."""
     g = lathe(x, y, [(0, z + 1)] + curve([(39, z + 1), (46, z + 7), (49, z + 42), (45, z + 96), (30.5, z + 150), (23.2, z + 186), (24, z + 214), (29, z + 232)], 13) + [(28.3, z + 233), (27.4, z + 232)], seg, 50, key="carafe"); return g, disc(x, y, 43, z + 7.5, seg), disc(x, y, 38.4, z + 118, seg)
 
@@ -418,7 +418,7 @@ def shade_lamp(name, x, y, z, lumen=420, a=168, b=142):
     """Table lamp with a linen shade, open above and below: its inside glows, two pools of light on desk and wall."""
     p = made(name, f"table lamp with a linen shade, diameter {2 * a} x 454"); lo, hi = z + 262, z + 452
     p.add("bronze", cyl(x, y, 80, z, z + 9, bevel=2, seg=36), cyl(x, y, 6, z + 150, hi - 8, bevel=0, seg=12, skip="TB"), *[tube([(x, y, hi - 12), (x + (b - 1) * math.cos(t), y + (b - 1) * math.sin(t), hi - 12)], 1.8, seg=5, caps=False) for t in (.4, 2.5, 4.6)], light="vx"); p.add("limestone", lathe(x, y, [(39, z + 9.4), (45, z + 15), (45, z + 150), (39, z + 157), (0, z + 157)], 30, 35), light="vx")
-    p.add("fabric_sand", lathe(x, y, [(a, lo), (b, hi)], 44, 60), light="vx"); p.add("paper", lathe(x, y, [(a - 2.4, lo), (b - 2.4, hi)], 44, 60).flip(), light="vx"); p.add("bronze_brushed", *[lathe(x, y, [(r - 2.6, h - 1), (r + .8, h - 1), (r + .8, h + 1.6), (r - 2.6, h + 1.6)], 44, 30) for r, h in ((a, lo), (b, hi))], light="vx")
+    p.add("fabric_sand", lathe(x, y, [(a, lo), (b, hi)], 44, 60), light="vx"); p.add("paper", lathe(x, y, [(a - 4, lo), (b - 4, hi)], 44, 60).flip(), light="vx"); p.add("bronze_brushed", *[lathe(x, y, [(r - 4.2, h - 1), (r + .8, h - 1), (r + .8, h + 1.6), (r - 4.2, h + 1.6)], 44, 30) for r, h in ((a, lo), (b, hi))], light="vx")
     p.add("glow_30", flat(circle(x, y, 62, 24), z + 352), flat(circle(x, y, 62, 24), z + 346, up=False), light="none"); return [p, Lamp(name + "_LIGHT", "area", (x, y, z + 340), lumen * .6, 3000, size=(110, 110)), Lamp(name + "_UPLIGHT", "area", (x, y, z + 358), lumen * .4, 3000, aim=(0, 0, 1), size=(110, 110))]
 
 
@@ -516,7 +516,7 @@ def cabin(n):
         screen(x0 + 440, y0 + 280, 42); type_(chair - 20, y1 - 200, 1); out.extend(arm_lamp(T("LAMP"), x0 + 1560, y0 + 138, z, -62)); out.append(paper_tray(T("TRAY"), tint=ESPRESSO).at(rx, ry - 190, 92, zr)); out.append(potted(T("PLANT"), "fern_low", "d", rx - 10, ry + 250, zr, 84, 128, .5, 40)); note(x1 - 190, y1 - 196, -4, "book_b"); out.append(lead(T("LAMP_CABLE"), x0 + 1560, y0 + 138, 82, (x0 + 1434, y0 + 86), z, True, 5))
         out.append(mug(T("MUG"), tint=.3).at(x1 - 560, y0 + 196, 140, z)); out.append(folder(T("FOLDER"), GREIGE).at(x1 - 860, y0 + 190, 84, z)); out.append(art(T("ART"), west, wy(5840), 1500, "art_2", 640, 640, 84))
     if n == 4:
-        screen(x0 + 575, y0 + 236, 48); type_(chair - 90, y1 - 212, 3); out.extend(dome_lamp(T("LAMP"), x0 + 186, y1 - 99, z)); out.append(lead(T("LAMP_CABLE"), x0 + 186, y1 - 99, 85, (x0 + 171, y0 + 378), z)); out.append(spectacles(T("GLASSES")).each(lambda m: m.turn(4).move(-78, 34, 9.3).turn(-9, (0, 0)).move(chair + 410, y1 - 236, z))); books(rx + 20, ry + 250, zr, "E", ("book_b", 268, 200, 28, 3, .9), ("book_c", 246, 182, 22, -4, 1.1), ("leather_tan", 208, 148, 17, 6, .5)); note(chair + 410, y1 - 236, -9, "book_c", open=True)
+        screen(x0 + 575, y0 + 236, 48); type_(chair - 90, y1 - 212, 3); out.extend(dome_lamp(T("LAMP"), x0 + 186, y1 - 99, z)); out.append(lead(T("LAMP_CABLE"), x0 + 186, y1 - 99, 85, (x0 + 171, y0 + 378), z)); out.append(spectacles(T("GLASSES")).each(lambda m: m.turn(4).move(-78, 34, 0).turn(-9, (0, 0)).move(chair + 762, y1 - 236, z))); books(rx + 20, ry + 250, zr, "E", ("book_b", 268, 200, 28, 3, .9), ("book_c", 246, 182, 22, -4, 1.1), ("leather_tan", 208, 148, 17, 6, .5)); note(chair + 410, y1 - 236, -9, "book_c", open=True)
         out.append(cup(T("CUP")).at(chair + 130, y0 + 170, 250, z)); out.append(mobile(T("MOBILE")).at(x0 + 610, y1 - 270, 12, z)); vase("vase_shoulder", rx - 30, ry - 60, zr, .74, .42, 190, [((170, -60, 400), 21, 96), ((-40, 100, 360), 18, 90), ((90, 150, 320), 17, 84), ((30, -140, 330), 16, 82), ((-90, -20, 270), 13, 76)]); out.append(art(T("ART"), west, wy(5640), 1500, "art_1", 1040, 601, 84))
     return out
 
@@ -593,13 +593,13 @@ def head(n):
         out += head_wall(tag, p0, p1, 26, 1090, "art_4", 0, 1120, 800)[2] + [head_desk(tag, f"{id}-DESK", chair, "stone_top", .42)] + ret(tag, f"{id}-RETURN", -1, reach=(172, 172, 138)) + storage(tag, f"{id}-STORAGE", [("N", 472), ("E", 313), ("F", 313), ("F", 313)])
         s = Face((13794, 23459), (12670, 23459)); out.append(art(T("ART_2"), s, 560, 1500, "art_3", 480, 640, 76)); out.extend(wired(tag, x1 - 330, y0 + 236, -34, (x1 - 150, y0 + 120), z)); out.append(keyboard(T("KEYBOARD")).at(chair + 10, y1 - 180, 1, z)); out.append(mouse(T("MOUSE")).at(chair + 300, y1 - 176, -8, z))
         out.extend(shade_lamp(T("LAMP"), rx - 41, ry + 230, zr, a=158, b=134)); out.append(lead(T("LAMP_CABLE"), rx - 41, ry + 230, 80, (x1 - 66, ry + 112), zr, True, 5)); out.append(valet(T("VALET")).at(x0 + 296, y1 - 396, 5, z)); note(x0 + 272, y1 - 190, 7, "book_c", pen=False); out.append(paper_tray(T("TRAY"), "leather_tan", .34).at(rx, ry - 220, 3, zr)); out.append(small_frame(T("FRAME"), "art_2", 130, 130, leg=True).at(x0 + 300, y0 + 200, 24, z)); out.append(cup(T("CUP")).at(chair - 60, y0 + 170, 200, z))
-        out.append(potted(T("PLANT"), "anthurium_low", "e", q[0] + 1010, q[1] + 250, zs, 96, 150, .9, 30, "limestone", .92)); books(q[0] + 260, q[1] + 240, zs, "N", ("book_b", 290, 220, 30, 3, .95), ("book_c", 262, 190, 24, -4, 1.1)); v = Part(T("VASE")); put(v, "vase_bottle", q[0] + 560, q[1] + 260, zs, scale=.9, tint=.45); out.append(sit(v, zs))
+        out.append(potted(T("PLANT"), "anthurium_low", "e", q[0] + 1010, q[1] + 250, zs, 96, 150, .9, 30, "limestone", .92)); books(q[0] + 260, q[1] + 240, zs, "N", ("book_b", 290, 220, 30, 3, .95), ("book_c", 262, 190, 24, -4, 1.1)); v = Part(T("VASE")); put(v, "vase_shoulder", q[0] + 560, q[1] + 260, zs, scale=.9, tint=.45); out.append(sit(v, zs))
     else:
         out += head_wall(tag, p0, p1, 27, 1144, "art_1", 24144 - 22195, 1000, 578)[2] + [head_desk(tag, f"{id}-DESK", chair, "oak_smoked", ESPRESSO)] + ret(tag, f"{id}-RETURN", -1, None, "oak_smoked", (172, 172, 138)) + storage(tag, f"{id}-STORAGE", [("E", 344), ("E", 344), ("N", 530), ("E", 344), ("E", 344)], 41)
         s = Face((17852, 23659), (17256, 23659)); out.append(art(T("ART_2"), s, 298, 1500, "art_2", 310, 310, 66)); out.extend(wired(tag, x1 - 168, y1 + 340, -86, (x1 - 62, y1 + 160), zr)); out.append(keyboard(T("KEYBOARD")).at(x1 - 318, y1 + 350, -88, zr)); out.append(mouse(T("MOUSE")).at(x1 - 322, y1 + 640, -80, zr))
         out.extend(shade_lamp(T("LAMP"), x1 - 190, y0 + 200, z)); out.append(lead(T("LAMP_CABLE"), x1 - 190, y0 + 200, 80, (x1 - 58, y0 + 316), z, True, 5)); out.append(valet(T("VALET"), ESPRESSO).at(x0 + 262, y1 - 250, 78, z)); note(chair - 90, y1 - 262, 8, "book_c", open=True); out.append(folder(T("FOLDER"), GREIGE).at(chair + 300, y1 - 250, -6, z)); out.append(small_frame(T("FRAME"), "art_4", 150, 107, leg=True).at(chair - 10, y0 + 150, -20, z))
         v = Part(T("DESK_PLANT")); put(v, "haworthia_desk", x1 - 170, y1 - 176, z, turn=35); out.append(sit(v, z)); out.append(potted(T("PLANT"), "anthurium_low", "c", q[0] + 364, q[1] + 268, zs, 104, 170, .8, 90)); h = books(q[0] + 1480, q[1] + 236, zs, "N", ("book_b", 300, 224, 32, 3, .95), ("book_c", 270, 196, 24, -4, 1.1))
-        v = Part(T("BOWL")); put(v, "bowl_wood", q[0] + 1480, q[1] + 236, h, scale=1.05, turn=40); out.append(sit(v, h)); v = Part(T("VASE")); put(v, "vase_bottle", q[0] + 980, q[1] + 260, zs, scale=.95, tint=.12); out.append(sit(v, zs))
+        v = Part(T("VASE")); put(v, "jug_handle", q[0] + 980, q[1] + 260, zs, scale=1., tint=.45); out.append(sit(v, zs))
     return out
 
 

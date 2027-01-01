@@ -7,12 +7,15 @@ import { LightmapLoader } from './engine/lightmaps.js';
 import { FloorMirror } from './engine/mirror.js';
 import { PaneMirrors, panePlanes } from './engine/panes.js';
 import { RoomProbes } from './engine/probes.js';
+import { Sun } from './engine/sun.js';
 import { PlanVisibility, before } from './engine/visibility.js';
 import { AutoPixelRatio, screenPeriod } from './engine/pace.js';
+import { Steady } from './engine/steady.js';
+import { Lens, LENS, LENS_ON } from './engine/lens.js';
 
 const V = (...a) => new THREE.Vector3(...a), CUT = 2.695, MAIN = 0, ECHO = 1, PROBE = 2, PANE = 3, FULL = 4, CALM = 18, NEAR = 4.5, MID = 10, smooth = t => t * t * (3 - 2 * t), clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const QUALITY = {
-  desktop: { ratio: 1.5, mirror: .5, taps: 1, near: 1, anisotropy: 8, still: 16 }, film: { ratio: 2, mirror: 1, taps: 3, near: 99, anisotropy: 16, still: 32, live: true },
+  desktop: { ratio: 1.5, mirror: .5, taps: 1, near: 1, anisotropy: 8, still: 16, steady: true }, film: { ratio: 2, mirror: 1, taps: 3, near: 99, anisotropy: 16, still: 32, live: true },
   phone: { ratio: 1.5, mirror: .34, taps: 0, near: .5, anisotropy: 4, still: 8, small: true },
 };
 // Strength of the two bakes per time of day. Day keeps the lamps a little lower; evening and night tint what is left of the daylight.
@@ -25,7 +28,7 @@ export class Office {
     Object.assign(this, { canvas, data, base: data, quality, Q: QUALITY[quality], time: 'day', movers: [], listeners: {}, across: 84, planView: false, grow: 1, stats: { calls: 0, triangles: 0, ms: 0, ratio: 1 } });
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, stencil: false, powerPreference: 'high-performance' }); this.renderer.info.autoReset = false; this.renderer.autoClear = true; this.renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
     this.scene = new THREE.Scene(); this.scene.matrixWorldAutoUpdate = false; this.camera = new THREE.PerspectiveCamera(60, 1, .05, 120); this.camera.rotation.order = 'YXZ'; this.eye = new THREE.PerspectiveCamera(); this.eye.matrixAutoUpdate = this.eye.matrixWorldAutoUpdate = false;
-    this.items = []; this.joins = []; this.covers = []; this.panes = []; this.clock = { from: null, to: null, t: 1, span: 1 }; this.ev = null; this.still = { n: 0, key: '' };
+    this.items = []; this.joins = []; this.covers = []; this.panes = []; this.clock = { from: null, to: null, t: 1, span: 1 }; this.ev = null; this.still = { n: 0, key: '' }; this.at = V(0, 0, 0);
   }
   on(n, f) { (this.listeners[n] ||= []).push(f); return () => { this.listeners[n] = this.listeners[n].filter(g => g !== f); }; }
   emit(n, v) { for (const f of this.listeners[n] || []) f(v); }
@@ -34,7 +37,7 @@ export class Office {
   async load(progress = () => {}) {
     const D = this.base, json = async f => (await fetch(D + f)).json(), q = this.Q; let loaded = 0, total = 1, step = 'plan'; const tell = (b, s) => { loaded += b; step = s || step; progress({ loaded: Math.min(loaded, total), total, step }); }; tell(0, 'plan');
     const [S, P, sky, view] = await Promise.all([json('scene.json'), json('plan.json'), json('sky/sky.json'), fetch(D + 'view.bin').then(r => r.arrayBuffer())]); this.model = S; this.plan = P; viewTable(view);
-    const pics = new Map(); S.materials.forEach(m => { for (const k of ['color', 'nr', 'cover']) if (m[k]) pics.set(m[k], { srgb: k === 'color', repeat: k !== 'cover' || !/glass_band/.test(m[k]) }); });
+    const pics = new Map(); S.materials.forEach(m => { for (const k of ['color', 'nr', 'cover']) if (m[k]) pics.set(m[k], { srgb: k === 'color' }); });
     const LM = 9e5, TEX = 2e5, lm = q.small ? LM / 3 : LM; total = Object.values(S.files).reduce((a, f) => a + f.packed, 0) + S.zones.length * 2 * lm + pics.size * TEX + 1.3e6;
     const R = S.rooms; roomDefines.ROOM_COUNT = R.length; roomDefines.ROOM_LEVELS = 6; U.uRoomPos.value = R.map(r => V(...r.at)); U.uRoomMin.value = R.map(r => V(...r.min)); U.uRoomMax.value = R.map(r => V(...r.max));
     const loader = new LightmapLoader(4), files = {}, tex = {}, maps = []; this.sky = {};
@@ -48,7 +51,8 @@ export class Office {
     this.#light(); this.#pieces(files, tex, maps); this.images = new PaneMirrors(panePlanes(this.panes), PANE); this.#doors(); this.#seats(files, tex); this.#background(tex); this.#closures(); await this.#drawing();
     this.probes = new RoomProbes(this.renderer, this.scene, R.map(r => ({ name: r.id, min: V(...r.min), max: V(...r.max), position: V(...r.at) })), { size: q.small ? 128 : 256, layer: PROBE, array: true }); U.uRooms.value = this.probes.array.texture;
     this.probes.before = i => { U.uExposure.value = 2 ** this.#roomEv(i); this.#sort(R[i].at[0], R[i].at[2]); this.#show(null, R[i].at[0], R[i].at[2]); };
-    this.resize(); await this.renderer.compileAsync(this.scene, this.camera); this.#passes(() => this.probes.captureAll(2));
+    this.resize(); if (this.model.sun) { this.sun = new Sun(this.renderer, this.scene, this.model.sun, new THREE.Box3(V(-.5, -.05, -.5), V(21.8, 3.45, 25.8)), this.model.cells.map(c => c.ring), q.small); this.#mix(); }
+    await this.renderer.compileAsync(this.scene, this.camera); this.#sunlight(); this.#passes(() => this.probes.captureAll(2));
     this.period = await screenPeriod(); this.pace = new AutoPixelRatio(this.renderer, { max: q.ratio, period: this.period, onChange: r => { this.stats.ratio = r; } }); this.stats.ratio = this.pace.ratio; this.resize(); this.ready = true; loaded = total; tell(0, 'ready');
   }
   #light() { // which cell and which reflection room lies under a point, 10 cm grid
@@ -70,7 +74,10 @@ export class Office {
       if (c.mirror) for (const r of c.rects) this.mirror.floors.push(new THREE.Box3(V(r[0], -.02, r[1]), V(r[2], .02, r[3])));
       if (c.plan || pane) { // glass stays pane by pane, it is drawn from back to front
         const mesh = fix(new THREE.Mesh(geo, made.get(key))); mesh.frustumCulled = !c.movers; mesh.userData = { c, key };
-        if (c.plan) { mesh.visible = false; this.covers.push(mesh); } else { layers(mesh); this.panes.push(mesh); if (c.rects) this.items.push({ object: mesh, rects: c.rects }); } continue;
+        if (c.plan) { mesh.visible = false; this.covers.push(mesh); } else {
+          layers(mesh); this.panes.push(mesh);
+          if (c.form === 'glass' && set?.cover && q.steady) { const k = key + '|depth'; if (!made.has(k)) made.set(k, glass({ maps: { cover: tex[set.cover] }, mover: !!c.movers, lit, depth: true })); const d = fix(new THREE.Mesh(geo, made.get(k))); d.frustumCulled = false; d.renderOrder = 1500; mesh.add(d); } // stripes on glass, for steady.js: how far away they are
+          if (c.rects) this.items.push({ object: mesh, rects: c.rects }); } continue;
       }
       const name = key + (c.echo ? '|echo' : ''); if (!same.has(name)) same.set(name, { key, set, layers, list: [], parts: [] }); const s = same.get(name); s.list.push(c); s.parts.push(geo);
     }
@@ -80,7 +87,8 @@ export class Office {
       list.forEach((c, i) => this.items.push({ join: mesh, rects: c.rects || [[-99, -99, 99, 99]], ceiling: !!c.ceiling, whole: [first[i], c.i], lod: c.lod?.map(([a, b]) => [a + first[i], b]) }));
     }
     const rect = r => { const xs = r.map(p => p[0]), zs = r.map(p => p[1]), b = [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)]; return r.length === 4 && r.every(p => (Math.abs(p[0] - b[0]) < .002 || Math.abs(p[0] - b[2]) < .002) && (Math.abs(p[1] - b[1]) < .002 || Math.abs(p[1] - b[3]) < .002)) ? b : null; };
-    this.opaque = this.plan.solids.filter(s => ['wall', 'column', 'shaft'].includes(s.kind) && s.y0 < .05 && s.y1 > 2.6).map(s => rect(s.ring)).filter(Boolean); this.vis = new PlanVisibility(this.opaque);
+    this.opaque = this.plan.solids.filter(s => ['wall', 'column', 'shaft'].includes(s.kind) && s.y0 < .05 && s.y1 > 2.6).flatMap(s => { const r = rect(s.ring); if (!r) return []; const a = s.kind === 'wall' && (this.plan.windows || []).filter(w => w.wall === s.id).sort((p, q) => p.from - q.from) || [], out = []; let at = a[0]?.axis === 'y' ? r[1] : r[0]; for (const w of a) { out.push(w.axis === 'y' ? [r[0], at, r[2], w.from] : [at, r[1], w.from, r[3]]); at = w.to; } out.push(a[0]?.axis === 'y' ? [r[0], at, r[2], r[3]] : [at, r[1], r[2], r[3]]); return out; });   // one sees through windows: neighbouring fronts, the glass itself
+    this.vis = new PlanVisibility(this.opaque);
   }
   #doors() {
     const M = this.model.movers, P = this.plan; this.table = new Float32Array(M.length * 16); const t = new THREE.DataTexture(this.table, 4, M.length, THREE.RGBAFormat, THREE.FloatType); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; U.uMovers.value = t; this.inverse = M.map(() => new THREE.Matrix4());
@@ -89,7 +97,7 @@ export class Office {
       const m = M[parts[0]], door = P.doors.find(d => d.id === id), lift = P.lifts.find(d => d.id === id), b = new THREE.Box3(); parts.forEach(i => b.union(new THREE.Box3(V(...M[i].box.slice(0, 3)), V(...M[i].box.slice(3))))); const c = b.getCenter(V()), rest = door?.rest ?? lift?.rest ?? m.rest;
       const kind = door ? 'door' : lift ? 'lift' : m.name === 'Drawer' ? 'drawer' : 'cabinet', r = door ? [(door.opening[0] + door.opening[2]) / 2, 1.05, (door.opening[1] + door.opening[3]) / 2] : c.toArray();
       const g = { id, kind, room: door ? door.rooms[0] : lift ? 'LIFT-LOBBY' : this.roomAt(c.x, c.z), name: door ? door.leads : m.name === 'CONF_TV_DOOR' ? 'TV cabinet' : m.name, at: r, open: rest, target: rest };
-      Object.defineProperties(g, { parts: { value: parts }, speed: { value: 0, writable: true }, wall: { value: door && !['glass', 'double'].includes(door.kind) ? door.opening : null } }); this.movers.push(g); parts.forEach(i => { M[i].group = g; }); this.#place(g);
+      Object.defineProperties(g, { parts: { value: parts }, speed: { value: 0, writable: true }, wall: { value: door && !['glass', 'double', 'fire'].includes(door.kind) ? door.opening : null } }); this.movers.push(g); parts.forEach(i => { M[i].group = g; }); this.#place(g);
     }
     this.#walls();
   }
@@ -120,7 +128,7 @@ export class Office {
   }
   #closures() { // nearly black plates under the floor (round the stair, which goes down) and above the ceilings: through a joint one sees dark, never the sky
     const names = ['uPaper', 'uExposure', 'uView', 'uDither', 'uLut'], material = new THREE.ShaderMaterial({ uniforms: Object.fromEntries(names.map(n => [n, U[n]])), toneMapped: false, vertexShader: 'void main() { gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); }', fragmentShader: `${VIEW} void main() { gl_FragColor = vec4(finish(vec3(.004)), 1.); }` });
-    const room = this.plan.outline, stair = this.plan.rooms.find(r => r.id === 'STAIR').ring, plate = (ring, hole, y, up) => {
+    const room = this.plan.outline, flat = this.plan.rooms.find(r => r.id === 'STAIR').ring, mean = k => flat.reduce((t, p) => t + p[k], 0) / flat.length, stair = flat.map(p => p.map((v, k) => v + Math.sign(v - mean(k)) * .04)), plate = (ring, hole, y, up) => {
       const shape = new THREE.Shape(ring.map(p => new THREE.Vector2(p[0], p[1]))); if (hole) shape.holes.push(new THREE.Path(hole.map(p => new THREE.Vector2(p[0], p[1])))); const g = new THREE.ShapeGeometry(shape), p = g.attributes.position, k = [...g.index.array]; if (up) k.reverse(); return k.flatMap(i => [p.getX(i), y, p.getY(i)]);
     };
     const rim = (ring, a, b) => { // seen from inside only
@@ -138,14 +146,14 @@ export class Office {
   }
 
   // ------------------------------------------------------------------ light
-  #levels(name) { const s = this.model.look.states[name], t = TINT[name]; return { day: t.map(v => v * s.sky), lamps: s.lamps, name }; }
+  #levels(name) { const s = this.model.look.states[name], t = TINT[name]; return { day: t.map(v => v * s.sky), lamps: s.lamps, sun: s.sun ?? 0, name }; }
   #state(name) { const a = this.#levels(name); this.clock = { from: a, to: a, t: 1, span: 1 }; this.#mix(); }
   #mix() {
-    const c = this.clock, k = smooth(c.t), d = c.from.day.map((v, i) => v + (c.to.day[i] - v) * k), l = c.from.lamps + (c.to.lamps - c.from.lamps) * k; U.uDay.value.set(...d); U.uLamps.value.set(l, l, l); const w = this.model.look.states, pane = n => w[n].window ?? 1; U.uWindow.value = pane(c.from.name) + (pane(c.to.name) - pane(c.from.name)) * k; if (this.images) this.images.dark = { day: 0, sunset: .4, night: 1 }[c.to.name] ?? 0;
+    const c = this.clock, k = smooth(c.t), d = c.from.day.map((v, i) => v + (c.to.day[i] - v) * k), l = c.from.lamps + (c.to.lamps - c.from.lamps) * k; U.uDay.value.set(...d); U.uLamps.value.set(l, l, l); this.sunNow = c.from.sun + (c.to.sun - c.from.sun) * k; this.sun?.strength(this.sunNow); const w = this.model.look.states, pane = n => w[n].window ?? 1; U.uWindow.value = pane(c.from.name) + (pane(c.to.name) - pane(c.from.name)) * k; if (this.images) this.images.dark = { day: 0, sunset: .4, night: 1 }[c.to.name] ?? 0;
     const a = this.sky?.[c.from.name], b = this.sky?.[c.to.name]; if (a) { U.uSkyA.value = a.tex; U.uSkyB.value = b.tex; U.uSkyGain.value.set(a.gain, b.gain); U.uSkyMix.value = c.from === c.to ? 0 : k; }
   }
   setTime(name, seconds = 1.2) {
-    if (!this.model) { this.time = name; return; } if (name === this.time && this.clock.t >= 1) return; this.time = name; const now = { day: U.uDay.value.toArray(), lamps: U.uLamps.value.x, name: this.clock.t < .5 ? this.clock.from.name : this.clock.to.name };
+    if (!this.model) { this.time = name; return; } if (name === this.time && this.clock.t >= 1) return; this.time = name; const now = { day: U.uDay.value.toArray(), lamps: U.uLamps.value.x, sun: this.sunNow, name: this.clock.t < .5 ? this.clock.from.name : this.clock.to.name };
     this.clock = { from: now, to: this.#levels(name), t: seconds > 0 ? 0 : 1, span: Math.max(seconds, .01) }; if (seconds <= 0) { this.clock.from = this.clock.to; this.#mix(); this.ev = null; this.#passes(() => this.probes.captureAll(2)); } this.emit('time', name);
   }
   #roomEv(i) { const c = this.clock, r = this.model.rooms[i].ev; return r[c.from.name] + (r[c.to.name] - r[c.from.name]) * smooth(c.t); }
@@ -167,14 +175,16 @@ export class Office {
   }
   roomAt(x, z) { return this.plan.rooms.find(r => inside(r.ring, x, z))?.id ?? this.plan.areas.find(a => x >= a.rect[0] && x <= a.rect[2] && z >= a.rect[1] && z <= a.rect[3])?.id ?? null; }
   pick(nx, ny) {
-    const c = this.camera; c.updateMatrixWorld(); const o = V().setFromMatrixPosition(c.matrixWorld), d = V(nx, ny, .5).unproject(c).sub(o).normalize(), top = this.planView ? CUT : 9; let best = null;
+    const c = this.camera; c.updateMatrixWorld(); const o = V().setFromMatrixPosition(c.matrixWorld), d = V(nx, ny, .5).unproject(c).sub(o).normalize(), top = this.planView ? CUT : 9, sides = []; let best = null;
     const hit = (t, n, more) => { if (t > .02 && (!best || t < best.t)) { const p = o.clone().addScaledVector(d, t); if (p.y <= top + 1e-3) best = { t, p, n, ...more }; } };
     if (d.y < 0) hit(-o.y / d.y, V(0, 1, 0), { floor: true });
     for (const s of this.plan.solids) { // upright prisms: sides and top
-      const r = s.ring, y1 = Math.min(s.y1, top); if (d.y < 0) { const t = (y1 - o.y) / d.y; if (t > 0 && inside(r, o.x + d.x * t, o.z + d.z * t)) hit(t, V(0, 1, 0)); }
-      for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const ex = r[i][0] - r[j][0], ez = r[i][1] - r[j][1], q = d.x * ez - d.z * ex; if (Math.abs(q) < 1e-9) continue; const wx = r[j][0] - o.x, wz = r[j][1] - o.z, t = (wx * ez - wz * ex) / q, u = (wx * d.z - wz * d.x) / q; if (t > 0 && u >= 0 && u <= 1) { const y = o.y + d.y * t; if (y >= s.y0 && y <= y1) { const n = V(ez, 0, -ex).normalize(); if (n.dot(d) > 0) n.negate(); hit(t, n); } } }
+      const r = s.ring, y1 = Math.min(s.y1, top); if (d.y < 0) { const t = (y1 - o.y) / d.y; if (t > 0 && inside(r, o.x + d.x * t, o.z + d.z * t)) { if (s.kind === 'seat') sides.push({ t, n: V(0, 1, 0), r, seat: true }); else hit(t, V(0, 1, 0)); } }
+      for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const ex = r[i][0] - r[j][0], ez = r[i][1] - r[j][1], q = d.x * ez - d.z * ex; if (Math.abs(q) < 1e-9) continue; const wx = r[j][0] - o.x, wz = r[j][1] - o.z, t = (wx * ez - wz * ex) / q, u = (wx * d.z - wz * d.x) / q; if (t > 0 && u >= 0 && u <= 1) { const y = o.y + d.y * t; if (y >= s.y0 && y <= y1) { const n = V(ez, 0, -ex).normalize(); if (n.dot(d) > 0) n.negate(); if (s.kind === 'furniture' || s.kind === 'seat') sides.push({ t, n, r, seat: s.kind === 'seat' }); else hit(t, n); } } }
     }
-    const ray = new THREE.Ray(), b = new THREE.Box3(), at = V(); this.model.movers.forEach((m, i) => { if (!m.click) return; ray.set(o, d).applyMatrix4(this.inverse[i]); b.min.set(...m.box.slice(0, 3)).subScalar(.004); b.max.set(...m.box.slice(3)).addScalar(.004); if (ray.intersectBox(b, at)) { const t = at.distanceTo(ray.origin); hit(t - .002, d.clone().negate().setY(0).normalize(), { mover: m.group.id }); } });
+    // a desk or a cupboard is one solid for walking, yet its own drawers and doors can be reached through its side, and past the chair in front of them
+    const ray = new THREE.Ray(), b = new THREE.Box3(), at = V(), holds = (r, x, z) => r.some(p => p[0] > x - .08) && r.some(p => p[0] < x + .08) && r.some(p => p[1] > z - .08) && r.some(p => p[1] < z + .08); let mine = null; this.model.movers.forEach((m, i) => { if (!m.click) return; ray.set(o, d).applyMatrix4(this.inverse[i]); b.min.set(...m.box.slice(0, 3)).subScalar(.004); b.max.set(...m.box.slice(3)).addScalar(.004); if (ray.intersectBox(b, at)) { const t = at.distanceTo(ray.origin), x = o.x + d.x * t, z = o.z + d.z * t; if ((!mine || t < mine.t) && !sides.some(s => !s.seat && s.t < t - .002 && !holds(s.r, x, z))) mine = { t, x, z, id: m.group.id }; } });
+    for (const s of sides) if (!mine || !s.seat && !holds(s.r, mine.x, mine.z)) hit(s.t, s.n); if (mine) hit(mine.t - .002, d.clone().negate().setY(0).normalize(), { mover: mine.id });
     if (!best) return null; return { point: { x: best.p.x, y: best.p.y, z: best.p.z }, normal: { x: best.n.x, y: best.n.y, z: best.n.z }, floor: !!best.floor, mover: best.mover || null, room: this.roomAt(best.p.x, best.p.z) };
   }
 
@@ -196,18 +206,24 @@ export class Office {
     }
   }
   #fill(g, list, on) { const key = on.join(); if (key === g.key) return; g.key = key; on.forEach((i, k) => { const s = list[i]; g.matrix.array.set(s.m, k * 16); g.seat.array[k * 2] = s.first; g.seat.array[k * 2 + 1] = s.room; }); g.matrix.needsUpdate = g.seat.needsUpdate = true; for (const m of g.meshes) { m.count = on.length; m.visible = on.length > 0; } }
+  #sunlight() { // all pieces in their finest form, the ceilings are replaced by one flat roof
+    if (!this.sun) return; this.sunOld = false; const near = this.Q.near, sky = this.skyBox, on = sky.visible, lid = this.lid.visible; this.Q.near = 99; sky.visible = this.lid.visible = false;
+    this.#passes(() => { this.#show(this.sun.camera, 10.6, 12.6, true); this.sun.draw(); }); this.Q.near = near; sky.visible = on; this.lid.visible = lid;
+  }
   #passes(draw) { const e = U.uExposure.value, p = U.uPaper.value.w, g = U.uGrow.value, c = this.covers.map(m => m.visible), info = this.mirror.uniforms.uMirrorInfo.value, on = info.z, panes = U.uPanePlane.value, w = panes.map(q => q.w); info.z = 0; panes.forEach(q => { q.w = 0; }); U.uPaper.value.w = 0; U.uGrow.value = 1; this.covers.forEach(m => { m.visible = false; }); draw(); panes.forEach((q, i) => { q.w = w[i]; }); U.uExposure.value = e; U.uPaper.value.w = p; U.uGrow.value = g; info.z = on; this.covers.forEach((m, i) => { m.visible = c[i]; }); }
   render(dt = 0) {
     if (!this.ready) return; const t0 = performance.now(), R = this.renderer, c = this.camera, info = R.info; info.reset(); let busy = false;
-    for (const m of this.movers) if (m.open !== m.target) { const w = m.kind === 'lift' ? 3.2 : 4.4, h = Math.min(dt, .05); m.speed += ((m.target - m.open) * w * w - 2 * w * m.speed) * h; m.open += m.speed * h; if (Math.abs(m.open - m.target) < .002 && Math.abs(m.speed) < .02) { m.open = m.target; m.speed = 0; } m.open = clamp(m.open, 0, 1); this.#place(m); this.#walls(); busy = true; }
+    if (this.still.n === 0 && !this.busy) this.pace?.tick(dt * 1000); // before drawing: a new size wipes the picture
+    for (const m of this.movers) if (m.open !== m.target) { const w = m.kind === 'lift' ? 3.2 : 4.4, h = Math.min(dt, .05); m.speed += ((m.target - m.open) * w * w - 2 * w * m.speed) * h; m.open += m.speed * h; if (Math.abs(m.open - m.target) < .002 && Math.abs(m.speed) < .02) { m.open = m.target; m.speed = 0; this.sunOld = true; } m.open = clamp(m.open, 0, 1); this.#place(m); this.#walls(); busy = true; }
+    if (this.sunOld && this.sunNow > 0 && !busy) this.#sunlight();
     if (this.clock.t < 1) { this.clock.t = Math.min(1, this.clock.t + dt / this.clock.span); if (this.clock.t >= 1) { this.clock.from = this.clock.to; this.probes.invalidate(); } this.#mix(); busy = true; }
     c.updateMatrixWorld(); const p = c.matrixWorld.elements, x = p[12], y = p[13], z = p[14], above = y > CUT && (this.planView || this.grow < 1), want = above || this.grow < 1 ? this.#topEv() : this.#wantEv(x, z);
-    this.ev = this.ev == null || this.cut || this.fixed ? want : this.ev + (want - this.ev) * (1 - Math.exp(-dt / .45)); this.cut = false; U.uExposure.value = 2 ** this.ev;
+    this.ev = this.ev == null || this.cut || this.fixed ? want : this.ev + (want - this.ev) * (1 - Math.exp(-dt / .45)); const calm = !above && this.grow >= 1, S = calm && this.Q.steady ? this.steady ||= new Steady(R) : null; if (this.cut || !calm || Math.hypot(x - this.at.x, z - this.at.z) > .8) this.steady?.forget(); this.at.set(x, y, z); this.cut = false; U.uExposure.value = 2 ** this.ev;
     if (this.probes.dirty.size) { const i = this.cellRoom(x, z); this.#passes(() => this.probes.update(Math.max(i, 0))); busy = true; }
     const key = `${Array.from(p, v => v.toFixed(5))}${c.fov.toFixed(3)}${R.domElement.width}${this.grow}${this.ev.toFixed(4)}`, rest = !busy && key === this.still.key && !this.fixed; this.still.key = key; this.still.n = rest ? this.still.n + 1 : 0;
     this.covers.forEach(m => { m.visible = above; }); this.lid.visible = !above && this.grow >= 1; this.#images(c, x, z, above); this.#sort(x, z); this.#show(c, x, z, above);
     const paper = clamp(above ? 1 : (1 - this.grow) * 4, 0, 1), s = this.sheet; U.uPaper.value.set(.957, .945, .922, paper); s.visible = this.grow < .62; s.material.uniforms.strength.value = 1 - smooth(clamp((this.grow - .1) / .5, 0, 1));
-    if (this.still.n > CALM) this.#refine(above); else { this.#frame(above, 0, 0, null); if (this.still.n === 0 && !busy) this.pace?.tick(dt * 1000); }
+    this.busy = busy; if (this.still.n > CALM) this.#refine(above, S); else if (S) S.walk((jx, jy, to) => this.#frame(false, jx, jy, to), c); else this.#frame(above, 0, 0, null);
     const st = this.stats; if (this.still.n <= 4) { st.calls = info.render.calls; st.triangles = info.render.triangles; } st.ms += (performance.now() - t0 - st.ms) * .1;
   }
   #frame(above, jx, jy, target, number = null) { // jx, jy: shift by parts of a pixel, number: which of the pictures that become one
@@ -232,16 +248,16 @@ export class Office {
   get settled() { return this.still.n > CALM + 1 + this.Q.still; }
   /** For stills and the film: the picture of this moment at once, the mean of k pictures that are each shifted by a part of a pixel. */
   exact(k = 4) { const y = this.camera.matrixWorld.elements[13], n = this.still.n; for (let i = 0; i < k; i++) { this.still.n = CALM + 1 + i; this.#refine(y > CUT && (this.planView || this.grow < 1)); } this.still.n = n; }
-  #refine(above) { // nobody moves: many pictures, each shifted by a part of a pixel, become one clean picture; then the graphics chip rests
+  #refine(above, steady = null) { // nobody moves: many pictures, each shifted by a part of a pixel, become one clean picture; then the graphics chip rests
     const R = this.renderer, n = this.still.n - CALM - 1, N = this.Q.still; if (n > N) return; const w = R.domElement.width, h = R.domElement.height;
     if (!this.acc) {
-      const o = { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, generateMipmaps: false }; this.one = new THREE.WebGLRenderTarget(w, h, { ...o, samples: 4 }); this.acc = new THREE.WebGLRenderTarget(w, h, { ...o, depthBuffer: false });
+      const o = { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, generateMipmaps: false }; this.one = this.steady?.one || new THREE.WebGLRenderTarget(w, h, { ...o, samples: 4 }); this.acc = new THREE.WebGLRenderTarget(w, h, { ...o, depthBuffer: false });
       const vertexShader = 'void main() { gl_Position = vec4(position.xy, 0., 1.); }', quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); quad.frustumCulled = false; this.flat = new THREE.Scene(); this.flat.add(quad); this.quad = quad;
       this.add = new THREE.ShaderMaterial({ uniforms: { t: { value: this.one.texture }, k: { value: 1 } }, vertexShader, fragmentShader: 'uniform sampler2D t; uniform float k; void main() { gl_FragColor = vec4(texelFetch(t, ivec2(gl_FragCoord.xy), 0).rgb, k); }', transparent: true, depthTest: false, depthWrite: false });
-      this.show = new THREE.ShaderMaterial({ uniforms: { t: { value: this.acc.texture }, uLut: U.uLut, uExposure: U.uExposure, uView: U.uView, uDither: U.uDither }, vertexShader, fragmentShader: `uniform sampler2D t; ${VIEW} void main() { gl_FragColor = vec4(texelFetch(t, ivec2(gl_FragCoord.xy), 0).rgb + noise(), 1.); }`, depthTest: false, depthWrite: false });
+      this.lens = new Lens(R); this.show = new THREE.ShaderMaterial({ uniforms: { ...this.lens.uniforms, t: { value: this.acc.texture }, uLut: U.uLut, uExposure: U.uExposure, uView: U.uView, uDither: U.uDither }, vertexShader, fragmentShader: `uniform sampler2D t; ${VIEW} ${LENS} void main() { vec2 size = vec2(textureSize(t, 0)); gl_FragColor = vec4(lens(texelFetch(t, ivec2(gl_FragCoord.xy), 0).rgb, gl_FragCoord.xy / size, size.x / size.y) + noise(), 1.); }`, depthTest: false, depthWrite: false });
     }
-    if (this.acc.width !== w || this.acc.height !== h) { this.acc.setSize(w, h); this.one.setSize(w, h); }
+    for (const t of [this.acc, this.one]) if (t.width !== w || t.height !== h) t.setSize(w, h);
     const radical = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; }, d = U.uDither.value, cam = this.flatCam ||= new THREE.Camera(); U.uDither.value = 0; this.#frame(above, radical(n + 1, 2) - .5, radical(n + 1, 3) - .5, this.one, n); U.uDither.value = d;
-    R.autoClear = false; this.add.uniforms.k.value = 1 / (n + 1); this.quad.material = this.add; R.setRenderTarget(this.acc); R.render(this.flat, cam); R.setRenderTarget(null); this.quad.material = this.show; R.render(this.flat, cam); R.autoClear = true;
+    R.autoClear = false; this.add.uniforms.k.value = 1 / (n + 1); this.quad.material = this.add; R.setRenderTarget(this.acc); R.render(this.flat, cam); R.setRenderTarget(null); if (steady) steady.rest(this.acc.texture, smooth((n + 1) / (N + 1))); else { const on = this.Q.live && !above; if (on) this.lens.look(this.acc.texture, w, h); this.lens.uniforms.uLens.value.set(...(on ? LENS_ON : [0, 0, 0])); R.autoClear = false; this.quad.material = this.show; R.render(this.flat, cam); } R.autoClear = true;
   }
 }

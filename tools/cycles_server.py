@@ -43,6 +43,8 @@ def sync(want):
 def shoot(r):
     t = time.time(); s = bpy.context.scene; want = [m for m in (r.get("mods") or "").split(",") if m]; msg = sync(want); s = bpy.context.scene; ol.set_state(state["look"], r.get("time", "day")); v = ol.views()[r["view"]] if r.get("view") else {}
     eye = r.get("eye") or v["eye"]; look = r.get("look") or v["look"]; ol.set_camera(eye, look, float(r.get("fov") or v.get("hfov") or 65), float(r.get("shift") or v.get("shift") or 0), r.get("size") or (1280, 720), level=bool(v) and not v.get("plan") or bool(r.get("level")))
+    for o in s.objects:
+        if o.type == "LIGHT" and o.data.type == "SUN": o.data.energy *= float(r.get("sun") or 1)
     s.cycles.samples = int(r.get("samples") or 64); s.view_settings.exposure += float(r.get("ev") or 0)
     for o in bpy.data.objects:
         if "move" in o: ol.pose(o, json.loads(o["move"]), float(r["open"]) if r.get("open") not in (None, "") else None)

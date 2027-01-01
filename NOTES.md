@@ -80,6 +80,10 @@ Newest at the bottom of each section. Facts about the drawing are in `plan/ace_p
 - **Light of the chairs** travels as one byte per point plus two for its colour, relative to the brightest point of the chair.
 - **Backs of surfaces are drawn almost black.** The model consists of faces that look at a viewer. Through open joints of a few millimetres one could look at the back of a body, and because a back is not drawn, one saw the bright room behind it: bright slits. Now a back is as dark as the inside of a joint. Two dark plates under the floor and above the ceilings close the rest. `tools/check_holes.py` counts what is left: 244 of a million rays, all in joints.
 - Faces behind rubber and shadow joints are not dropped (`open_faces()` in `tools/soup.py`), so a joint has a dark ground.
+- **Calm picture while walking** (`web/src/engine/steady.js`, desktop only): every picture is drawn a part of a pixel beside the one before and laid over the earlier ones, which are first moved to where their things stand now. The first version was calmer at rest but worse in motion: repeated shifting made it soft, and stripes on glass fetched their past from what lies behind them. So: less past the faster something moves, much less where the past does not fit, a little sharpness back for what moves, and stripes on glass write their depth (`depth` in `material.js`). Judged with `web/tests/flicker.test.mjs` against 16-fold finer pictures. Nothing flickered because of surfaces fighting each other.
+- **Change of sharpness:** the pixel ratio changes before a picture is drawn, never after it, because a change wipes the canvas and showed one empty picture.
+- **Clicks go through the side of a desk or cupboard to its own drawers and doors** (`pick()` in `engine.js`). For walking such a piece is one solid, and the solid had swallowed 98 of them.
+- **Tests run in Playwright's own browser**, never in the owner's Chrome: while a test had Chrome open, a click on its icon only brought the test window to the front.
 
 ## Critique
 
@@ -98,3 +102,56 @@ Newest at the bottom of each section. Facts about the drawing are in `plan/ace_p
 - Rugs: one carved line 190 mm inside the edge, deeper colour than first planned, so that they stand out from the limestone.
 - Conference table: stoneware carafe and cups instead of glassware. Glass on a table shows no refraction in the browser and looked like plastic.
 - Toilets: large stone-look tiles, stone vanity with two or three basins, backlit mirrors (one wide mirror for the men), cubicles in smoked oak laminate.
+
+## Publishing
+
+- The owner allowed it on 1 January 2027: source and page go to `github.com/shujaurrahman/ACE-LAYOUT`, from there to their own Vercel account. First version pushed at 12:11. The second push follows when everything is finished (flicker cured, final light, films, stills, tests).
+- Left out on purpose: the architect's PDF and its preview picture (phone numbers, e-mail), the lamp maker's raw light files, benchmark pictures. Kokuyo files were never part of it. The page asks search engines not to list it.
+
+## Labels on the picture
+
+- All words and buttons of the page stand on small paper-coloured labels (`.label` in `web/src/style.css`). Before, they took a light or dark colour and a soft veil from the picture behind them, eight times a second; that looked smoky and shimmered while walking. The labels never change, so the page itself is calm at every time of day.
+- The room names in the view from above use the same labels. On a phone held upright the toolbar is a full-width bar at the lower edge.
+
+## 1 Jan 2027, sun, view and clicks (for critique round 2)
+- **Sun** (`model/look.json`): azimuth 120°, elevation 25°, 15 W/m² (was 137°, 27°, 6). Reason: section 4 asks for a sunlit floor about twice as bright as the shade beside it; before it was about 1.2 times. An assumption like all light.
+- **The direct sun is no longer in the bake.** `tools/bake.py` takes it out of the day light (a second pass with the sun alone and no bounce), the browser adds it live: `web/src/engine/sun.js` draws one depth picture from the sun (4096 × 2048, about 8 mm), made once and again after a door has moved. So edges of sunlight are sharp on every piece and the sun shines on wood, stone and metal. The roof of that picture is the outline of the rooms at 2.69 m.
+- **Outside view** (`tools/sky_make.py`): haze only far away, more light and shade in trees and clouds. Before it looked like fog.
+- **Clicks** pass a chair in front of a drawer or a door and open what is behind it. All 154 moving parts can be reached.
+- **Sun and bake together:** the day bake keeps the sun only after its first bounce (light path depth above 1 in the light's own nodes), and `tools/bake.py` writes `build/bake/sun.json`, which the export puts into `scene.json`. Window glass lets 1.003 of the sun's shadow rays pass in Cycles (10,755 sunlit points measured), so nothing is added for glass. The roof in the browser's sun picture is a solid block from 2.52 to 3.42 m over every room; as a thin sheet it let sun onto the walls above the window heads.
+- **Stone and wood** (`tools/tune_textures.py`): slabs differ by -5.5 to +4.5 % in tone, joints are a little darker, veneers have more leaf and grain contrast; the mean colours are unchanged. Stone floor roughness .25, terrazzo .22, stone tops .18, oak .38 to .44, so that floors and tables show a soft sheen.
+- **Screens:** four neutral wallpapers (`tools/art_screens.py`) instead of one. They show patterns, no data.
+- **Chairs stand exactly as drawn**, all straight. The critic finds them too regular, but rule 1 forbids turning a seat to get a nicer picture.
+- **Repairs after critique round 1** (model): closed voids behind panels, round columns and lift heads get a flat lid in the view from above (`VOIDS` in `model/shell.py`); skirting is matt dark metal, because its mirror image looked broken; smoked oak reflects less (`spec` .28, checked against a path-traced picture of view 02); leaves are more olive; the monitor at the reception stands lower, so the counter hides it; no vase appears twice in one picture. The two short posts in view 12 are the drawn wall stubs and stay.
+- **Light maps:** the two outermost texels of each surface are smoothed after denoising (`rim` in `tools/lightmaps.py`), which cures ragged wall corners.
+- **Privacy band on the glass** (`tools/glass_band.py`): a plain frosted band, z 850 to 1450, that fades out at both edges. The fine lines it had before shimmered while walking. The browser had also drawn only its upper half; the texture now repeats as it should.
+- **Windows by day** mirror 40 % of the room instead of 12 % (`window` in `model/look.json`): the panes read as glass without hiding the view.
+- **Pendants look switched on:** the lower edge is a glowing opal strip; cafeteria pendants 1500 lm, collaboration table lamps 95 and 150 lm.
+- **Lobby:** lift jambs are brushed bronze like the portal (they looked black), the wave wall keeps more than half its depth up to both ends.
+- **Honed stone** has a roughness of .16 instead of .25 (terrazzo .17): lamps and windows draw a long soft streak on it, nothing in it can be read.
+- **Lens** (`web/src/engine/lens.js`): a faint glow around windows and lamps, corners 7 % darker. Only inside the rooms, not in the view from above.
+
+## 1 Jan 2027, afternoon: clean picture (for critique round 3)
+
+- **Nothing vanishes while walking** any more: windows are cut out of the outer walls for the visibility test, the stair door keeps its glass slit, boxes that the eye touches are always drawn (`web/tests/missing.test.mjs`).
+- **Lamps with measured light files** were passed to the renderer with an energy near 1, so it took them for dim and found them with one ray in 240: bright specks on the floors. They are now told in watts, same light (`tools/office_lib.py`, `add_lamp`). The cut of rare bright hits had also cost a quarter of the reception's lamp light; lamps are now baked without that cut, daylight with a mild one.
+- **Light maps:** single wild texels are spread over their neighbours before the smoothing, borders and hidden edges are filled from the visible side, backing strips behind the cafeteria panels take light per corner.
+- **Sun:** edge 5 cm soft, no direct sun above the window heads (2.5 m).
+- **Floor mirror** reads two texels above the contact line, so that no bright strip stands at the foot of a wall.
+- **Privacy band** is one even frosted strip with cut edges. This replaces the faded band of the morning.
+- **Panes:** by day windows mirror 26 %, inner panes 35 % less than bare glass, like a photograph taken with a polarising filter.
+- **Left as it is on purpose:** the exit sign, the end of the brass wave, the chairs in their drawn lines (rule 1 of section 3), the two short wall pieces in the view from above (drawn wall stub `WALL_EXT-W-STUB`).
+- **Film camera** stays level and shifts the lens, so walls stand upright.
+- **Every room is closed:** `covered()` in `model/check.py` looks at a spot every 200 mm. No ceiling above or no floor below means FAIL.
+- **Stair, lower flight:** it goes down through the lower slab into a closed well (`add_slabs`), with one plain batten under the upper half landing. The lamp is an extra, the drawing shows none.
+- **Shafts and the sun:** the inner faces of closed shafts are not in the browser model. For the live sun they are solid blocks (`sun.solid` in `scene.json`).
+- **Narrow wall strips** have texels of 6 mm. `calm()` in `tools/lightmaps.py` evens their grain out along the strip.
+- **Outside by day** comes from an 8k panorama, sunset and night from 4k.
+- **Film recorder** stops with an error when the graphics card drops the page. Before, it went on with a frozen picture.
+- **Smears in weak light:** `settle()` in `tools/lightmaps.py` splits every smoothed light map into bands from fine to coarse and keeps a band only where the baked picture moves more than its own noise. Shadows and lamp cones stay, smears go. `--raw=1` switches it off, `--just=1 --zones=NAME` looks at one zone alone (30 s).
+- **Sun shadows** are filtered over 10 x 10 depth samples of about 5 mm each, weighted in a circle. Thirteen first samples decide whether a spot is fully lit or fully shaded; only edges take the rest.
+- **Leaves** modelled upside down are turned over when a plant is loaded (`upward()` in `model/gltf.py`). The light of a leaf is taken on the side of its normals.
+- **Round parts** get as many sides as their size needs, at most .1 mm off the true circle (`sides()` in `model/kit.py`).
+- **Brightness per room** comes from the baked light, plus a small correction per room under `auto.trim` in `model/look.json`.
+- **Time limit from the owner, 1 January, 17:27:** finish within 4 hours. Decision: the light calculation of 17:30 is the last full one, and there are at most two more critic rounds (4 and 5). If no stop rule of section 9 is reached by then, the owner's limit ends the rounds and the report says so.
+- **Pushes:** the owner asked on 1 January to keep pushing. Every checked version goes to ACE-LAYOUT, not only the last one.

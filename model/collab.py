@@ -209,7 +209,7 @@ def loose(R):
     def on_long(y, z, turn, tilt, roll, off):
         t, l, r = (math.radians(v) for v in (turn, tilt, roll)); base = np.array([BX - 92 - off, y, z]); n = np.array([-math.cos(l) * math.cos(t), math.cos(l) * math.sin(t), math.sin(l)]); e1 = np.array([math.sin(t), math.cos(t), 0.]); e2 = np.cross(n, e1); e2 = e2 if e2[2] > 0 else -e2
         a, b = e1 * math.cos(r) + e2 * math.sin(r), e2 * math.cos(r) - e1 * math.sin(r); return lambda p, q, c: base + np.asarray(p, float)[..., None] * a + np.asarray(q, float)[..., None] * b + np.asarray(c, float)[..., None] * n
-    for name, mat, w, h, t, chop, f in (("COL_CUSHION_1", "fabric_teal", 440, 440, 165, .30, on_long(11990, 650, 8, 17, 4, 96)), ("COL_CUSHION_2", "fabric_taupe", 480, 310, 140, .10, on_long(12190, 592, -9, 24, -3, 222)),
+    for name, mat, w, h, t, chop, f in (("COL_CUSHION_1", "fabric_teal", 440, 440, 165, .30, on_long(11990, 650, 8, 17, 4, 96)), ("COL_CUSHION_2", "fabric_taupe", 480, 310, 140, .10, on_long(12486, 590, -7, 22, -3, 84)),
                                         ("COL_CUSHION_3", "fabric_teal", 440, 440, 165, .34, on_long(14015, 650, -7, 18, -5, 96))):
         a, b = pillow(w, h, t, f, key=name, chop=chop); R.append(Part(name).add(mat, a, b, light="vx"))
 
@@ -301,10 +301,10 @@ def pouf(name, id, mat, R, turn=0):
 def table_lamp(name, x, y, R):
     """Low table lamp of our own design: disc foot, thin stem, shallow opal drum with a bronze lid."""
     z = CAP; p = Part(name); p.add("bronze", cyl(x, y, 41, z + .6, z + 11, bevel=2.5, seg=36), cyl(x, y, 5, z + 11, z + 176, bevel=0, seg=12, skip="TB"), cyl(x, y, 9, z + 11, z + 17, bevel=2, seg=16, skip="B"), light="vx")
-    n = 12; drum = lathe(x, y, [(74, z + 168 + 68 * i / n) for i in range(n + 1)], seg=36, smooth=60); drum.T = drum.T * np.repeat([.42 + .58 * math.exp(-((i + .5) / n - .42) ** 2 / .09) for i in range(n)], 36)[:, None]          # brightest where the bulb sits
+    n = 12; drum = lathe(x, y, [(74, z + 168 + 68 * i / n) for i in range(n + 1)], seg=36, smooth=60); drum.T = drum.T * np.repeat([.42 + .58 * math.exp(-((i + .5) / n - .42) ** 2 / .09) for i in range(n)], len(drum.T) // n)[:, None]          # brightest where the bulb sits
     p.add("opal_30", drum, lathe(x, y, [(0, z + 160), (66, z + 160), (72, z + 163), (74, z + 168)], seg=36, smooth=30).tint(.8), light="none"); p.add("bronze", lathe(x, y, [(74.5, z + 236.5), (78, z + 236.5), (78, z + 240), (76, z + 243), (12, z + 246), (10, z + 252), (6, z + 254), (0, z + 254)], seg=36, smooth=35), light="vx"); R.append(p)
-    for k, (a, b) in enumerate(((1, 0), (-1, 0), (0, 1), (0, -1))): R.append(Lamp(f"{name}_L{k}", "area", (x + a * 80, y + b * 80, z + 200), 45, 3000, aim=(a, b, -.25), size=(90, 60), along=(-b, a, 0)))
-    R.append(Lamp(f"{name}_D", "area", (x, y, z + 154), 70, 3000, size=(120, 120)))
+    for k, (a, b) in enumerate(((1, 0), (-1, 0), (0, 1), (0, -1))): R.append(Lamp(f"{name}_L{k}", "area", (x + a * 80, y + b * 80, z + 200), 95, 3000, aim=(a, b, -.25), size=(90, 60), along=(-b, a, 0)))
+    R.append(Lamp(f"{name}_D", "area", (x, y, z + 154), 150, 3000, size=(120, 120)))
 
 
 def small_things(R):

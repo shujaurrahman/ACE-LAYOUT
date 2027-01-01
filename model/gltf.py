@@ -37,8 +37,8 @@ NAMES = {"pachira_aquatica_01_bark": "plant_pachira_bark", "pachira_aquatica_01_
          "ceramic_vase_01": "prop_vase_bottle", "ceramic_vase_02": "prop_vase_shoulder", "ceramic_vase_03": "prop_vase_square", "ceramic_vase_04": "prop_jug_handle", "wooden_bowl_02": "prop_bowl_wood",
          "wooden_cutting_board": "prop_tray_board", "desk_lamp_arm_01": "prop_desk_lamp", "desk_lamp_arm_01_light": "glow_30", "wall_clock": "prop_wall_clock", "wall_clock_glass": "glass"}
 # share of the triangles that is kept: name or name/variant -> number, or one number per material
-SHARE = {"vase_bottle": .16, "vase_shoulder": .16, "vase_square": .14, "jug_handle": .2, "bowl_wood": .3, "tray_board": .3, "desk_lamp": .3, "wall_clock": .6,
-         "pachira_tall/a": {"plant_pachira_bark": .12, "plant_pachira_leaf": .5}, "pachira_tall": {"plant_pachira_bark": .4, "plant_pachira_leaf": .5}, "syngonium_medium": {"plant_syngonium_leaf": .4, "plant_syngonium_pot": .06}, "calathea_low": .45, "anthurium_low": .15, "haworthia_desk": .14}
+SHARE = {"vase_bottle": .5, "vase_shoulder": .5, "vase_square": .45, "jug_handle": .6, "bowl_wood": .7, "tray_board": .6, "desk_lamp": .6, "wall_clock": 1.,
+         "pachira_tall/a": {"plant_pachira_bark": .4, "plant_pachira_leaf": .9}, "pachira_tall": {"plant_pachira_bark": .6, "plant_pachira_leaf": .9}, "syngonium_medium": {"plant_syngonium_leaf": .8, "plant_syngonium_pot": .25}, "calathea_low": .85, "anthurium_low": .4, "haworthia_desk": .9}
 _raw, _done = {}, {}
 
 
@@ -185,13 +185,21 @@ def model(name, variant=None, share=None):
     if key not in _done:
         s = share if share is not None else SHARE.get(f"{name}/{variant or ('a' if 'a' in variants(name) else '')}", SHARE.get(name, 1)); by = {}
         for _, mat, m in _read(_file(name, variant)): by.setdefault(mat, []).append(m)
-        _done[key] = [(mat, _unseen(name, reduce(join(m), s.get(mat, 1) if isinstance(s, dict) else s))) for mat, m in by.items()]
+        LEAF = {mat for mat in by if mat.endswith("_leaf")}
+        _done[key] = [(mat, _unseen(name, reduce(upward(join(m)) if mat in LEAF else join(m), s.get(mat, 1) if isinstance(s, dict) else s))) for mat, m in by.items()]
     return [(mat, m.copy()) for mat, m in _done[key]]
 
 
 def size(name, variant=None):
     """[along x, along y, height] in mm"""
     b = [m.bounds() for _, m in model(name, variant)]; return [round(max(q[i + 3] for q in b) - min(q[i] for q in b), 1) for i in range(3)]
+
+
+def upward(mesh):
+    """Turn over every leaf (connected piece) whose front looks down. The light of a leaf is taken on the side of its normals: a leaf modelled upside down would show the dark of its underside on top."""
+    c = pieces(mesh); n, a = _flat(mesh.P); d = np.bincount(c, n[:, 2] * a) < 0; k = np.flatnonzero(d[c])
+    if not len(k): return mesh
+    f = np.flatnonzero(~d[c]); return join([_pick(mesh, f), _pick(mesh, k).flip()] if len(f) else [_pick(mesh, k).flip()])
 
 
 def put(part, name, x, y, z=0, turn=0, scale=1, variant=None, light="vx", share=None, tint=None):

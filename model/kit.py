@@ -358,8 +358,14 @@ def volume(m):
     a, b, c, d = (m.P[:, k] for k in range(4)); return float((np.einsum("ij,ij->i", a, np.cross(b, c)) + np.einsum("ij,ij->i", a, np.cross(c, d))).sum() / 6)
 
 
+def sides(r, seg=0):
+    """Number of sides of a round thing: at most .1 mm between the sides and the true circle, never fewer than asked for."""
+    return max(seg, min(72, 4 * math.ceil(math.pi / math.sqrt(2 * .1 / max(1., r)) / 4)))
+
+
 def lathe(cx, cy, profile, seg=40, smooth=40, key=None):
     """Turn a profile [(radius, height), ...] about the upright axis at (cx, cy). Give the points from bottom to top along the outside, then down the inside if it is a vessel."""
+    seg = sides(max(r for r, _ in profile), seg)
     t = np.linspace(0, 2 * math.pi, seg, endpoint=False); pr = np.array(profile, float); G = np.stack([cx + pr[:, :1] * np.cos(t), cy + pr[:, :1] * np.sin(t), np.repeat(pr[:, 1:], seg, 1)], 2)
     closed = pr[0, 0] < .01 and pr[-1, 0] < .01; m = grid(G, closed_u=True, smooth=0, solid=closed, key=key or (cx, cy))
     if not closed: m.flip()                                                           # open shell: going up it faces away from the axis, going down towards it, going outwards it faces down, going inwards up
@@ -368,7 +374,7 @@ def lathe(cx, cy, profile, seg=40, smooth=40, key=None):
 
 def cyl(cx, cy, r, z0, z1, bevel=2.0, seg=40, skip="B", key=None):
     """Upright round bar, disc or post. skip T or B for ends nobody sees."""
-    b = min(bevel, (z1 - z0) * .45, r * .45); skip = skip.upper(); pr = ([] if "B" in skip else [(r - b, z0)]) + [(r, z0 if "B" in skip else z0 + b), (r, z1 if "T" in skip else z1 - b)] + ([] if "T" in skip else [(r - b, z1)])
+    seg = sides(r, seg); b = min(bevel, (z1 - z0) * .45, r * .45); skip = skip.upper(); pr = ([] if "B" in skip else [(r - b, z0)]) + [(r, z0 if "B" in skip else z0 + b), (r, z1 if "T" in skip else z1 - b)] + ([] if "T" in skip else [(r - b, z1)])
     out = [lathe(cx, cy, pr, seg, 0, key)]
     for top, c in ((True, "T"), (False, "B")):
         if c not in skip: out.append(flat(circle(cx, cy, r - b, seg), z1 if top else z0, up=top, uv="local", key=("cyl", key)))

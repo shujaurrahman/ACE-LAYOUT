@@ -39,7 +39,8 @@
   const num = (v, t) => Array.isArray(v) ? mix(v[0], v[1], t) : v;
   let across = 0;
   const aim = (s, t) => {
-    const c = office.camera, e = on(s.eye, t), l = on(s.look, t), f = num(s.hfov ?? 68, t), shift = num(s.shift ?? 0, t); if (f !== across) { across = f; office.fovAcross(f); } else c.updateProjectionMatrix();
+    const c = office.camera, e = on(s.eye, t), l = on(s.look, t), f = num(s.hfov ?? 68, t); let shift = num(s.shift ?? 0, t); const fall = (e[2] - l[2]) / Math.max(1, Math.hypot(e[0] - l[0], e[1] - l[1])); if (Math.abs(fall) < .4) { shift += fall / (2 * Math.tan(f * Math.PI / 360)); l[2] = e[2]; }   // level camera, shifted lens: walls stay upright
+    if (f !== across) { across = f; office.fovAcross(f); } else c.updateProjectionMatrix();
     c.up.set(0, 1, 0); if (Math.hypot(e[0] - l[0], e[1] - l[1]) < 1) c.up.set(0, 0, -1); c.position.set(e[0] / 1000, e[2] / 1000, e[1] / 1000); c.lookAt(l[0] / 1000, l[2] / 1000, l[1] / 1000); c.updateMatrixWorld();
     if (shift) { c.projectionMatrix.elements[9] -= 2 * shift * c.aspect; c.projectionMatrixInverse.copy(c.projectionMatrix).invert(); }
   };
@@ -51,7 +52,8 @@
     if (p.kind === 'card') return;
     office.planView = !!s.plan; const time = [].concat(s.time ?? 'day'); office.setTime(time[0], .001); office.render(.01);
     if (p.kind === 'opening') { pilot.startOpening(); return; }
-    if (p.kind === 'tour') { across = 0; if (pilot.mode === 'opening') pilot.skipOpening?.(); pilot.playTour({ direction: 1, speed: 1, from: s.from ?? 1 }); pilot.update(dt); office.cut = true; for (let i = 0; i < 30; i++) office.render(.02); return; }
+    if (pilot.mode === 'opening') { pilot.skipOpening?.(); for (let i = 0; i < 90 && pilot.mode === 'opening'; i++) pilot.update(.04); for (let i = 0; i < 30; i++) pilot.update(.04); }          // a part is looked at on its own: the rooms stand already
+    if (p.kind === 'tour') { across = 0; pilot.playTour({ direction: 1, speed: 1, from: s.from ?? 1 }); pilot.update(dt); office.cut = true; for (let i = 0; i < 30; i++) office.render(.02); return; }
     const all = { ...Object.fromEntries(office.movers.filter(m => m.kind !== 'lift' && m.rest === 1).map(m => [m.id, 1])) }; for (const m of office.movers) office.move(m.id, all[m.id] ?? 0);   // doors as they stand at rest …
     for (const id of s.open ?? []) office.move(id, 1); aim(s, 0); office.setVisitor?.(office.camera.position.x, office.camera.position.z); for (let i = 0; i < 90; i++) office.render(.04); office.cut = true; for (let i = 0; i < 30; i++) office.render(.02);      // … mirrors and reflections ready
   };
@@ -62,7 +64,7 @@
       for (const a of s.act ?? []) if (i === Math.round(a.at * FPS)) { if (a.time) office.setTime(a.time, a.seconds ?? 2); if (a.move) for (const id of [].concat(a.move)) office.move(id, a.to ?? 1); }
       aim(s, s.steady ? t : ease(t) * .35 + t * .65);
     } else pilot.update(dt);
-    office.render(dt); office.exact(K); ctx.drawImage(canvas, 0, 0, W, H);
+    office.render(dt); office.exact(K); if (canvas.getContext('webgl2').isContextLost()) throw new Error('the graphics card dropped the page; close other 3D work and record again'); ctx.drawImage(canvas, 0, 0, W, H);
     const sec = i / FPS, len = p.n / FPS; if (p.kind === 'shot') caption(s.name, ease(clamp((sec - .5) / .6)) * ease(clamp((len - .6 - sec) / .6)));
     if (p.kind === 'tour') { const T = pilot.tour, name = T.stops[T.stop].name; if (p.was !== name) { p.was = name; p.since = i; } const a = (i - p.since) / FPS; caption(name.replace(/ again$/, ''), ease(clamp((a - .3) / .6)) * ease(clamp((3.6 - a) / .7))); if (!T.playing) return false; return i < 20000; }
     if (p.kind === 'opening') return pilot.mode === 'opening' && i < 900;

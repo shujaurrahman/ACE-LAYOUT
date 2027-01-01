@@ -155,14 +155,14 @@ def pendant(name, x, y0, y1, along="y", z=2050, top=2700, lm=2000, kelvin=4000, 
     def bx(u0, v0, za, u1, v1, zb, **k): (a, b), (d, e) = P(u0, v0), P(u1, v1); return box(a, b, za, d, e, zb, **k)
     p.add("bronze", bx(-L / 2, -w / 2, z, L / 2, -w / 2 + t, z + h, bevel=.8), bx(-L / 2, w / 2 - t, z, L / 2, w / 2, z + h, bevel=.8), bx(-L / 2, -w / 2 + t, z, -L / 2 + t, w / 2 - t, z + h, bevel=.6, skip="EW" if along == "y" else "NS"), bx(L / 2 - t, -w / 2 + t, z, L / 2, w / 2 - t, z + h, bevel=.6, skip="EW" if along == "y" else "NS"), light="vx")
     q = [P(-L / 2 + t, -w / 2 + t), P(L / 2 - t, w / 2 - t)]; r = [min(q[0][0], q[1][0]), min(q[0][1], q[1][1]), max(q[0][0], q[1][0]), max(q[0][1], q[1][1])]
-    p.add("glow_40" if kelvin > 3700 else "glow_35", flat(r, z + 2, up=False), flat(r, z + h - 2, up=True), light="none")
+    p.add("glow_40" if kelvin > 3700 else "glow_35", box(r[0] + 1.2, r[1] + 1.2, z - 10, r[2] - 1.2, r[3] - 1.2, z + 3, bevel=2, skip="T"), flat(r, z + h - 2, up=True), light="none")   # the opal stands 10 mm below the cheeks, so the lamp looks lit from the side too
     n = max(2, round(L / 2000) + 1); hang = hang or [-L / 2 + 220 + i * (L - 440) / (n - 1) for i in range(n)]
     for i, u in enumerate(hang):
         a, b = P(u, 0); p.add("steel", tube([(a, b, z + h - 1), (a, b, top - 14)], .9, 6), light="vx"); p.add("metal_white", lathe(a, b, [(4, top - 16), (22, top - 15), (24, top - 13), (24, top - .2)], 20).smooth(40), light="vx"); p.add("bronze", lathe(a, b, [(5, z + h - 3), (5, z + h + 8), (1, z + h + 11)], 10), light="vx")
     out = [p]; m = math.ceil(L / 3000)
     for i in range(m):
         a, b = P(-L / 2 + (i + .5) * L / m, 0); al = (0, 1, 0) if along == "y" else (1, 0, 0); f = lm * L / m / 2000
-        out += [Lamp(f"{name}_DOWN_{i}", "area", (a, b, z - 4), f, kelvin=kelvin, size=(L / m - 10, 52), along=al), Lamp(f"{name}_UP_{i}", "area", (a, b, z + h + 4), f, kelvin=kelvin, size=(L / m - 10, 52), along=al, aim=(0, 0, 1))]
+        out += [Lamp(f"{name}_DOWN_{i}", "area", (a, b, z - 14), f, kelvin=kelvin, size=(L / m - 10, 52), along=al), Lamp(f"{name}_UP_{i}", "area", (a, b, z + h + 4), f, kelvin=kelvin, size=(L / m - 10, 52), along=al, aim=(0, 0, 1))]
     return out
 
 
@@ -171,7 +171,7 @@ def baffles(name, boards, mats, z0=2420, h=200, t=24, top=2700, wires=2):
     p = Part(name, coll="CEILING")
     for i, (x0, y0, x1, y1) in enumerate(boards):
         ax = abs(x1 - x0) > abs(y1 - y0); r = (x0, y0 - t / 2, x1, y0 + t / 2) if ax else (x0 - t / 2, y0, x0 + t / 2, y1); m = mats[i % len(mats)]
-        p.add(m, box(r[0], r[1], z0, r[2], r[3], z0 + h, bevel=2.5, grain="x" if ax else "y", key=(name, i)).vary(.05, name, i), light="vx"); L = (x1 - x0) if ax else (y1 - y0)
+        p.add(m, box(r[0], r[1], z0, r[2], r[3], z0 + h, bevel=2.5, grain="x" if ax else "y", key=(name, i)).dice(90 if top > 2800 else 125).vary(.05, name, i), light="vx"); L = (x1 - x0) if ax else (y1 - y0)
         for k in range(wires):
             u = 260 + k * (L - 520) / max(1, wires - 1); a, b = (x0 + u, y0) if ax else (x0, y0 + u); p.add("steel", tube([(a, b, z0 + h - 1), (a, b, top)], .8, 5), light="vx")
     return p
@@ -240,7 +240,7 @@ def rooms():
     # reception
     s = room("RECEPTION", kelvin=3500); d = F("REC-DESK"); sofa = F("REC-SOFA"); s.wash_slot((11792, 12770), (11792, 15010), 150, 900)
     s.downs(((d[0] + d[2]) / 2,), (d[1] + 250, (d[1] + d[3]) / 2, d[3] - 250), lumen=700); s.downs(((sofa[0] + sofa[2]) / 2,), (sofa[1] + 300, sofa[3] - 300), lumen=750); s.down(9238, 15370, lumen=700)
-    s.downs((8300, 9100), (12300,), lumen=600); s.sprinkler(8700, 13600); s.sprinkler(11200, 13505); s.smoke(9600, 13505); out += s.finish()
+    s.downs((8300, 9100), (12300,), lumen=600); s.downs((d[0] - 430,), (d[1] + 375, d[3] - 375), lumen=650); s.sprinkler(8700, 13600); s.sprinkler(11200, 13505); s.smoke(9600, 13505); out += s.finish()   # the pair before the desk grazes its ribs
     # west common
     s = room("WEST-COMMON"); x0, y0, x1, y1 = s.shape.bounds; c = (x0 + x1) / 2; s.downs((c,), [y0 + 700 + i * (y1 - y0 - 1400) / 4 for i in range(5)], lumen=700)
     for y in (y0 + 1400, y1 - 1400): s.sprinkler(c, y + 100)
@@ -280,6 +280,8 @@ def rooms():
     for id in ("SERVER", "BATTERY-UPS", "STORE", "SERVICE-NW", "SERVICE-SW", "STAIR"):
         s = room(id, mat="ceiling_tile" if id != "STAIR" else "ceiling", kelvin=4000); b = shrink(s.shape, 10); x0, y0, x1, y1 = s.shape.bounds
         if id == "STAIR": s.shape = tidy(s.shape); x0 = pl.STAIR["treads_x"][-1]
+        if id == "STAIR": batten(s, (pl.ROOMS[id].bounds[0] + pl.STAIR["treads_x"][0]) / 2, (y0 + y1) / 2, 1200, "y")   # the other landing
+        if id == "STAIR": z, s.z = s.z, 11 * 150 - 180; batten(s, (pl.ROOMS[id].bounds[0] + pl.STAIR["treads_x"][0]) / 2, (pl.STAIR["flight_down"][1] + pl.STAIR["divider"][1]) / 2, 1200, "x", 2400); s.z = z   # under the upper half landing, for the flight that goes down
         c, m = (x0 + x1) / 2, (y0 + y1) / 2; batten(s, c, m, 1200, "y" if y1 - y0 > x1 - x0 else "x"); s.sprinkler(c + (450 if y1 - y0 > x1 - x0 else 0), m + (0 if y1 - y0 > x1 - x0 else 450)); s.smoke(c - (450 if y1 - y0 > x1 - x0 else 0), m - (0 if y1 - y0 > x1 - x0 else 450)); out += s.finish()
     return out
 

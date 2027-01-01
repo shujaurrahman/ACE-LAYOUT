@@ -1,0 +1,47 @@
+"""Last touch on the floor slabs and the veneers, after the critic of round 1: joints one can see, slabs and veneer leaves that differ a little from each other.
+  .venv/bin/python tools/tune_textures.py
+Reads <name>_base.jpg (made from <name>.jpg on the first run) and writes <name>.jpg, so it can run again at any time. The mean colour stays the same: the bake and the colour in model/materials.json count on it."""
+import os, sys
+import numpy as np
+from PIL import Image
+from scipy.ndimage import gaussian_filter1d as soft
+Image.MAX_IMAGE_PIXELS = None; R = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets/textures/")
+
+
+def load(f):
+    b = f.replace(".jpg", "_base.jpg")
+    if not os.path.exists(R + b): os.rename(R + f, R + b)
+    return np.asarray(Image.open(R + b).convert("RGB")).astype(np.float32)
+
+
+def save(f, a, b): a *= (b.mean((0, 1), np.float64) / a.mean((0, 1), np.float64)).astype(np.float32); Image.fromarray(np.clip(a + .5, 0, 255).astype(np.uint8)).save(R + f, quality=96, subsampling=0); print(f, a.mean((0, 1), np.float64).round(1), b.mean((0, 1), np.float64).round(1))
+
+
+def slabs(f, seed):
+    b = load(f); n = len(b); g = b.mean(2); rng = np.random.default_rng(seed); cut = []
+    for ax in (0, 1): r = g.mean(ax); k = np.where(r < np.median(r) - 10)[0]; cut.append([int(v.mean()) for v in np.split(k, np.where(np.diff(k) > 9)[0] + 1)])
+    assert len(cut[0]) == len(cut[1]) == 3; ix, iy = (np.searchsorted(c, np.arange(n)) % 3 for c in cut); t = np.array([-.055, -.03, -.015, -.005, .005, .015, .03, .045, .02]); rng.shuffle(t); w = rng.normal(0, .008, 9)
+    s = 1 + t[iy[:, None] * 3 + ix[None]]; h = w[iy[:, None] * 3 + ix[None]]; a = b * np.stack([s * (1 + h), s, s * (1 - h)], 2)
+    d = [np.min([np.abs(np.arange(n) - c) for c in cs], 0) for cs in cut]; j = np.minimum(d[1][:, None], d[0][None]); k = np.clip((3.0 - j) / 1., 0, 1)[..., None]; save(f, a * (1 - k) + np.array([74, 65, 55], np.float32) * k, b)
+
+
+def endless(a, width=420):
+    """Joins the two ends along the grain: the middle of the picture, which has no joint, is laid over the joint with a soft edge. Contrast stays the same inside the soft edge."""
+    n = a.shape[1]; c = np.minimum(np.arange(n), np.arange(n)[::-1]) / width; t = np.clip(1.25 - c, 0, 1); k = (t * t * (3 - 2 * t))[None, :, None].astype(np.float32); m = soft(a.mean(1, keepdims=True), 30, axis=0, mode="wrap")
+    return m + ((a - m) * (1 - k) + (np.roll(a, n // 2, 1) - m) * k) / np.sqrt((1 - k) ** 2 + k ** 2)
+
+
+def pores(shape, seed):
+    """Open pores of oak: fine dark strokes along the grain, 10 to 40 mm long, in loose bands."""
+    rng = np.random.default_rng(seed); n = rng.normal(size=shape).astype(np.float32); n = soft(soft(n, 9, axis=1, mode="wrap"), .45, axis=0, mode="wrap"); n /= n.std(); band = soft(rng.normal(size=(shape[0], 1)).astype(np.float32), 14, axis=0, mode="wrap"); band = .7 + .5 * np.clip(band / band.std(), -1, 1.5)
+    return np.clip(n - .9, 0, 2) * band
+
+
+def veneer(f, leaf, grain, seed=1, pore=.085):
+    for g in ("normal", "rough"): h = f.replace("color", g); a = endless(load(h)); save(h, a, a.copy())
+    b = endless(load(f)); b = b * (1 - pore * pores(b.shape[:2], seed))[..., None]; row = b.mean(1, keepdims=True); slow = soft(row, 12, axis=0, mode="wrap"); m = b.mean((0, 1), np.float64).astype(np.float32); save(f, m + (slow - m) * leaf + (b - slow) * grain, b)
+
+
+if __name__ == "__main__":
+    slabs("limestone/color_slabs.jpg", 4); slabs("limestone/color_slabs_entry.jpg", 9)
+    veneer("oak_smoked/color_veneer.jpg", 1.45, 1.35, 1); veneer("oak_light/color_veneer.jpg", 1.4, 1.35, 2, .06); veneer("oak_light_b/color_veneer.jpg", 1.3, 1.2, 3, .06)

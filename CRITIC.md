@@ -29,3 +29,7 @@ What gave it away most often, and what is done about it:
 | Milky carafe and glasses | 05 06 | other objects or real glass |
 | Broken sofa end, lamp in a block, cut stone top, blank monitor | 01 02 04 | geometry |
 | Smeared slats and fluted fronts, smudged stone and carpet | all | final bake, light on slats, more depth in the materials |
+| 1 | 0.50 % | 27.10 % | 5.98 | 8.26 | 11 of 12 | first complete set: final geometry, light bake with 128 samples, new browser viewer |
+| 2 | 0.50 % | 26.44 % | 6.06 | 8.24 | 11 of 12 | live sun, clear windows with the room in the panes, plain frosted band, sheen on stone, lens glow, repaired seams; trial light bake with 32 samples |
+| 3 | 0.50 % | 22.80 % | 6.24 | 8.04 | 11 of 12 | live sun, clear landscape, reception ceiling, 128-sample light, smears taken out, closed stair well |
+| 4 | 0.50 % | 18.74 % | 6.77 | 8.26 | 11 of 12 | new light calculation with finer contact shadows; sun shadows without steps; leaves turned up; rounder parts; veneer without seam; softer sun, brightness per room; new picture on the wall screens |

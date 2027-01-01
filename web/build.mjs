@@ -1,6 +1,6 @@
 // Bundles the viewer. node web/build.mjs [--serve] [--port=8090]   (from the project folder)
 import { build, context } from 'esbuild';
-import { createReadStream, existsSync, mkdirSync, copyFileSync, cpSync, readdirSync, statSync, readFileSync, writeFileSync } from 'node:fs';
+import { watch, createReadStream, existsSync, mkdirSync, copyFileSync, cpSync, readdirSync, statSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { dirname, extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -16,7 +16,7 @@ const options = {
   plugins: [{ name: 'pages', setup(b) { b.onEnd(r => { pages(); if (!r.errors.length) console.log('BUILD OK', new Date().toLocaleTimeString()); }); } }],
 };
 if (!process.argv.includes('--serve')) { await build(options); process.exit(0); }
-const c = await context(options); await c.watch();
+const c = await context(options); await c.watch(); watch(src, (_, f) => /\.(html|css|svg)$/.test(f) && pages());      // esbuild itself only follows the scripts
 
 // a small file server for development: dist first, then data
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.wasm': 'application/wasm', '.woff2': 'font/woff2' };

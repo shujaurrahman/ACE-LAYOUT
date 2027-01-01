@@ -2,12 +2,12 @@
  "day": {
   "file": "sky/day.exr",
   "small": "sky/day_small.exr",
-  "mean": 5.478219724523036,
+  "mean": 6.37479784257299,
   "band": [
-   0.2109375,
+   0.211181640625,
    0.5
   ],
-  "bytes": 2302515
+  "bytes": 6043439
  },
  "sunset": {
   "file": "sky/sunset.exr",

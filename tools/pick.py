@@ -4,7 +4,7 @@ import json, math, os, sys
 import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(ROOT)
 args = [a for a in sys.argv[1:] if not a.startswith("--")]; opt = dict(a[2:].split("=", 1) for a in sys.argv[1:] if a.startswith("--")); W, H = map(int, opt.get("size", "1600x900").split("x"))
-v = next(v for v in json.load(open("model/views.json"))["views"] if v["id"].startswith(args[0])); Z = np.load("build/soup.npz"); P = Z["P"].astype(np.float64); info = json.load(open("build/soup.json"))
+v = {"eye": [float(c) for c in opt["eye"].split(",")], "look": [float(c) for c in opt["look"].split(",")], "hfov": float(opt.get("hfov", 73.7)), "shift": float(opt.get("shift", 0))} if "eye" in opt else next(v for v in json.load(open("model/views.json"))["views"] if v["id"].startswith(args[0])); args = ["-"] + args if "eye" in opt else args; Z = np.load("build/soup.npz"); P = Z["P"].astype(np.float64); info = json.load(open("build/soup.json"))
 things, mats = info["things"], info["materials"]; eye = np.array([v["eye"][0], -v["eye"][1], v["eye"][2]]) / 1000; look = np.array([v["look"][0], -v["look"][1], v["look"][2]]) / 1000
 f = look - eye; f /= np.linalg.norm(f); r = np.cross(f, [0, 0, 1]); r /= np.linalg.norm(r); u = np.cross(r, f); half = math.tan(math.radians(v["hfov"]) / 2)
 A = np.concatenate([P[:, [0, 1, 2]], P[:, [0, 2, 3]]]); own = np.tile(np.arange(len(P)), 2)

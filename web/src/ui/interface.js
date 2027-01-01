@@ -1,6 +1,6 @@
 // Everything around the picture. It listens to engine and pilot, calls their methods, and keeps out of the way while somebody walks.
 import { h, button, redraw, wait, calm, coarse, small, upright, clamp } from './dom.js';
-import { Ink, ICONS } from './ink.js';
+import { Mean } from './mean.js';
 import { PlanPanel } from './planpanel.js';
 import { TourBar } from './tourbar.js';
 import { Overlay } from './overlay.js';
@@ -15,21 +15,21 @@ const twoFrames = () => new Promise(r => { requestAnimationFrame(() => requestAn
 export class Interface {
   constructor(office, pilot) {
     Object.assign(this, { office, pilot, camera: office.camera, canvas: document.getElementById('view'), open: null, touched: 0, still: 0, going: 0 });
-    this.ink = new Ink(this.canvas); this.sound = new Sound(office, pilot);
+    this.mean = new Mean(this.canvas); this.sound = new Sound(office, pilot);
     const toggle = { 'aria-pressed': 'false' }, group = (name, ...b) => h('div', { class: 'group', role: 'group', 'aria-label': name }, b);
     this.mark = h('div', { class: 'mark' }, h('strong', {}, 'ACE INSURANCE'), h('span', {}, '2nd floor office'));
     this.room = h('p', { id: 'room' }); this.note = h('p', { id: 'note' }, office.plan.note);
     this.full = button('full', 'Full screen', 'F', 'full', () => this.screen(), toggle); this.full.hidden = !document.fullscreenEnabled; this.corner = h('div', { class: 'corner' });
     this.controls = h('div', { class: 'controls' },
       group('Ways round the office', button('plan', 'Plan', 'M', 'plan', () => this.panel(this.open === 'plan' ? null : 'plan'), { 'aria-expanded': 'false', 'aria-controls': 'plan-panel' }), button('view3d', '3D plan view', 'O', 'view3d', () => pilot.setPlanView(pilot.mode !== 'plan'), toggle), button('tour', 'Tour', 'T', 'tour', () => this.touring(), toggle)),
-      group('Light', ...TIMES.map(([id, label, key]) => button(id, label, key, id, () => { office.setTime(id); this.times(); this.ink.fresh(12); }, toggle))),
+      group('Light', ...TIMES.map(([id, label, key]) => button(id, label, key, id, () => { office.setTime(id); this.times(); }, toggle))),
       group('Sound and help', button('sound', 'Sound', 'V', 'mute', () => this.sounding(), toggle), button('help', 'Help', 'H', 'help', () => this.panel(this.open === 'help' ? null : 'help'), { 'aria-expanded': 'false', 'aria-controls': 'help-panel' })));
     this.skip = h('button', { id: 'skip', type: 'button', class: 'word', 'aria-label': 'Skip the opening', onclick: () => pilot.skipOpening() }, 'Skip');
     this.back = h('button', { id: 'tour-return', type: 'button', class: 'word', 'aria-label': 'Back to the tour', hidden: true, onclick: () => pilot.returnToTour() }, 'Back to the tour');
     this.veilEl = h('div', { id: 'veil' }); this.tip = h('div', { id: 'tip', role: 'tooltip', hidden: true }); this.say = h('p', { id: 'say', 'aria-live': 'polite' });
     this.overlay = new Overlay(this); this.tour = new TourBar(this); this.plan = new PlanPanel(this); this.help = new Help(this);
     this.el = h('div', { id: 'ui' }, this.veilEl, this.overlay.svg, this.overlay.labels, h('div', { class: 'frame' }, this.mark, this.corner, this.help.hint, this.tour.el, this.room, this.note, h('div', { class: 'side' }, this.back, this.skip), this.controls), this.plan.el, this.help.el, this.tip, this.say);
-    this.ink.add([this.room, this.note, this.help.hint], { rests: false }); this.ink.add([this.mark, this.back, this.skip]); this.ink.add([this.corner, this.controls, this.tour.keys, this.tour.leave], { need: ICONS }); this.ink.add([this.tour.track], { need: ICONS, edge: 'line' });
+    for (const e of [this.mark, this.room, this.note, this.help.hint, this.back, this.skip, this.corner, this.controls, this.tour.el]) e.classList.add('label');
     document.body.append(this.el); this.listen(); this.fit(); this.mode(pilot.mode); this.times();
   }
 
@@ -96,7 +96,7 @@ export class Interface {
   }
 
   // Covers the picture in its own average colour: softer than black, and no flash at night.
-  veil(on, ms) { this.covered = on; const v = this.veilEl.style; if (on) v.backgroundColor = `rgb(${this.ink.mean.join()})`; v.transitionDuration = (calm.matches ? Math.min(ms, 120) : ms) + 'ms'; v.opacity = on ? 1 : 0; if (!on) this.ink.fresh(); }
+  veil(on, ms) { this.covered = on; const v = this.veilEl.style; if (on) v.backgroundColor = `rgb(${this.mean.rgb.join()})`; v.transitionDuration = (calm.matches ? Math.min(ms, 120) : ms) + 'ms'; v.opacity = on ? 1 : 0; }
   // A little longer than the fade itself: the browser starts it one or two pictures late, and the change must not be seen.
   async jump(change) {
     this.wish = change; if (this.jumping) return; this.jumping = true; const out = calm.matches ? 90 : 250;
@@ -109,7 +109,7 @@ export class Interface {
   async name(text) {
     if (text === this.text) return; this.text = text; clearTimeout(this.saying); this.saying = setTimeout(() => { this.say.textContent = text; }, 700);
     this.room.classList.add('off'); await wait(calm.matches ? 0 : 220); if (this.text !== text) return; this.room.textContent = text;
-    await Promise.race([this.ink.fresh(3, ['lower']), wait(300)]); if (this.text !== text) return; this.room.offsetWidth; this.room.classList.remove('off');   // it comes up in the ink that suits its own ground; the timer helps where nothing is drawn
+    this.room.offsetWidth; this.room.classList.remove('off');
   }
 
   showTip(b, ms) {
@@ -120,16 +120,16 @@ export class Interface {
   }
   hideTip() { clearTimeout(this.tipLater); clearTimeout(this.tipEnd); this.tip.hidden = true; this.tipFor = null; }
 
-  rest(on) { if (on !== this.resting) { this.resting = this.ink.resting = on; if (!on) this.ink.fresh(1); this.el.classList.toggle('rest', on); this.canvas.style.cursor = on && !coarse.matches ? 'none' : ''; } }
+  rest(on) { if (on !== this.resting) { this.resting = on; this.el.classList.toggle('rest', on); this.canvas.style.cursor = on && !coarse.matches ? 'none' : ''; } }
   // After every picture, in the same task.
   frame(now, dt) {
     const { pilot } = this, p = pilot.pose, o = this.last || p, moving = Math.hypot(p.x - o.x, p.z - o.z) + Math.abs(p.yaw - o.yaw) * .4 > .2 * dt; this.last = { x: p.x, z: p.z, yaw: p.yaw };
     if (this.chosen && (pilot.mode !== 'walk' || Math.hypot(p.x - this.chosen.x, p.z - this.chosen.z) > 1)) { this.chosen = null; if (pilot.mode !== 'plan') this.name(pilot.room.name); this.plan.mark(); }
     if (moving) { this.still = now; this.going ||= now; } else if (now - this.still > 700) this.going = 0;
-    const { y } = this.camera.position, climb = Math.abs(y - (this.height ?? y)), above = pilot.mode === 'opening' || pilot.mode === 'plan' || y > this.office.plan.eye + .01; this.height = y; this.ink.over(!above ? null : climb > .1 * dt ? 'flight' : 'still');
+    const { y } = this.camera.position, above = pilot.mode === 'plan' || y > this.office.plan.eye + .01;
     // The controls rest while somebody walks, while the tour plays, and on the way up to the 3D plan view and down again.
     const quiet = now - this.touched, walk = pilot.mode === 'walk' && this.going && now - this.going > 900 && quiet > 1600, tour = pilot.mode === 'tour' && pilot.tour.playing && quiet > 3200, flight = above && pilot.mode !== 'opening' && !this.overlay.on && quiet > 600;
     this.rest(!!(walk || tour || flight) && !this.open && !this.el.querySelector(':focus-visible'));
-    this.overlay.frame(dt); if (this.open === 'plan') this.plan.frame(); if (pilot.mode === 'tour') this.tour.frame(); this.ink.look(now, now - this.still > 300); this.sound.frame(dt);
+    this.overlay.frame(dt); if (this.open === 'plan') this.plan.frame(); if (pilot.mode === 'tour') this.tour.frame(); this.mean.look(now); this.sound.frame(dt);
   }
 }

@@ -16,7 +16,7 @@ const matfiles = readdirSync(join(root, 'model')).filter(f => /^materials_.*\.js
 let slot = null; while (!slot) { for (const n of [0, 1]) { const d = join(root, 'build', `.preview_slot_${n}`); try { mkdirSync(d); writeFileSync(join(d, 'pid'), String(process.pid)); slot = d; break; } catch { let pid = 0; try { pid = +readFileSync(join(d, 'pid'), 'utf8'); process.kill(pid, 0); } catch (e) { if (pid && e.code === 'ESRCH') rmSync(d, { recursive: true, force: true }); } } } if (!slot) await new Promise(f => setTimeout(f, 700)); }
 process.on('exit', () => rmSync(slot, { recursive: true, force: true })); for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => process.exit(1));
 const [w, h] = (o.size || '1400x800').split('x').map(Number); const { server, port } = await serve({ three: join(root, 'web/node_modules/three'), assets: root });
-const browser = await chromium.launch({ channel: 'chrome', headless: true }); let code = 0;
+const browser = await chromium.launch({ channel: 'chromium', headless: true }); let code = 0;
 try {
   const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 }); page.on('pageerror', e => { console.error('[pageerror]', e.message); code = 1; });
   page.on('console', m => { if (m.type() === 'error') console.error(m.text().slice(0, 400)); });

@@ -9,7 +9,7 @@ import { execSync } from 'node:child_process';
 const args = process.argv.slice(2), o = Object.fromEntries(args.filter(a => a.startsWith('--')).map(a => a.slice(2).split(/=(.*)/s))), out = args.find(a => !a.startsWith('--')) || 'build/tests/frames.json', sh = c => { try { return execSync(c, { encoding: 'utf8' }); } catch { return ''; } };
 mkdirSync(dirname(out), { recursive: true });
 const busy = () => { try { return readdirSync('build/queue').some(f => f.endsWith('.busy')); } catch { return false; } }, power = /AC Power/.test(sh('pmset -g batt'));
-const browser = await chromium.launch({ channel: 'chrome', headless: false, args: ['--start-maximized', '--disable-infobars'] }), page = await (await browser.newContext({ viewport: null })).newPage(), said = [];
+const browser = await chromium.launch({ headless: false, args: ['--start-maximized', '--disable-infobars'] }), page = await (await browser.newContext({ viewport: null })).newPage(), said = [];
 page.on('console', m => { if (m.type() === 'error') said.push(m.text().slice(0, 400)); }); page.on('pageerror', e => said.push('page error: ' + e.message.slice(0, 400)));
 await page.goto(`${o.url || 'http://localhost:8090/'}?opening=off`); await page.waitForFunction(() => window.app?.office?.ready && app.pilot.tour.ready !== false, null, { timeout: 90000 }); await page.waitForTimeout(3000);
 if (o.time) { await page.evaluate(t => app.office.setTime(t, 0), o.time); await page.waitForTimeout(1500); }

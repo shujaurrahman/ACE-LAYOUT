@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url)), [which, out] = process.argv.slice(2).filter(a => !a.startsWith('--')), opt = Object.fromEntries(process.argv.slice(2).filter(a => a.startsWith('--')).map(a => { const [k, ...v] = a.slice(2).split('='); return [k, v.length ? v.join('=') : true]; }));
 if (!which || !out) { console.error('record.mjs tour|highlight OUT'); process.exit(2); }
 const films = JSON.parse(readFileSync(join(here, 'shots.json'), 'utf8')), tall = !!opt.tall, [W, H] = (opt.size || (tall ? '1080x1920' : '1920x1080')).split('x').map(Number), parts = films[which];
-const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--force-color-profile=srgb'] }); let code = 0, ff, sink;
+const browser = await chromium.launch({ channel: 'chromium', headless: true, args: ['--force-color-profile=srgb'] }); let code = 0, ff, sink;
 try {
   const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 }), faults = [];
   page.on('pageerror', e => faults.push(e.message)); page.on('console', m => m.type() === 'error' && faults.push(m.text()));

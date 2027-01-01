@@ -13,7 +13,7 @@ const SIZES = (opt.size ? [opt.size] : ['1600x900', '1280x720', '390x844', '844x
 if (opt.shots) mkdirSync(opt.shots, { recursive: true });
 
 const P = await fetch(HOME + 'data/plan.json').then(r => r.json()).catch(() => { console.log(`FAIL  no server at ${HOME}: start it with "node web/build.mjs --serve"`); process.exit(1); });
-const browser = await chromium.launch({ channel: 'chrome', headless: !opt.window, args: opt.window ? [] : ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ headless: !opt.window, channel: opt.window ? undefined : 'chromium', args: opt.window ? [] : ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
 
 // ---- One line per check ----------------------------------------------------------------------------------------------------------------------------------
 let all = 0, failed = 0; const group = new AsyncLocalStorage();      // the size that a line belongs to
@@ -44,7 +44,7 @@ function inside() {
     return bad;
   };
   // Where in the picture a door, drawer … can be pressed from here
-  window.find = id => { const c = $('view'), W = c.clientWidth, H = c.clientHeight; for (let y = .5; y < .8; y += .05) for (const u of [.5, .42, .58, .34, .66, .26, .74]) if (app.office.pick(2 * u - 1, 1 - 2 * y)?.mover === id && document.elementFromPoint(u * W, y * H) === c) return [u * W, y * H]; };
+  window.find = id => { const c = $('view'), W = c.clientWidth, H = c.clientHeight; for (let y = .44; y < .86; y += .035) for (const u of [.5, .46, .54, .42, .58, .38, .62, .34, .66, .26, .74, .18, .82]) if (app.office.pick(2 * u - 1, 1 - 2 * y)?.mover === id && document.elementFromPoint(u * W, y * H) === c) return [u * W, y * H]; };
 }
 
 // ---- Pages and hands -------------------------------------------------------------------------------------------------------------------------------------
@@ -195,12 +195,12 @@ async function doors(p) {
   const { w, h } = p.size, drag = async (a, b) => { if (p.touch) return finger(p, a, b); await p.mouse.move(...a); await p.mouse.down(); await p.mouse.move(...b, { steps: 8 }); await p.mouse.up(); };
   await test(`${p.touch ? 'tap' : 'click'} on every door, lift, drawer and cabinet`, async bad => {
     await p.evaluate(() => app.office.plan.areas.push({ id: 'TEST', name: 'Test', rect: [0, 0, 0, 0], ceil: 2.8, label: [0, 0], enter: [0, 0, 0] })); const movers = await p.evaluate(() => app.office.movers.map(({ id, kind, at }) => ({ id, kind, at }))), kinds = {};
-    for (const { id, kind, at: [x, , z] } of movers) {
-      const spots = []; for (const d of [1.7, 1.3, 1, 2.2]) for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, q = [x + d * Math.cos(a), z + d * Math.sin(a)]; if (walker.clearance(...q) > .3 && placeAt(...q)) spots.push([...q, Math.atan2(q[1] - z, x - q[0])]); }
+    for (const { id, kind, at: [x, , z] } of movers) { if (opt.pick && !new RegExp(opt.pick).test(id)) continue;
+      const spots = []; for (const d of [1.7, 1.3, 1, 2.2, .8]) for (let i = 0; i < 24; i++) { const a = i * Math.PI / 12, q = [x + d * Math.cos(a), z + d * Math.sin(a)]; if (walker.clearance(...q) > .24 && placeAt(...q)) spots.push([...q, Math.atan2(q[1] - z, x - q[0])]); }
       const from = spots => p.evaluate(([id, spots]) => { const test = app.office.plan.areas.find(a => a.id === 'TEST'); for (const s of spots) { test.enter = s; app.pilot.goTo('TEST'); const at = find(id); if (at) return at; } }, [id, spots]);
-      let at = await from(spots); if (!at) for (const s of spots) { await from([s]); await drag([w * .7, h * .6], [w * .7, h * (p.touch ? .42 : .2)]); await p.waitForTimeout(450); if (at = await p.evaluate(id => find(id), id)) break; }      // low things: look down first
+      let at = await from(spots); if (!at) for (const s of spots) { await from([s]); if (at = await p.evaluate(id => find(id), id)) break; for (let down = 0; down < 5 && !at; down++) { await drag([w * .7, h * .6], [w * .7, h * .48]); await p.waitForTimeout(700); at = await p.evaluate(id => find(id), id); } if (at) break; }      // low things: look down first
       if (!at) { bad(`${id} is not seen from any side`); continue; }
-      await p.waitForTimeout(60); const now = () => p.evaluate(id => { const { open, target } = app.office.movers.find(m => m.id === id); return { open, target }; }, id), a = await now(); await point(p, ...at); await p.waitForTimeout(350); const b = await now(); if (b.target === a.target) bad(`${id} does not react`); else if (b.open === a.open) bad(`${id} does not move`); else kinds[kind] = (kinds[kind] || 0) + 1;
+      await p.waitForTimeout(60); const now = () => p.evaluate(id => { const { open, target } = app.office.movers.find(m => m.id === id); return { open, target }; }, id), a = await now(); await point(p, ...at); await p.waitForFunction(([id, a]) => { const m = app.office.movers.find(m => m.id === id); return m.target !== a.target && m.open !== a.open; }, [id, a], { timeout: 1500 }).catch(() => 0); const b = await now(); if (b.target === a.target) bad(`${id} does not react`); else if (b.open === a.open) bad(`${id} does not move`); else kinds[kind] = (kinds[kind] || 0) + 1;
     } await p.evaluate(() => { app.office.plan.areas.pop(); app.pilot.goTo('LIFT-LOBBY'); }); return Object.entries(kinds).map(([k, n]) => `${n} x ${k}`).join(', ');
   });
 }

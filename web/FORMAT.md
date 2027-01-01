@@ -10,6 +10,7 @@ Made by `tools/export_web.py` from one dump of `office.blend` (`build/soup.*`) a
 | `grid` | `at`, `step`: position = at + code x step, one common grid for all pieces that are not chairs. `step` is 0.4 mm, so two layers need at least 1 mm between them, else they flicker |
 | `lod` | `[5.5, 12]`: from these distances in metres on, a piece is drawn in its second and third level |
 | `look` | copy of `model/look.json`: states day, sunset, night, view |
+| `sun` | `dir` points to the sun (x east, y up, z south), `light` = what arrives on a surface that faces it, divided by pi. Written by `tools/bake.py`; the day bake holds the sun only after its first bounce |
 | `files` | `{name: {file, bytes, packed}}`, gzip files of arrays, one per region and one each for chairs and their light |
 | `regions` | 14 names. A piece lies in the file of its region |
 | `rooms` | reflection rooms: `id`, `cells`, `min`, `max` (box), `at` (place of the probe), `ev` per state. Their number is the room number everywhere; 63 = none, 255 = outside |

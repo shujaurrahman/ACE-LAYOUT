@@ -36,7 +36,7 @@ export class PlanVisibility {
 	// is any part of the footprint in view? rect = [ x0, z0, x1, z1 ]
 	sees( rect ) { return this.#rect( rect, false ); }
 	#rect( [ x0, z0, x1, z1 ], wall ) {
-		const { x, z } = this; if ( x > x0 && x < x1 && z > z0 && z < z1 ) return ! wall;
+		const { x, z } = this, e = wall ? 0 : .05; if ( x > x0 - e && x < x1 + e && z > z0 - e && z < z1 + e ) return ! wall;          // on the very edge of a box the angles are worthless
 		return ( x <= x0 && this.#edge( x0, z0, x0, z1, wall ) ) || ( x >= x1 && this.#edge( x1, z0, x1, z1, wall ) ) || ( z <= z0 && this.#edge( x0, z0, x1, z0, wall ) ) || ( z >= z1 && this.#edge( x0, z1, x1, z1, wall ) );
 	}
 	#edge( ax, az, bx, bz, wall ) {

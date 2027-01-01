@@ -145,7 +145,7 @@ keep = Image.new("L", size); ImageDraw.Draw(keep).polygon([((x + MARGIN) / MM, (
 im.save(os.path.join(OUT, "plan.webp"), quality=82, method=6); im.resize((size[0] // 4, 1024), Image.LANCZOS).save(os.path.join(OUT, "plan_small.webp"), quality=86, method=6)
 
 out = dict(version=1, units="metres; x east, y up, z south; yaw 0 east, counter-clockwise from above", project="ACE INSURANCE", floor="2nd floor office", eye=1.6, speed=1.35, radius=.225, fov=84, note="3D concept. Finishes, lighting, ceiling heights and windows are proposals.",
-           bounds=[0, 0, m(x1), m(y1)], outline=[[m(a), m(b)] for a, b in P["footprint_outline"]], start=enter["LIFT-LOBBY"], rooms=rooms, areas=areas, solids=solids, doors=doors, lifts=lifts,
+           bounds=[0, 0, m(x1), m(y1)], outline=[[m(a), m(b)] for a, b in P["footprint_outline"]], start=enter["LIFT-LOBBY"], rooms=rooms, areas=areas, solids=solids, doors=doors, lifts=lifts, windows=[dict(id=w["id"], wall=w["wall"], axis=w["axis"], **{"from": m(w["from"]), "to": m(w["to"])}) for w in P["NOT_ON_DRAWING_assumed"]["windows"]],
            tour=dict(file="tour.bin", fps=tour["fps"], frames=len(poses), stops=stops), map=dict(file="plan.webp", small="plan_small.webp", width=size[0], height=size[1], rect=[m(-MARGIN), m(-MARGIN), m(-MARGIN + size[0] * MM), m(-MARGIN + 4096 * MM)]))
 json.dump(out, open(os.path.join(OUT, "plan.json"), "w"), separators=(",", ":"))
 print(f"PLAN {len(rooms)} rooms, {len(areas)} areas, {len(solids)} solids, {len(doors)} doors, tour {len(poses)} frames; drawing found at {ox:.0f}, {oy:.0f} mm on the sheet, {hit:.0%} of the wall lines on ink; map {size[0]} x {size[1]}, {os.path.getsize(os.path.join(OUT, 'plan.webp')) // 1024} KB")

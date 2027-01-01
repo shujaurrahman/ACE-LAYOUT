@@ -34,13 +34,13 @@ export class Overlay {
     const now = performance.now(), w = this.ui.canvas.clientWidth, hgt = this.ui.canvas.clientHeight;
     // Names keep clear of the words and buttons around the picture.
     if (now > (this.look || 0)) { this.look = now + 400; const { mark, corner, room, note, controls, help } = this.ui; this.edge = [mark, corner, room, note, controls, help.hint].map(e => e.getBoundingClientRect()).filter(r => r.width).map(r => [r.left - 6, r.top - 4, r.right + 6, r.bottom + 4]); }
-    const taken = [...this.edge], gap = Math.min(w, hgt) < 720 ? 3 : 0, line = 15 + gap;      // a small picture carries fewer names, with more air around each
+    const taken = [...this.edge], gap = Math.min(w, hgt) < 720 ? 3 : 0, line = 20 + gap;      // a small picture carries fewer names, with more air around each
     const moves = [[0, 0], [0, -line], [0, line], [28, 0], [-28, 0], [28, -line], [-28, -line], [28, line], [-28, line]];
     // While the view turns, the names on show keep their places and the others wait for a free one. At rest the rooms come first again.
     if (!still) this.moved = now; const calm = first || now - this.moved > 400;
     for (const n of calm ? this.names : [...this.names].sort((a, b) => b.on - a.on)) {
       if (!n.w) { n.w = n.el.offsetWidth; n.h = n.el.offsetHeight; }
-      const p = this.project(n.at[0], 1.2, n.at[1]), a = n.w / 2 + 4 + gap, b = n.h / 2 + gap; let at, own;
+      const p = this.project(n.at[0], 1.2, n.at[1]), a = n.w / 2 + 2 + gap, b = n.h / 2 + 1 + gap; let at, own;
       // Where a name would cover another one it moves a little, but never off its own room. Its last place comes first, so that it does not jump while the view turns.
       if (p && p[0] > 0 && p[0] < w) for (const k of [n.k, ...moves.keys()]) {
         const [dx, dy] = moves[k], x = p[0] + dx, y = p[1] + dy, c = clamp(x, a + 4, w - a - 4), q = [c - a, y - b, c + a, y + b];

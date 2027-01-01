@@ -7,7 +7,7 @@ const args = process.argv.slice(2), out = args.find(a => !a.startsWith('--')) ||
 const [w, h] = (o.size || '1600x900').split('x').map(Number), num = s => s.split(',').map(Number), all = JSON.parse(readFileSync(new URL('../../model/views.json', import.meta.url))).views;
 const views = o.eye ? [{ id: o.name || 'free', eye: num(o.eye), look: num(o.look), hfov: +(o.hfov || 84), shift: +(o.shift || 0), plan: !!o.plan }] : o.list ? JSON.parse(readFileSync(o.list, 'utf8')) : all.filter(v => !o.views || o.views.split(',').some(k => v.id.startsWith(k)));
 mkdirSync(out, { recursive: true });
-const browser = await chromium.launch({ channel: 'chrome', headless: false, args: ['--hide-scrollbars', '--disable-infobars'] }), page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: +(o.ratio || 1) }), said = new Map();
+const browser = await chromium.launch({ headless: false, args: ['--hide-scrollbars', '--disable-infobars'] }), page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: +(o.ratio || 1) }), said = new Map();
 const note = s => said.set(s, (said.get(s) || 0) + 1); page.on('console', m => { if (m.type() !== 'log' && m.type() !== 'info') note(`${m.type()}: ${m.text().slice(0, 1500)}`); }); page.on('pageerror', e => note('page error: ' + (e.stack || e.message).slice(0, 700)));
 const t0 = Date.now(); await page.goto(`${o.url || 'http://localhost:8090/'}?opening=off&quality=${o.quality || 'desktop'}`);
 let ok = true; await page.waitForFunction(() => window.app?.office?.ready, null, { timeout: 90000 }).catch(() => { ok = false; });

@@ -12,6 +12,7 @@ A desk is modelled in its own frame: the person sits at -y and looks along +y, t
 import math
 from functools import lru_cache
 import numpy as np
+from scipy.interpolate import PchipInterpolator
 from shapely.geometry import Polygon, box as sbox
 from kit import *
 from kit import _flat, _inset, _earcut_poly, _rings, _out, _take
@@ -186,15 +187,23 @@ def surface(kind, key):
 SHOWS = dict(mat="wall", plain="mail", laptop="page", books="sheet", dock="wall", headset="mail", lamp="page", tray="dash", pair="dash", front="wall", bare="wall")
 
 
+WALLPAPER = ("screen_desk", "screen_dunes", "screen_mist", "screen_rings")
+
+
 def picture_of(i, kind):
     """The face of screen i: a wallpaper, each cut a little differently, or one of the work surfaces. Returns (material, mesh)."""
     w, h = 305.5, 177.5; X = lambda s: w - 7.3 - s * (2 * w - 14.6); Z = lambda t: -h + 15.3 + t * (2 * h - 22.6); g = rng("picture", i); show = SHOWS[kind]; out = []
     if show == "wall":
         m = picture((X(0), 0), (X(1), 0), Z(0), Z(1)); k = .72 + .26 * g.random(); u = m.UV.copy()
         if g.random() < .5: u[..., 0] = 1 - u[..., 0]
-        m.UV = u * k + np.array([g.random(), g.random() * .5]) * (1 - k); return "screen_desk", m.tint(.9 + .2 * g.random())
+        m.UV = u * k + np.array([g.random(), g.random() * .5]) * (1 - k); return WALLPAPER[sum(map(ord, str(i))) % 4], m.tint(.9 + .2 * g.random())
     for k, x0, z0, x1, z1, c in surface(show, i): m = picture((X(x0), -1.0 * k), (X(x1), -1.0 * k), Z(z0), Z(z1)); u = UI[c]; m.UV = m.UV * [u[2] - u[0], u[3] - u[1]] + [u[0], u[1]]; out.append(m.tint(.74) if c == "ink" and k else m)
     return "screen_laptop", join(out).tint(.88 + .14 * g.random())
+
+
+def soft(path, n=14):
+    """A line that lies as a cable lies: one smooth curve through the points, without overshooting."""
+    p = np.array(path, float); s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]; t = np.linspace(0, s[-1], n); return np.stack([PchipInterpolator(s, p[:, k])(t) for k in range(3)], 1)
 
 
 def arm(xb, yb, hx, hy, hz):
@@ -408,7 +417,7 @@ def desk(id):
     for a, m in monitor(bool(on)): t.add(a, stand(m), light="vx")
     if on: a, m = picture_of(id, kind); t.add(a, stand(m), light="none")
     a, b = math.radians(turn), math.radians(lean); q = 41 * math.cos(b); hx, hy, hz = mx + q * math.sin(a), my + q * math.cos(a), mz - 41 * math.sin(b); xb, yb = side * 172, D / 2 - 62; lay(t, arm(xb, yb, hx, hy, hz))
-    t.add("rubber", tube([(hx - side * 60, hy - 6, hz - 60), (hx - side * 58, hy + 22, hz - 150), (xn + side * 20, D / 2 - 34, TOP + 120), (xn, D / 2 - 9, TOP - 4)], 2.6, seg=4, caps=False), light="vx"); t.at(cx, cy, look); out.append(t)
+    px, py = xb - side * 19, yb + 7; t.add("rubber", tube(soft([(hx - side * 12, hy + 16, hz - 18), ((hx * 2 + px) / 3, (hy * 2 + py) / 3 + 12, min(hz, TOP + 178) - 52), (px, py, TOP + 132), (px, py, TOP + 60), (px, py, TOP + 9)], 18), 2.4, seg=6, caps=False), light="vx"); t.at(cx, cy, look); out.append(t)
     # what lies about
     q = Part(f"WORK_{id}_THINGS")
     for things, x, y, d, z in life(kind, s, id):
@@ -487,9 +496,9 @@ def loose(w, h, t, key):
 def booths():
     F = pl.JOINTS["BOOTH-FIN-E"]; out = []; T = 35; H = 1500
     for i in range(3):
-        x0, y0, x1, y1 = pl.furn_rect(f"BOOTH{i + 1}"); p = Part(f"WORK_BOOTH_{i + 1}", id=f"BOOTH{i + 1}", coll="FURNITURE", stand_in=True); d = y1 - y0; w = x1 - x0 - T; ch = channels(d, 80); xi = x0 + T; yb = y0 + 3 + 45
+        x0, y0, x1, y1 = pl.furn_rect(f"BOOTH{i + 1}"); p = Part(f"WORK_BOOTH_{i + 1}", id=f"BOOTH{i + 1}", coll="FURNITURE", stand_in=True); d = y1 - y0; w = x1 - x0 - T; ch = channels(d, 80, 104, 9); xi = x0 + T; yb = y0 + 3 + 45
         p.add("felt_teal", slab(lambda u, v, z: (x0 + T / 2 + v, y0 + u, z), d, H, T, 80, ch, ch if i else seams(d * .5)), light="vx")                                         # the upright at the west side
-        p.add("felt_teal", slab(lambda u, v, z: (xi - 1 + u, y0 + 3 + 22.5 + v, z), w + 2, H, 45, 72, channels(w + 2, 72), seams((w + 2) / 3, (w + 2) * 2 / 3), low=398), light="vx")       # the back
+        p.add("felt_teal", slab(lambda u, v, z: (xi - 1 + u, y0 + 3 + 22.5 + v, z), w + 2, H, 45, 72, channels(w + 2, 72, 104, 9), seams((w + 2) / 3, (w + 2) * 2 / 3), low=398), light="vx")       # the back
         p.add("bronze", box(x0 + 4, y0 + 4, 0, x0 + T - 4, y1 - 4, 16, bevel=0, skip="TB"), box(xi, y0 + 7, 0, x1, y0 + 30, 16, bevel=0, skip="TBEW"), light="vx"); seat(p, xi + 2, x1 - 2, yb + 1, y1 - 24, i); out.append(p)
         c = Part(f"WORK_BOOTH_{i + 1}_CUSHION"); c.add("fabric_teal", loose(690, 340, 118, i).tint(1.12).tilt(8).turn((1.5, -1, 2)[i]).move(xi + 262 + 345 + (6, -8, 3)[i], yb + 80, 434 + 166), light="vx"); out.append(c)
         # ledge of oak with a socket, on a bronze bracket, and the reading light above it

@@ -186,7 +186,7 @@ def stair():
             if k < n - 1: p.add("screed", flat([xw, y0, x, y1], z)); nose.add("bronze", box(x - 42 if sgn > 0 else xw + 2, y0 + 40, z + .5, x - 2 if sgn > 0 else xw + 42, y1 - 40, z + 3, bevel=1, skip="B"), light="vx")
     top = n * RISE; ry0, ry1 = room[1] - 3, room[3] + 3
     p.add("screed", flat([room[0] - 3, ry0, x0, ry1], top), flat([room[0] - 3, ry0, x0, ry1], -top))
-    p.add("paint_plain", wall((x0, dn[1]), (x0, dv[3]), top - 180, top), flat([room[0] - 3, ry0, x0, dv[3]], top - 180, up=False))              # front and underside of the upper half landing
+    p.add("paint_plain", wall((x0, dv[3]), (x0, dn[1]), top - 180, top), flat([room[0] - 3, ry0, x0, dv[3]], top - 180, up=False))              # front and underside of the upper half landing
     p.add("paint_plain", wall((room[0], ry0), (room[0], ry1), -top, 0).flip(), wall((room[0], room[1]), (x1, room[1]), -top, 0), wall((x0, dv[1]), (room[0], dv[1]), -top, 0))
     # drawn divider between the flights: a low wall that follows the up flight, with a plain rail
     hx = [x0, x1]; prof = [(x1, -top), (x1, 900), (x0, top + 900), (x0, -top)]

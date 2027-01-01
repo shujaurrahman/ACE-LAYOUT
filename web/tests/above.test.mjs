@@ -8,7 +8,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 const args = process.argv.slice(2), o = Object.fromEntries(args.filter(a => a.startsWith('--')).map(a => a.slice(2).split(/=(.*)/s))), out = args.find(a => !a.startsWith('--')) || 'build/tests/above', mm = +(o.mm || 10), root = fileURLToPath(new URL('../../', import.meta.url));
 mkdirSync(out, { recursive: true });
-const browser = await chromium.launch({ channel: 'chrome', headless: false, args: ['--hide-scrollbars', '--disable-infobars'] }), page = await browser.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 }), said = [];
+const browser = await chromium.launch({ headless: false, args: ['--hide-scrollbars', '--disable-infobars'] }), page = await browser.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 }), said = [];
 page.on('console', m => { if (m.type() === 'error') said.push(m.text().slice(0, 600)); }); page.on('pageerror', e => said.push('page error: ' + e.message.slice(0, 600)));
 await page.goto(`${o.url || 'http://localhost:8090/'}?opening=off&quality=desktop`); await page.waitForFunction(() => window.app?.office?.ready, null, { timeout: 90000 });
 const b = await page.evaluate(() => app.office.plan.bounds), W = Math.round((b[2] - b[0] + .6) * 1000 / mm / 2) * 2, H = Math.round((b[3] - b[1] + .6) * 1000 / mm / 2) * 2;

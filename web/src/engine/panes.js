@@ -79,7 +79,7 @@ export class PaneMirrors {
     const kx = w / s.target.width / 2, ky = h / s.target.height / 2; U.uPaneMatrix.value[s.i].set(kx, 0, 0, kx, 0, ky, 0, ky, 0, 0, .5, .5, 0, 0, 0, 1).multiply(M).multiply(c.matrixWorldInverse); U.uPaneEnd.value[s.i].set(2 * kx, 2 * ky);
     // near plane = 4 mm in front of the pane (Lengyel, oblique near plane)
     const k = new THREE.Plane(new THREE.Vector3(nx * side, 0, nz * side), -(p.d * side + .004)).applyMatrix4(c.matrixWorldInverse), o = v4(k.normal.x, k.normal.y, k.normal.z, k.constant), r = v4((Math.sign(o.x) + f[8]) / f[0], (Math.sign(o.y) + f[9]) / f[5], -1, (1 + f[10]) / f[14]); o.multiplyScalar(2 / o.dot(r)); f[2] = o.x; f[6] = o.y; f[10] = o.z + 1; f[14] = o.w; c.projectionMatrixInverse.copy(M).invert();
-    const old = renderer.getRenderTarget(), view = U.uView.value; U.uView.value = 0; renderer.setRenderTarget(s.target); renderer.render(scene, c); renderer.setRenderTarget(old); U.uView.value = view;
+    const old = renderer.getRenderTarget(), view = U.uView.value; U.uView.value = -1; renderer.setRenderTarget(s.target); renderer.render(scene, c); renderer.setRenderTarget(old); U.uView.value = view;
     U.uPane.value[s.i] = s.target.texture; s.side = side; s.drawn = true; return true;
   }
   dispose() { for (const s of this.slots) s.target?.dispose(); }

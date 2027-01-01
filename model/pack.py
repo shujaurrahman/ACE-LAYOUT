@@ -40,9 +40,10 @@ def look_up(C, p):
     i = np.clip(((p[:, 0] - C["x0"]) / .02).astype(int), 0, C["grid"].shape[1] - 1); j = np.clip(((-p[:, 1] - C["z0"]) / .02).astype(int), 0, C["grid"].shape[0] - 1); return C["grid"][j, i], C["outside"][j, i]
 
 
-def weight(coll, name, down):
+def weight(coll, name, down, top=False):
     if coll == "CEILING" or down: return .72
-    return 1.2 if name.startswith("FLOOR") or coll == "FURNITURE" else 1.
+    if top and coll in ("FURNITURE", "DETAIL"): return 1.9                     # table tops carry the small things people look at: finer shadows
+    return 1.2 if name.startswith("FLOOR") or coll == "FURNITURE" else .96
 
 
 def place(job):
@@ -121,7 +122,7 @@ def main():
                 if (ch < 0).any(): raise SystemExit(f"{m} {p['name']} {i['mat']}: faces without a chart")
                 for k in np.unique(ch):
                     f = s[ch == k]; uv = b["LM"][f]; lo = uv.reshape(-1, 2).min(0); wh = np.maximum(uv.reshape(-1, 2).max(0) - lo, 1e-4); home = np.argmax(np.bincount(cell[f], np.maximum(area[f], 1e-9), minlength=len(C["names"]))); zn = zone_of[home]
-                    big = area[f] > 1e-7; full = area[f].sum() / (wh[0] * wh[1]); k_ = weight(p["coll"], p["name"], (nrm[f] * area[f, None]).sum(0)[2] < -.5 * area[f].sum())
+                    big = area[f] > 1e-7; full = area[f].sum() / (wh[0] * wh[1]); k_ = weight(p["coll"], p["name"], (nrm[f] * area[f, None]).sum(0)[2] < -.5 * area[f].sum(), (nrm[f] * area[f, None]).sum(0)[2] > .5 * area[f].sum() and area[f].sum() < 6)
                     if out[f][np.argmax(area[f])] or plain[home]: k_ *= .35
                     jobs[zn].append((float(wh[0]), float(wh[1]), k_, [q[:3] if t else q for q, t in zip((uv[big] - lo).tolist(), tri[f][big])] if full < .8 and wh.min() > .3 else None)); back[zn].append((m, f, lo, wh)); ZONE[f] = zn
         mods[m] = (ix, parts, b, cell, ZONE, LM, out, CHART)

@@ -75,7 +75,7 @@ def front(y0, y1, z0, z1, key, x=XF, t=19):
     return box(x - t, y0, z0, x, y1, z1, bevel=1.5, grain="z", uv="world").shift_uv("front", key).vary(.03, "front", key)
 
 
-def cup(p, x, y, z, turn=0, saucer=True, drink="bronze", seg=18, spoon=False, k=1.0):
+def cup(p, x, y, z, turn=0, saucer=True, drink="bronze", seg=28, spoon=False, k=1.0):
     """White coffee cup, handle to the east before it is turned."""
     s = z + (6.5 if saucer else 0); q = lambda r, h: (r * k, s + h * k)
     inner = [q(40, 60.4), q(38.8, 50)] if drink else [q(40, 60.4), q(38.5, 46), q(31, 20), q(18, 7), q(0, 6)]
@@ -94,7 +94,7 @@ def teaspoon(x, y, z, L=128):
     return prism([(x + (a - 42) * k, y + b * k) for a, b in np.array(unary_union([n, e]).exterior.coords)[:-1]], z, z + 1.8, bevel=.6)
 
 
-def tumbler(x, y, z, full=0, k=1.0, seg=20):
+def tumbler(x, y, z, full=0, k=1.0, seg=28):
     """Water glass: every wall is one skin only."""
     q = lambda r, h: (r * k, z + h * k); m = [lathe(x, y, [q(0, .8), q(27, .8), q(30, 2.4), q(31, 6), q(36, 88), q(35.4, 89.2), q(34.6, 88.2)], seg, 50, key=(x, y)), disc(x, y, 30 * k, z + 10 * k, seg)]
     return m + ([disc(x, y, (30.4 + full * .06) * k, z + (11 + full) * k, seg)] if full else [])
@@ -297,7 +297,7 @@ BEANS = (.11, .066, .045)                                    # boucle weave tint
 
 def jar(p, x, y, z, r, h, fill, f):
     """Glass jar with a wooden lid."""
-    p.add("glass", lathe(x, y, [(0, z + .6), (r - 5, z + .6), (r, z + 5), (r, z + h - 10), (r - 5, z + h)], 20, 50), light="none"); m = lathe(x, y, [(r - 4, z + 5), (r - 3, z + 9), (r - 3, z + h * f), (r - 20, z + h * f + 4), (0, z + h * f + 5)], 16, 40); p.add("fabric_sand" if fill == "beans" else fill, m.tint(BEANS) if fill == "beans" else m, light="vx"); p.add("oak_light", cyl(x, y, r - 3, z + h + .4, z + h + 20, bevel=3, seg=20, skip=""))
+    p.add("glass", lathe(x, y, [(0, z + .6), (r - 5, z + .6), (r, z + 5), (r, z + h - 10), (r - 5, z + h)], 20, 50), light="none"); m = lathe(x, y, [(r - 6, z + 5), (r - 5, z + 9), (r - 5, z + h * f), (r - 20, z + h * f + 4), (0, z + h * f + 5)], 16, 40); p.add("fabric_sand" if fill == "beans" else fill, m.tint(BEANS) if fill == "beans" else m, light="vx"); p.add("oak_light", cyl(x, y, r - 3, z + h + .4, z + h + 20, bevel=3, seg=20, skip=""))
 
 
 # ------------------------------------------------------------------ refrigerator
@@ -410,7 +410,7 @@ def pendants():
         p = Part(f"CAFE_PENDANT_{k + 1}", coll="CEILING", stand_in=True, note="pendant lamp, dome, diameter 200"); z = 1650; pr = curve([(100, z), (100, z + 10), (96, z + 44), (84, z + 84), (62, z + 118), (34, z + 138), (17, z + 146)], 10)
         p.add("metal_dark", lathe(x, c, [(97.9, z + .7), (98.9, z - .3), (100, z + .9), *pr[1:], (15, z + 150), (15, z + 196), (12, z + 200), (4, z + 200)], 32, 50), light="vx"); p.add("plastic_white", dish(x, c, [(97.3, z + 1.4), *[(r - 3, h) for r, h in pr[1:7]], (60, z + 104)], 32, 60, ref=(0, 0, -1)), light="vx")
         p.add("glow_30", flat(circle(x, c, 74, 28), z + 40, up=False, uv="local"), light="none"); p.add("plastic_black", tube([(x, c, z + 198), (x, c, CH - 24)], 2.3, seg=6, caps=False), cyl(x, c, 7, CH - 40, CH - 26, bevel=1.5, seg=12, skip="T"))
-        out += [p, Lamp(f"CAFE_PENDANT_LIGHT_{k + 1}", "area", (x, c, z + 34), 600, 3000, size=(128, 128))]
+        out += [p, Lamp(f"CAFE_PENDANT_LIGHT_{k + 1}", "area", (x, c, z + 34), 1500, 3000, size=(128, 128))]
     return [can] + out
 
 
@@ -419,7 +419,7 @@ def panels():
     x = pl.WALLS["GY13"][0]; y0, y1 = pl.ROOMS["CAFETERIA"].bounds[1::2]; us = np.linspace(y0, y1, 7); p = Part("CAFE_OAK_WALL", coll="SHELL", note="veneered wall panels, joints 4 mm"); e = lambda i: 2 if 0 < i < 6 else 1
     for i, (a, b) in enumerate(zip(us, us[1:])):
         for z0, z1 in ((64, 2498), (2502, CH - 10)): p.add("oak_smoked", box(x - VENEER, a + e(i), z0, x - 6, b - e(i + 1), z1, bevel=1.5, skip="E", grain="z", uv="world").shift_uv("wall", i).vary(.05, "wall", i), light="lm")
-    return [p.add("gap_dark", wall((x - 3, y0), (x - 3, y1), 63.5, CH + 15, uv="local"), light="none")]
+    return [p.add("gap_dark", wall((x - 3, y0), (x - 3, y1), 63.5, CH + 15, uv="local"), light="vx")]
 
 
 def art():

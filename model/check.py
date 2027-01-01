@@ -105,8 +105,28 @@ def report(sets, top=25):
     return len(f)
 
 
+def covered(sets, step=200):
+    """Every spot of every room has a floor below and a ceiling (or something else closed) above it."""
+    P = np.concatenate([a["P"][s] for m, ix, a in sets for p, it, s in tri_parts(ix, a) if p.get("coll") != "PLANVIEW"]) * [1000, -1000, 1000]
+    n = np.cross(P[:, 2] - P[:, 0], P[:, 3] - P[:, 1]); flat = np.abs(n[:, 2]) > .3 * np.linalg.norm(n, axis=1); P = P[flat]; z = P[:, :, 2].mean(1); bad = []
+    x0, y0, x1, y1 = pl.OUTLINE.bounds; gx, gy = np.meshgrid(np.arange(x0, x1, step) + 37, np.arange(y0, y1, step) + 41); gx, gy = gx.ravel(), gy.ravel()
+    over = {}
+    for what, keep in (("ceiling", z > 2150), ("floor", z < 60)):
+        tree = STRtree(shapely.polygons(P[keep][:, :, :2])); hit = np.zeros(len(gx), bool); hit[tree.query(shapely.points(gx, gy), predicate="dwithin", distance=3)[0]] = True; over[what] = hit
+    solid = unary_union([sbox(*(c["rect"] if isinstance(c, dict) else c)) for k in ("columns_600x600", "walls") for c in pl.P[k]])
+    for id, shape in pl.ROOMS.items():
+        q = shapely.contains_xy(shape.buffer(-60).difference(solid.buffer(30)), gx, gy)
+        for what, hit in over.items():
+            if what == "floor" and id == "STAIR": continue          # the flight goes down here
+            k = (q & ~hit).sum()
+            if k: bad.append(f"{id}: no {what} over {k} of {q.sum()} spots, as at " + ", ".join(f"{a:.0f},{b:.0f}" for a, b in list(zip(gx[q & ~hit], gy[q & ~hit]))[:10]))
+    return bad
+
+
 if __name__ == "__main__":
     mods = sys.argv[1:] or sorted(os.path.basename(f)[:-5] for f in glob.glob(OUT + "/[!_]*.json")); sets = [(m, *load(m)) for m in mods]; n = 0
     for m, ix, a in sets:
         for b in rules(m, ix, a): print(f"RULE {m}: {b}"); n += 1
+    if len(sets) > 8:
+        for b in covered(sets): print("OPEN", b); n += 1
     n += report(sets); print("CHECK", "PASS" if not n else f"FAIL ({n})"); sys.exit(1 if n else 0)

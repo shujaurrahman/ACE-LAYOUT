@@ -2,7 +2,7 @@
 Units: plan millimetres in the plan and in the lamps, metres in Blender (X = x/1000, Y = -y/1000, Z = z/1000)."""
 import ast, bpy, glob, json, math, os, re, sys, time
 import numpy as np
-from mathutils import Matrix, Vector
+from mathutils import Matrix, Vector, geometry
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.join(ROOT, "tools"))
 from metal_gpu import use_metal
 OUT = os.path.join(ROOT, "build", "model"); LM_PER_W = 177.83            # the figure Cycles itself uses to turn candela of IES files into watts
@@ -191,8 +191,8 @@ def add_lamp(d, coll, L):
     else: li.shadow_soft_size = max(d["radius"], 5) / 1000; li.energy = W
     if kind == "SPOT": a = math.radians(d["cone"]); li.spot_size = a; li.spot_blend = d["blend"]; li.energy = 2 * W / (1 - math.cos(a / 2))
     if d["kind"] == "ies":
-        f = path(f"assets/ies/{d['ies']}" + ("" if str(d["ies"]).endswith(".ies") else ".ies")); li.energy = d["lumen"] / ies_lumens(f); li.use_nodes = True; N = Net(li.node_tree)
-        N.t.links.new(N.n("Emission", None, Color=(1, 1, 1, 1), Strength=N.n("TexIES", dict(mode="EXTERNAL", filepath=f)).outputs[0]).outputs[0], N.n("OutputLight").inputs[0])
+        f = path(f"assets/ies/{d['ies']}" + ("" if str(d["ies"]).endswith(".ies") else ".ies")); k = d["lumen"] / ies_lumens(f); li.energy = 12 * W; li.use_nodes = True; N = Net(li.node_tree)   # same light, but told as watts of a beam: with the bare factor Cycles took these lamps for dim and hardly ever sampled them
+        N.t.links.new(N.n("Emission", None, Color=(1, 1, 1, 1), Strength=N.m("MULTIPLY", N.n("TexIES", dict(mode="EXTERNAL", filepath=f)).outputs[0], k / (12 * W))).outputs[0], N.n("OutputLight").inputs[0])
     z = -Vector((d["aim"][0], -d["aim"][1], d["aim"][2])).normalized(); x = Vector((d["along"][0], -d["along"][1], d["along"][2])); x = x - z * x.dot(z)
     if x.length < 1e-4: x = Vector((1, 0, 0)) if abs(z.x) < .9 else Vector((0, 1, 0)); x = x - z * x.dot(z)
     x.normalize(); y = z.cross(x); M = Matrix((x, y, z)).transposed().to_4x4(); M.translation = to3(d["at"]); ob = bpy.data.objects.new(d["name"], li); ob.matrix_world = M; ob.visible_camera = False; ob["lumen"] = d["lumen"]; ob["watt"] = li.energy
@@ -211,7 +211,12 @@ def add_slabs(coll):
         (ax, ay), (bx, by), (cx, cy) = O[i - 1], O[i], O[(i + 1) % n]; a = Vector((bx - ax, by - ay)).normalized(); b = Vector((cx - bx, cy - by)).normalized(); ring.append((bx + g * (-a.y - b.y), by + g * (a.x + b.x)))
     V, F = [], []
     for plate, lip in ((3.30, 2.95), (-.25, .03)):
-        k = len(V); V += [(x, y, plate) for x, y in ring] + [(x, y, lip) for x, y in ring]; F.append(list(range(k, k + n))); F += [(k + i, k + (i + 1) % n, k + n + (i + 1) % n, k + n + i) for i in range(n)]
+        k = len(V); V += [(x, y, plate) for x, y in ring] + [(x, y, lip) for x, y in ring]
+        if plate > 0: F.append(list(range(k, k + n)))
+        else:                                                                     # the stair goes down through the lower slab, into a closed well
+            b = np.array(next(r for r in P['rooms'] if r['id'] == 'STAIR')['polygon']) / 1000; x0, x1, y0, y1 = b[:, 0].min() - .04, b[:, 0].max() + .04, -b[:, 1].max() - .04, -b[:, 1].min() + .04; h = len(V); well = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]; V += [(x, y, z) for z in (plate, -1.75) for x, y in well]
+            at = list(range(k, k + n)) + list(range(h, h + 4)); F += [[at[i] for i in t] for t in geometry.tessellate_polygon([[Vector((*q, 0)) for q in ring], [Vector((*q, 0)) for q in well]])]; F += [(h + i, h + (i + 1) % 4, h + 4 + (i + 1) % 4, h + 4 + i) for i in range(4)] + [tuple(range(h + 4, h + 8))]
+        F += [(k + i, k + (i + 1) % n, k + n + (i + 1) % n, k + n + i) for i in range(n)]
     me = bpy.data.meshes.new("SLABS"); me.from_pydata(V, [], F); m = bpy.data.materials.get("slab_dark") or bpy.data.materials.new("slab_dark"); m.use_nodes = True; m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (.04, .04, .04, 1); me.materials.append(m)
     ob = bpy.data.objects.new("SLABS", me); ob.visible_camera = False; coll.objects.link(ob); return ob
 

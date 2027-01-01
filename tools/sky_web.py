@@ -30,7 +30,7 @@ def main():
         E = (a[up].mean(1) * (np.sin(th[up]) * np.cos(th[up]))[:, None]).sum(0) * 2 * math.pi * math.pi / h; mean = float(E @ [.2126, .7152, .0722])
         r0, r1 = round((90 - TOP) / 180 * h), round((90 - LOW) / 180 * h); b = a[r0:r1]
         b = b[:len(b) // 2 * 2]; s = (b[::2, ::2] + b[1::2, ::2] + b[::2, 1::2] + b[1::2, 1::2]) / 4; f = os.path.join(OUT, name + ".exr")
-        for p, q in ((f, b), (os.path.join(OUT, name + "_small.exr"), s)): OpenEXR.File({"compression": OpenEXR.DWAA_COMPRESSION, "type": OpenEXR.scanlineimage, "dwaCompressionLevel": 150.}, {"RGB": np.ascontiguousarray(q.astype(np.float16))}).write(p)
+        for p, q in ((f, b), (os.path.join(OUT, name + "_small.exr"), s)): OpenEXR.File({"compression": OpenEXR.DWAA_COMPRESSION, "type": OpenEXR.scanlineimage, "dwaCompressionLevel": 320. if q.shape[1] > 4096 else 150.}, {"RGB": np.ascontiguousarray(q.astype(np.float16))}).write(p)
         info[name] = {"file": f"sky/{name}.exr", "small": f"sky/{name}_small.exr", "mean": mean, "band": [r0 / h, len(b) / h], "bytes": os.path.getsize(f)}; print(name, (w, h), "->", b.shape[1::-1], f"mean light {mean:.4f}, largest {b.max():.1f}, {os.path.getsize(f) / 1024:.0f} KB")
     json.dump(info, open(os.path.join(OUT, "sky.json"), "w"), indent=1); print("SKY OK")
 

@@ -182,10 +182,10 @@ def skirt_run(pts, part):
     for q in pts[1:]:
         if math.dist(p[-1], q) > .3: p.append(q)
     if len(p) < 2: return
-    part.add("bronze", sweep(p, PROF, smooth=50), light="vx")
+    part.add("metal_dark", sweep(p, PROF, smooth=50), light="vx")
     for e, (a, b) in ((0, (p[0], p[1])), (1, (p[-1], p[-2]))):                  # closed ends
         d = np.array([b[0] - a[0], b[1] - a[1]]); d /= np.linalg.norm(d); n = np.array([-d[1], d[0]]) * (1 if e == 0 else -1); w = lambda x, z: (*(np.array(a) + n * x), z)
-        part.add("bronze", quad([w(0, 0), w(8, 0), w(8, 58.3), w(0, 60)], (*-d, 0)), quad([w(0, 60), w(8, 58.3), w(7.45, 59.5), w(6.3, 60)], (*-d, 0)), light="vx")
+        part.add("metal_dark", quad([w(0, 0), w(8, 0), w(8, 58.3), w(0, 60)], (*-d, 0)), quad([w(0, 60), w(8, 58.3), w(7.45, 59.5), w(6.3, 60)], (*-d, 0)), light="vx")
 
 
 def skirting(rings, out):
@@ -516,6 +516,9 @@ def facade(rings, out):
 
 
 # ------------------------------------------------------------------ plan view
+VOIDS = ((11120, 9860, 11780, 10340), (11880, 12760, 12360, 13420), (2700, 14059, 4128, 14280), (5040, 14060, 6020, 14280), (11120, 16100, 11840, 16760), (17853, 16779, 20632, 17263), (11120, 16860, 11780, 17340))      # closed spaces behind panels and round columns: from above one would look into a black hole
+
+
 def planview(out):
     """Closes the walls when the building is cut at 2690 mm and seen from above."""
     p = Part("PLAN_CAPS", coll="PLANVIEW"); fil = [pl.SOLID.buffer(0)]
@@ -525,6 +528,8 @@ def planview(out):
     p.add("plan_top", flat(solid.difference(inner), 2690), light="none"); p.add("plan_lid", flat(inner, 2690), light="none")
     for l in pl.LIFTS.values():  # the shaft round the lift car (car as in reception.py) is closed like the other shafts
         (a, _, b, y), c = l["opening"], sum(l["opening"][::2]) / 2; p.add("plan_lid", flat(sbox(*l["car"]).difference(unary_union([sbox(c - 812, y + 80, c + 812, y + 1491), sbox(a, y, b, y + 89)])), 2690), light="none")
+    done = unary_union([solid, inner, *[sbox(*l["car"]).difference(sbox(*l["car"]).intersection(sbox(sum(l["opening"][::2]) / 2 - 812, l["opening"][3] + 80, sum(l["opening"][::2]) / 2 + 812, l["opening"][3] + 1491))) for l in pl.LIFTS.values()]])
+    gaps = unary_union([sbox(*r).buffer(24, join_style=2) for r in VOIDS]).difference(done.buffer(.5, join_style=2)); p.add("plan_lid", *[flat(g, 2690) for g in polys(gaps) if g.area > 400], light="none")
     s = Part("PLAN_HEADS", coll="PLANVIEW")
     for m, q in PLAN: s.add(m, q, light="none")
     out += [p, s]

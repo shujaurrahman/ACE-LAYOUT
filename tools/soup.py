@@ -127,7 +127,7 @@ def rounded(P, S, deg):
 
 def lighter(name, P, N, UV, S):
     """The browser's copy of a maker's model: fewer triangles where the surface allows it (tools/lod.py), every part keeps its curves. Cloth and mesh may be .4 mm off, legs and mechanics .7 mm."""
-    soft = np.array([any(k in x for k in ("fabric", "leather", "mesh")) for x in seat_mats[name]])[S]; N = rounded(P, S, np.where(soft, 62, 38)); got = [thin(P[k], N[k], S[k], e) for k, e in ((soft, .0004), (~soft, .0007)) if k.any()]; P, N, UV, S_ = (np.concatenate([g[i] for g in got]) for i in range(4))
+    soft = np.array([any(k in x for k in ("fabric", "leather", "mesh")) for x in seat_mats[name]])[S]; N = rounded(P, S, np.where(soft, 62, 38)); got = [thin(P[k], N[k], S[k], e) for k, e in ((soft, .00025), (~soft, .0003)) if k.any()]; P, N, UV, S_ = (np.concatenate([g[i] for g in got]) for i in range(4))
     print(f"{name}: {len(soft)} -> {len(P)} triangles, per material " + " ".join(f"{(S_ == i).sum()}" for i in range(S.max() + 1))); return P, N, UV, S_
 
 

@@ -1,11 +1,11 @@
 {
  "TRINETIC": {"FRAME": "metal_dark", "PART1": "plastic_black", "PART2": "plastic_black", "PART3": "plastic_black", "PART4": "metal_dark", "PART5": "plastic_black", "PART6": "rubber", "PART7": "fabric_charcoal", "PART8": "mesh_black"},
- "PALOMA_4LEG": {"FRAME": "metal_dark", "PART1": "fabric_sand", "PART2": "fabric_sand", "PART3": "plastic_black", "PART4": "fabric_taupe"},
+ "PALOMA_4LEG": {"FRAME": "metal_dark", "PART1": "fabric_oat", "PART2": "fabric_oat", "PART3": "plastic_black", "PART4": "fabric_taupe"},
  "ORTEN_2SEAT": {"FRAME": "oak_smoked", "PART1": "fabric_sand", "PART2": "fabric_sand", "PART3": "fabric_sand", "PART4": "oak_smoked"},
  "ORTEN_3SEAT": {"FRAME": "oak_smoked", "PART1": "fabric_taupe", "PART2": "fabric_taupe", "PART3": "fabric_taupe", "PART4": "oak_smoked"},
  "KRUZE_4STAR": {"FRAME": "metal_dark", "PART1": "fabric_taupe", "PART2": "fabric_taupe", "PART3": "fabric_taupe", "PART4": "fabric_taupe", "PART5": "metal_dark", "PART6": "metal_dark"},
  "KRUZE_CASTORS": {"FRAME": "metal_dark", "PART1": "leather_tan", "PART2": "leather_tan", "PART3": "leather_tan", "PART4": "leather_tan", "PART5": "metal_dark", "PART6": "metal_dark"},
  "KRUZE_4LEG": {"FRAME": "metal_dark", "PART1": "fabric_taupe", "PART2": "fabric_taupe", "PART3": "fabric_taupe", "PART4": "fabric_taupe", "PART5": "metal_dark"},
- "KRUZE_TIMBER": {"FRAME": "oak_light", "PART1": "fabric_sand", "PART2": "fabric_sand"},
+ "KRUZE_TIMBER": {"FRAME": "oak_light", "PART1": "fabric_oat", "PART2": "fabric_oat"},
  "KRUZE_STOOL": {"FRAME": "metal_dark", "PART1": "leather_tan", "PART2": "leather_tan", "PART3": "leather_tan", "PART4": "leather_tan"}
 }

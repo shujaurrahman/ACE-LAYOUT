@@ -7,6 +7,7 @@ export const U = {
   uExposure: one(2), uView: one(1), uDither: one(1), uLut: one(null),                  // uView 1: picture for the screen, 0: linear light (reflections)
   uRooms: one(null), uRoomPos: one([]), uRoomMin: one([]), uRoomMax: one([]),          // reflection pictures, one layer per room
   uMovers: one(null), uSeatLight: one(null), uGrow: one(1),
+  uSunMap: one(null), uSunMatrix: one(new THREE.Matrix4()), uSunDir: V3(0, 1, 0), uSunLight: V3(0, 0, 0),       // the direct sun (sun.js)
   uPane: one([null, null, null, null]), uPaneMatrix: one([0, 1, 2, 3].map(() => new THREE.Matrix4())), uPanePlane: one([0, 1, 2, 3].map(() => new THREE.Vector4())), uPaneEnd: one([0, 1, 2, 3].map(() => new THREE.Vector2(1, 1))),   // mirror images of panes (panes.js)
   uSkyA: one(null), uSkyB: one(null), uSkyGain: { value: new THREE.Vector2(1, 1) }, uSkyMix: one(0), uWindow: one(1), uSkyBand: { value: new THREE.Vector2(0, 1) }, uPaper: { value: new THREE.Vector4(0, 0, 0, 0) },
 };
@@ -33,7 +34,7 @@ vec3 noise() {
   vec3 h = fract(vec3(gl_FragCoord.xyx) * .1031); h += dot(h, h.yzx + 33.33); vec3 a = fract((h.xxy + h.yzz) * h.zyx);
   h = fract(vec3(gl_FragCoord.yxy + 71.7) * .0973); h += dot(h, h.yzx + 19.19); return (a + fract((h.xxy + h.yzz) * h.zyx) - 1.) * uDither / 255.;
 }
-vec3 finish(vec3 c) { return uView < .5 ? min(c, vec3(400.)) : toView(c) + noise(); }
+vec3 finish(vec3 c) { return uView < .5 ? min(c, vec3(uView < -.5 ? 6. : 400.)) : toView(c) + noise(); }
 `;
 
 // Reflection pictures: octahedral maps with one texel border, one layer per room, mips = roughness.

@@ -9,15 +9,16 @@ A new session starts here: read `MASTER_PROMPT.md`, this file and `NOTES.md`, th
 | 2 Finished slice (lift lobby, reception, collab, conference) | done. First blind critic: 29.25 % behind the benchmarks (`CRITIC.md`), his list of faults is worked in. Page around the viewer (`web/src/ui/`) merged |
 | 3 Whole floor | done. All rooms built and dressed: 1,095 things, same-place faces 0, layout delta 0.50 %, PASS. Walking tests 1 to 3, test 5 and test 6 passed on the whole floor |
 | 4 Quick bake, first complete walk | done. Quick bake 1 January 11:16, 12 views shot without console errors, walked in the real page, link and double-click starter (`deliver/walkthrough/start.command`) given to the owner |
-| 5 Critique loop | running: new geometry (view 12, open lift cars) and a better bake first, then round 1 |
+| 5 Critique loop | running: round 1 look 27.10 %, round 2 look 26.44 %, layout 0.50 % (`CRITIC.md`). List of round 2 worked in, geometry through the gate, bake with 128 samples for round 3 |
 | 6 Final bake, stills, film, tests, hand over | open |
 
 ## Next steps
 
-1. Geometry chain with gate, bake with 96 samples, light maps, textures, export (`tools/` in the order of "Commands").
-2. Shoot the 12 views, round 1 with a new critic (`CRITIC.md`). From then on no view changes any more.
-3. Tests 1 to 6 with the new data. Look at every shot of the highlight film (`node web/film/record.mjs highlight OUTDIR --peek`).
-4. Rounds until a stop rule of section 9 holds. Then final bake (256 samples), stills, both films, all six tests, `deliver/` with `tools/make_walkthrough.sh`, `tools/furniture_list.py`, `office.blend`, `REPORT.md`.
+Time limit from the owner: everything done by about 21:20 on 1 January.
+
+1. Light calculation of 17:30 (last full one), then 12 views, flicker check, first push to ACE-LAYOUT.
+2. Critic rounds 4 and 5, with fixes that need no new light calculation.
+3. 12 stills, both films, all six tests, `deliver/` with `tools/make_walkthrough.sh`, `tools/furniture_list.py`, `office.blend`, `REPORT.md`, last push.
 
 ## Commands
 
@@ -65,3 +66,13 @@ node web/film/record.mjs tour|highlight OUT.mp4 [--tall] [--samples=8] [--only=P
 - 1 January, 11:16: light leaks 93 of 120,000 rays (566 before). Quick bake of the whole floor: 32 samples, 256 per light point, 17 minutes. Light maps 59 s, textures 39 s.
 - 1 January, 11:50: first complete page with the real office (98 MB); starter for a double-click tested with three kinds of server; test 4 over the stand-in engine 111 of 111.
 - 1 January, 12:00: light maps packed tighter (DWAB 90), view 12 settled, furniture list generated.
+- 1 January, 12:11: first version pushed to https://github.com/shujaurrahman/ACE-LAYOUT on the owner's word (copy without the drawing PDF, raw lamp files and private references). One more push follows when everything is finished.
+- 1 January, 13:10: picture jumps less: walking 0.70 to 0.44 %, standing 1.03 to 0.23 % (`web/tests/flicker.test.mjs`). Names on the picture are paper labels. Clicks reach every drawer.
+- 1 January, 13:30: round 1 of the critique, 27.10 % behind (5.98 against 8.26). Since then: live sun with sharp edges, clear outside view, calmer stone, livelier wood, lids seen from above, plain privacy band, room reflected in the windows, glowing pendants.
+- 1 January, 14:05: geometry chain again, same-place faces 0, layout delta 0.50 %, PASS. Light leaks and bake (32 samples) started.
+- 1 January, 14:30: round 2 of the critique, 26.44 % behind (6.06 against 8.24).
+- 1 January, 15:18: cause of the bright specks found (lamps told too dim to the renderer) and cured. Geometry again: layout delta 0.50 %, PASS, same-place faces 0. Bake with 128 samples started (`build/chain2.out`).
+- 1 January, 16:05: bake with 128 samples done, 12 views and 40 more room pictures looked at. Found: the reception had no ceiling (a comment had cut off the line), the sun came through the closed shafts, the stair's lower flight was black.
+- 1 January, 16:20: all three repaired. `model/check.py` now tests that every spot of every room has a floor and a ceiling. Geometry: layout delta 0.50 %, PASS, same-place faces 0. Bake with 128 samples started (`build/chain2.out`).
+- 1 January, 17:05: critic round 3: look delta 22.80 %. Its list of faults worked through: sun shadows, veneer seam, black leaves, round parts, lobby relief, lift lining, exposure.
+- 1 January, 17:30: geometry: layout delta 0.50 %, PASS, same-place faces 0. Last full light calculation started (128 samples).

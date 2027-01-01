@@ -1,8 +1,10 @@
 """Light bake. Reads build/soup.npz (tools/soup.py) and uses the materials, lamps and sky of build/office.blend.
   .venv/bin/python tools/run_blender.py -- -b build/office.blend --python-exit-code 1 -P tools/bake.py -- [--spp=32] [--points=128] [--zones=a,b] [--what=lm,vx] [--light=day,lamps]
+  ... -- --glass      how much of the sun the window glass lets through (written to build/bake/glass.json)
   ... -P tools/bake.py -- --test          white furnace and point test, prints what comes out
 Writes build/bake/lm_<zone>_<light>.npy (half float, h x w x 4, row 0 at the bottom, alpha 1 = this texel lies on a face) and vx_<light>.npz.
-Value = light that arrives, divided by pi, without the colour of the surface. DAY = sky and sun, LAMPS = all lamps at full strength with a black sky."""
+Value = light that arrives, divided by pi, without the colour of the surface. DAY = sky, and the sun's light after its first bounce. The sun's direct light is not in it: the browser adds that live (web/src/engine/sun.js).
+LAMPS = all lamps at full strength with a black sky."""
 import bpy, json, math, os, sys, time
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -71,10 +73,32 @@ def probes(P, N, spp, block=1 << 20, width=1024):
 
 def lights(kind):
     """day: sky and sun.  lamps: every lamp at full strength, no sky."""
-    if kind == "day": ol.set_world(L, "day")
+    bpy.context.scene.cycles.sample_clamp_indirect = 20 if kind == "day" else 0      # cutting off bright hits costs light: the reception lost 4 % of its lamp light at 6
+    if kind == "day": ol.set_world(L, "day"); sun("indirect")
     else: w = bpy.data.worlds.get("BLACK") or bpy.data.worlds.new("BLACK"); w.use_nodes = True; N = ol.Net(w.node_tree); N.t.links.new(N.n("Background", None, Color=(0, 0, 0, 1), Strength=0.).outputs[0], N.n("OutputWorld").inputs[0]); S.world = w
     for o in S.objects:
         if o.type == "LIGHT": day = o.data.type == "SUN" or o.name.startswith("PORTAL_"); o.hide_render = day != (kind == "day"); o.data.energy = o.get("watt", o.data.energy)
+
+
+def sun(part):
+    """part: indirect = only light that has bounced at least once.  direct = only the ray that comes straight from the sun."""
+    li = next(o for o in S.objects if o.type == "LIGHT" and o.data.type == "SUN").data; li.use_nodes = True; t = li.node_tree; t.nodes.clear(); N = t.nodes.new
+    o = next(o for o in S.objects if o.type == "LIGHT" and o.data is li); d = o.matrix_world.to_3x3().normalized().col[2]                                  # the browser's sun: direction in its axes, light on a surface that faces the sun
+    json.dump(dict(dir=[round(float(v), 5) for v in (d.x, d.z, -d.y)], light=[round(float(c) * li.energy / math.pi, 4) for c in li.color]), open(f"{OUT}/sun.json", "w"))
+    p, m, e, o = N("ShaderNodeLightPath"), N("ShaderNodeMath"), N("ShaderNodeEmission"), N("ShaderNodeOutputLight"); m.operation = {"indirect": "GREATER_THAN", "direct": "LESS_THAN"}[part]; m.inputs[1].default_value = 1.5
+    t.links.new(p.outputs["Ray Depth"], m.inputs[0]); t.links.new(m.outputs[0], e.inputs["Strength"]); t.links.new(e.outputs[0], o.inputs[0])
+
+
+def glass(obj):
+    """Share of the sun that comes through the window glass, in red, green and blue: direct light on flat points 1 m above the floor, divided by what would arrive without glass."""
+    lights("lamps"); o = next(o for o in S.objects if o.type == "LIGHT" and o.data.type == "SUN"); sun("direct")
+    for l in S.objects:
+        if l.type == "LIGHT": l.hide_render = True
+    x, y = np.meshgrid(np.arange(.1, 21.2, .05), np.arange(.1, 25.2, .05)); P = np.stack([x.ravel(), -y.ravel(), np.full(x.size, 1.02)], 1); O = np.array(ol.P["footprint_outline"]) / 1000; a, b = O, np.roll(O, -1, 0); X, Y = P[:, :1], -P[:, 1:2]   # only points inside the building
+    P = P[(((a[:, 1] > Y) != (b[:, 1] > Y)) & (X < a[:, 0] + (Y - a[:, 1]) * (b[:, 0] - a[:, 0]) / np.where(a[:, 1] == b[:, 1], 1, b[:, 1] - a[:, 1]))).sum(1) % 2 == 1]; up = np.tile([0., 0, 1], (len(P), 1)); v = -probes(P, up, 64); o.hide_render = False; v += probes(P, up, 64)   # the first pass holds only glowing surfaces
+    e = math.radians(L["sun"]["elevation_deg"]); full = np.array(o.data.color[:]) * o.data.energy / math.pi * (o.matrix_world.to_3x3() @ __import__("mathutils").Vector((0, 0, 1))).z; q = v / full
+    lit = q[:, 1] > .5 * np.percentile(q[:, 1], 99.5); r = np.median(q[lit], 0); say(f"{lit.sum()} sunlit points, share through the glass {r.round(3).tolist()}, 10 to 90 % {np.percentile(q[lit][:, 1], [10, 90]).round(3).tolist()}")
+    json.dump([round(float(a), 4) for a in r], open(f"{OUT}/glass.json", "w"))
 
 
 def inside_out():
@@ -131,6 +155,7 @@ def main():
     bpy.data.orphans_purge(do_recursive=True); G = lp.groups(Z, J, H); st = G["static"]; seats = [(s, G["models"][s["model"]]) for s in J["seats"]]; T = [(lp.turn_z(s["turn"]), np.array(s["at"])) for s, _ in seats]
     PP = np.concatenate([st["P"], *[m["P"] @ R.T + v for (R, v), (_, m) in zip(T, seats)]]); NN = np.concatenate([st["N"], *[m["N"] @ R.T for (R, v), (_, m) in zip(T, seats)]]); first = np.cumsum([len(st["P"]), *[len(m["P"]) for _, m in seats]]); settings(spp); say(f"scene ready: {len(zones)} zones, {len(movers)} moving parts; light points: {len(st['P'])} still, {len(PP) - len(st['P'])} on seats, {sum(len(m['P']) for m in G['movers'])} on moving parts")
     pick = A["zones"].split(",") if "zones" in A else list(zones)
+    if "glass" in A: return glass(obj)
     for k in kinds:
         lights(k)
         if "lm" in what:

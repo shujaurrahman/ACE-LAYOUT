@@ -76,8 +76,9 @@ vec4 mirrorCubic(vec2 uv, float lod) { // four soft look-ups = cubic spline, hid
 }
 vec3 mirrorLod(vec2 uv, float lod) { float l = floor(lod); return mix(mirrorCubic(uv, l), mirrorCubic(uv, l + 1.), lod - l).rgb; }
 vec3 softMirror(vec3 V, vec3 N, float rough) {
-  vec4 q = uMirrorMatrix * vec4(vP.x, uMirrorInfo.w, vP.z, 1.); vec2 uv = q.xy / q.w; float eye = length(cameraPosition - vP), c = max(dot(V, N), .05);
-  float hit = textureLod(uMirror, uv, 2.).a / c, lobe = 1.1 * rough * rough, ry = uMirrorInfo.x * 2. * lobe * hit / (eye + hit), rx = ry * c, stepY = 1. / float(textureSize(uMirror, 0).y);
+  // read two texels above the floor: at the foot of a wall the picture ends, and what lies behind it must not shine through the joint
+  float eye = length(cameraPosition - vP), c = max(dot(V, N), .05); vec4 q = uMirrorMatrix * vec4(vP.x, uMirrorInfo.w + 2. * eye / uMirrorInfo.x, vP.z, 1.); vec2 uv = q.xy / q.w;
+  float near = textureLod(uMirror, uv, 0.).a, hit = mix(near, textureLod(uMirror, uv, 2.).a, smoothstep(.05, .5, near)) / c, lobe = 1.1 * rough * rough, ry = uMirrorInfo.x * 2. * lobe * hit / (eye + hit), rx = ry * c, stepY = 1. / float(textureSize(uMirror, 0).y);
   #if MIRROR_TAPS > 0
     float lod = clamp(log2(max(rx, ry / float(MIRROR_TAPS + 1)) * 1.2), 0., uMirrorInfo.y - 2.), ws = 0.; vec3 sum = vec3(0.);
     for (int i = -MIRROR_TAPS; i <= MIRROR_TAPS; i++) { float x = float(i) / float(MIRROR_TAPS + 1) * 2., w = exp(-x * x); sum += mirrorLod(clamp(uv + vec2(0., x * ry * stepY), .002, .998), lod) * w; ws += w; } return sum / ws;
@@ -85,6 +86,25 @@ vec3 softMirror(vec3 V, vec3 N, float rough) {
     return mirrorLod(clamp(uv, .002, .998), clamp(log2(sqrt(rx * ry) * 1.4), 0., uMirrorInfo.y - 2.));
   #endif
 }`;
+
+// Share of the sun that reaches a point: a round, soft edge over ten by ten samples of the depth picture from the sun (about 5 cm), read two by two.
+// The depth it is compared with follows the plane of the surface, so a flat top never shades itself and a small thing keeps its shadow right up to its foot.
+const SUN = /* glsl */`
+uniform highp sampler2DShadow uSunMap; uniform mat4 uSunMatrix; uniform vec3 uSunDir, uSunLight;
+float sunTap(vec3 q, vec2 slope, vec2 size, vec2 at) { vec2 uv = at / size; return textureLod(uSunMap, vec3(uv, q.z + dot(uv - q.xy, slope)), 0.); }
+vec4 sunSide(vec2 f, float k) { vec2 a = (vec2(k) - f) / 5., b = a + .2; a = max(1. - a * a, 0.); b = max(1. - b * b, 0.); a *= a; b *= b; return vec4(k + b / (a + b), a + b); } // where to read two neighbours at once, and their weight
+float sunShare(vec3 P, vec3 G, float gl) {
+  vec3 q = (uSunMatrix * vec4(P + G * (.004 + .004 * (1. - gl)), 1.)).xyz; q.z -= .00005; if (any(greaterThan(abs(q - .5), vec3(.5)))) return 0.;
+  vec3 m = mat3(uSunMatrix) * G, r = vec3(uSunMatrix[0].x, uSunMatrix[1].x, uSunMatrix[2].x), s = vec3(uSunMatrix[0].y, uSunMatrix[1].y, uSunMatrix[2].y), d = vec3(uSunMatrix[0].z, uSunMatrix[1].z, uSunMatrix[2].z); vec3 l = vec3(dot(r, r), dot(s, s), dot(d, d));
+  m /= l; vec2 slope = -m.xy / min(m.z, -1e-6), cap = 4. * sqrt(l.z / l.xy); slope = clamp(slope, -cap, cap);
+  vec2 size = vec2(textureSize(uSunMap, 0)), c = q.xy * size - .5, i = floor(c), f = c - i; i += .5; vec4 w[5]; for (int k = 0; k < 5; k++) w[k] = sunSide(f, float(k * 2 - 4));
+  float n = 0., sum = 0., all = 0.; for (int y = 0; y < 5; y++) for (int x = y & 1; x < 5; x += 2) { float t = sunTap(q, slope, size, i + vec2(w[x].x, w[y].y)), v = w[x].z * w[y].w; n += t; sum += t * v; all += v; }
+  if (n < .001 || n > 12.999) return n / 13.;                                                   // all in shade or all in the sun; only the edge needs the other twelve
+  for (int y = 0; y < 5; y++) for (int x = 1 - (y & 1); x < 5; x += 2) { float v = w[x].z * w[y].w; sum += sunTap(q, slope, size, i + vec2(w[x].x, w[y].y)) * v; all += v; }
+  return sum / all;
+}
+// The sun only goes down: nothing above the heads of the windows (2.5 m) can lie in it. Up there the roof block of the depth picture would let it through.
+float sunHead(float y) { return smoothstep(2.53, 2.5, y); }`;
 
 const FRAG = /* glsl */`
 varying vec3 vP, vN; flat varying int vRoom; varying vec4 vTint; uniform vec3 uDay, uLamps; uniform float uGlow;
@@ -98,7 +118,7 @@ varying vec3 vP, vN; flat varying int vRoom; varying vec4 vTint; uniform vec3 uD
 #else
   varying vec3 vLight;
 #endif
-${VIEW}${ROOMS}
+${VIEW}${ROOMS}${SUN}
 #ifdef FLOOR
 ${MIRROR}
 #endif
@@ -158,7 +178,7 @@ void main() {
   vec3 V = normalize(cameraPosition - vP), middle = roomLight(G, vRoom); float here = lum(middle);
   #ifdef LEAF                                        // a third of the light goes through the leaf
     vec3 other = light * clamp(lum(roomLight(-G, vRoom)) / max(here, 1e-4), .35, 2.5); if (!gl_FrontFacing) { vec3 t = light; light = other; other = t; }
-    light = light * .68 + other * .32 * vec3(1.5, 1.7, .9);
+    light = light * .68 + other * .32 * vec3(1.15, 1.2, .8);
   #endif
   float occ = mix(1., clamp(lum(light) / max(here, 1e-4), 0., 1.), smoothstep(0., .5, rough));    // the probe stands in the middle of the room: darker under desks
   #ifdef NR                                          // relief under the light of this room
@@ -169,22 +189,38 @@ void main() {
   #ifdef FLOOR
     if (uMirrorInfo.z > .5) seen = softMirror(V, N, rough);
   #endif
-  vec4 k = rough * vec4(-1., -.0275, -.572, .022) + vec4(1., .0425, 1.04, -.04); vec2 ab = vec2(-1.04, 1.04) * (min(k.x * k.x, exp2(-9.28 * nv)) * k.x + k.y) + k.zw;
+  vec4 k = rough * vec4(-1., -.0275, -.572, .022) + vec4(1., .0425, 1.04, -.04); vec2 ab = vec2(-1.04, 1.04) * (min(k.x * k.x, exp2(-9.28 * nv)) * k.x + k.y) + k.zw; ab.y *= min(spec * 2., 1.);
   vec3 one = f0 * ab.x + ab.y, avg = f0 + (1. - f0) * .047619; float left = 1. - (ab.x + ab.y); vec3 more = one * avg / (1. - left * avg) * left;   // single and multiple scattering
+  vec3 shine = vec3(0.); float gl = dot(G, uSunDir);
+  #ifdef LEAF
+    gl = abs(gl);
+  #endif
+  if (uSunLight.r > 0. && gl > 0.) {
+    float share = sunHead(vP.y) * sunShare(vP, dot(G, uSunDir) < 0. ? -G : G, gl) * min(gl * 12., 1.), nl = dot(N, uSunDir);
+    #ifdef LEAF
+      light += uSunLight * share * (nl > 0. ? vec3(.68) : .32 * vec3(1.5, 1.7, .9)) * abs(nl);
+    #else
+      light += uSunLight * share * max(nl, 0.);
+    #endif
+    if (share > 0. && nl > 0.) {
+      vec3 H = normalize(V + uSunDir); float a = max(rough, .16); a *= a; float a2 = a * a, nh = max(dot(N, H), 0.), vh = max(dot(V, H), 0.), q = nh * nh * (a2 - 1.) + 1., vis = .5 / max(mix(2. * nl * nv, nl + nv, a), 1e-3), fr = pow(1. - vh, 5.);
+      shine = uSunLight * share * nl * (a2 / (q * q)) * vis * (f0 + (1. - f0) * fr); shine = min(shine, vec3(12. / uExposure));
+    }
+  }
   #ifdef UNLIT
     light = vec3(UNLIT / uExposure); seen = vec3(.3 / uExposure);
   #endif
-  vec3 c = base * (1. - metal) * (1. - top(one + more)) * light + seen * one + more * light + glow;
+  vec3 c = base * (1. - metal) * (1. - top(one + more)) * light + seen * one + more * light + shine + glow;
   gl_FragColor = vec4(finish(c), diffuseColor.a);
 }`;
 
-export function glass({ set, maps = {}, lit = false, mover = false }) {
+export function glass({ set, maps = {}, lit = false, mover = false, depth = false }) {
   const d = { ...roomDefines, GLASS: '' }, u = pick(...SHARED, 'uSkyA', 'uSkyB', 'uSkyGain', 'uSkyMix', 'uSkyBand', 'uWindow', 'uPaper', 'uPane', 'uPaneMatrix', 'uPanePlane', 'uPaneEnd'); if (lit) d.VX = ''; if (mover) { d.MOVER = ''; u.uMovers = U.uMovers; } if (maps.cover) { d.COVER = ''; u.uCover = { value: maps.cover }; }
   const m = new THREE.ShaderMaterial({ defines: d, uniforms: u, vertexShader: VERT, fragmentShader: GLASS, clipping: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
-  m.forceSinglePass = true; m.blending = THREE.CustomBlending; m.blendSrc = THREE.OneFactor; m.blendDst = THREE.OneMinusSrcAlphaFactor; m.blendSrcAlpha = THREE.ZeroFactor; m.blendDstAlpha = THREE.OneFactor; return m;
+  m.forceSinglePass = true; if (depth) { d.DEPTH = ''; m.colorWrite = false; m.depthWrite = true; } m.blending = THREE.CustomBlending; m.blendSrc = THREE.OneFactor; m.blendDst = THREE.OneMinusSrcAlphaFactor; m.blendSrcAlpha = THREE.ZeroFactor; m.blendDstAlpha = THREE.OneFactor; return m;
 }
 const pick = (...names) => Object.fromEntries(names.map(n => [n, U[n]]));
-const SHARED = ['uDay', 'uLamps', 'uGlow', 'uExposure', 'uView', 'uDither', 'uLut', 'uRooms', 'uRoomPos', 'uRoomMin', 'uRoomMax', 'uGrow'];
+const SHARED = ['uDay', 'uLamps', 'uGlow', 'uExposure', 'uView', 'uDither', 'uLut', 'uRooms', 'uRoomPos', 'uRoomMin', 'uRoomMax', 'uGrow', 'uSunMap', 'uSunMatrix', 'uSunDir', 'uSunLight'];
 export const roomDefines = { ROOM_COUNT: 1, ROOM_LEVELS: 6 };
 
 // Thin glass without a second drawing of the scene. The canvas holds display values, so "what passes" and "what is added" are turned into one straight line
@@ -199,14 +235,17 @@ ${VIEW}${ROOMS}${SKY}${PANE}
 vec3 look(float room, vec3 d, float lod) { if (room > 250.) return skyLook(d, 0.); int r = int(room + .5); float l; return roomLook(roomBox(vP, d, r, 0., l), lod, r); }
 vec3 show(vec3 c) { return uView < .5 ? c : toView(c); }
 void main() {
+  #ifdef DEPTH
+    if (texture2D(uCover, vUv).r < .5) discard; gl_FragColor = vec4(0.); return;
+  #endif
   vec3 V = normalize(cameraPosition - vP), N = normalize(vN); float here = vRm.g, there = vRm.b; if (dot(N, V) < 0.) { N = -N; here = vRm.b; there = vRm.g; }
   if (vRm.r > 2.5) { gl_FragColor = vec4(show(vec3(.9, .915, .91) * paneLook(vP, N, look(here, reflect(-V, N), 0.))), 1.); return; }   // silver
   float c = clamp(dot(V, N), .01, 1.), t = sqrt(1. - (1. - c * c) / 2.3104), rs = (c - 1.52 * t) / (c + 1.52 * t), rp = (t - 1.52 * c) / (t + 1.52 * c), F = .5 * (rs * rs + rp * rp);
-  vec3 a = pow(vec3(.88, .935, .915), vec3(1. / t)), T = (1. - F) * (1. - F) * a / (1. - F * F * a * a), R = F + F * a * T, L = R * paneLook(vP, N, look(here, reflect(-V, N), 2.5)), behind = max(look(there, -V, 1.5), vec3(.004));
+  vec3 a = pow(vec3(.88, .935, .915), vec3(1. / t)), T = (1. - F) * (1. - F) * a / (1. - F * F * a * a), R = F + F * a * T, L = R * paneLook(vP, N, look(here, reflect(-V, N), there > 250. ? mix(4., 2.5, uWindow) : 2.5)), behind = max(look(there, -V, 1.5), vec3(.004));
   #ifdef COVER
     float film = texture2D(uCover, vUv).r; L = mix(L, .9 * vLight + .03 * look(here, reflect(-V, N), 2.5), film); T *= 1. - film;
   #endif
-  if (there > 250.) L *= uWindow; // the sky is shown darker than it is, like a photographer's blended picture, so the room's image in the window pane goes down with it
+  L *= there > 250. ? uWindow : .65; // inner panes: seen as through the polarising filter that interior photographers use. Windows: the sky is shown darker than it is, like a photographer's blended picture, so the room's image in the window pane goes down with it
   vec3 b1 = behind * .5, b2 = behind * 2., d1 = show(b1), d2 = show(b2), e1 = show(b1 * T + L), e2 = show(b2 * T + L); float k = clamp(dot((e2 - e1) / max(d2 - d1, vec3(1e-3)), vec3(.3, .4, .3)), 0., 1.);
   gl_FragColor = vec4(max(e1 - k * d1, 0.), 1. - k);
 }`;

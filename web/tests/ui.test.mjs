@@ -194,7 +194,7 @@ async function hands(p) {
 async function doors(p) {
   const { w, h } = p.size, drag = async (a, b) => { if (p.touch) return finger(p, a, b); await p.mouse.move(...a); await p.mouse.down(); await p.mouse.move(...b, { steps: 8 }); await p.mouse.up(); };
   await test(`${p.touch ? 'tap' : 'click'} on every door, lift, drawer and cabinet`, async bad => {
-    await p.evaluate(() => app.office.plan.areas.push({ id: 'TEST', name: 'Test', rect: [0, 0, 0, 0], ceil: 2.8, label: [0, 0], enter: [0, 0, 0] })); const movers = await p.evaluate(() => app.office.movers.map(({ id, kind, at }) => ({ id, kind, at }))), kinds = {};
+    await p.evaluate(() => app.office.plan.areas.push({ id: 'TEST', name: 'Test', rect: [0, 0, 0, 0], ceil: 2.8, label: [0, 0], enter: [0, 0, 0] })); const movers = await p.evaluate(() => app.office.movers.map(({ id, kind, at }) => ({ id, kind, at }))), kinds = {}; let shut = 0;
     for (const { id, kind, at: [x, , z] } of movers) { if (opt.pick && !new RegExp(opt.pick).test(id)) continue;
       const spots = []; for (const d of [1.7, 1.3, 1, 2.2, .8]) for (let i = 0; i < 24; i++) { const a = i * Math.PI / 12, q = [x + d * Math.cos(a), z + d * Math.sin(a)]; if (walker.clearance(...q) > .24 && placeAt(...q)) spots.push([...q, Math.atan2(q[1] - z, x - q[0])]); }
       const from = spots => p.evaluate(([id, spots]) => { const test = app.office.plan.areas.find(a => a.id === 'TEST'); for (const s of spots) { test.enter = s; app.pilot.goTo('TEST'); const at = find(id); if (at) return at; } }, [id, spots]);
@@ -202,7 +202,10 @@ async function doors(p) {
       let at = await from(spots); if (!at) for (const s of spots) { await from([s]); if (at = await p.evaluate(id => find(id), id)) break; for (let down = 0; down < 5 && !at; down++) { await drag([w * .7, h * .6], [w * .7, h * .48]); await p.waitForTimeout(700); at = await p.evaluate(id => find(id), id); } if (at) break; }      // low things: look down first
       if (!at) { bad(`${id} is not seen from any side`); continue; }
       await p.waitForTimeout(60); const now = () => p.evaluate(id => { const { open, target } = app.office.movers.find(m => m.id === id); return { open, target }; }, id), a = await now(); await point(p, ...at); await p.waitForFunction(([id, a]) => { const m = app.office.movers.find(m => m.id === id); return m.target !== a.target && m.open !== a.open; }, [id, a], { timeout: 1500 }).catch(() => 0); const b = await now(); if (b.target === a.target) bad(`${id} does not react`); else if (b.open === a.open) bad(`${id} does not move`); else kinds[kind] = (kinds[kind] || 0) + 1;
-    } await p.evaluate(() => { app.office.plan.areas.pop(); app.pilot.goTo('LIFT-LOBBY'); }); return Object.entries(kinds).map(([k, n]) => `${n} x ${k}`).join(', ');
+      if (kind === 'cabinet' && b.target) { // shut again with a second click, as a person does: an open drawer hides the one below it
+        await p.waitForFunction(id => { const m = app.office.movers.find(m => m.id === id); return Math.abs(m.open - m.target) < .002; }, id, { timeout: 4000 }).catch(() => 0); const again = await p.evaluate(id => find(id), id); if (again) { await point(p, ...again); await p.waitForTimeout(80); }
+        if (!(await now()).target) shut++; else { if (again) bad(`${id} does not shut`); await p.evaluate(id => app.office.move(id, 0), id); } }
+    } await p.evaluate(() => { app.office.plan.areas.pop(); app.pilot.goTo('LIFT-LOBBY'); }); return Object.entries(kinds).map(([k, n]) => `${n} x ${k}`).join(', ') + `; shut again by a second click: ${shut}`;
   });
 }
 

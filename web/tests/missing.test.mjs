@@ -1,13 +1,14 @@
 // Is anything left out that should be in the picture?   node web/tests/missing.test.mjs [OUT.json] [--n=200] [--shots=FOLDER] [--url=]
 // The viewer draws only what can be seen from a place (engine/visibility.js). Here every picture is drawn twice, once like that and once with everything on. A piece that is missing would pop up
 // while one walks. Places: the whole tour, and the same places looking to the right, to the left and back. PASS: no picture with more than 40 pixels that differ.
+// The images in glass are off: with everything on they no longer fit into the limits of the drawing and other ones would be chosen.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'; import { chromium } from 'playwright-core';
 const o = Object.fromEntries(process.argv.slice(2).filter(a => a.startsWith('--')).map(a => { const [k, ...v] = a.slice(2).split('='); return [k, v.join('=') || '1']; })), out = process.argv.slice(2).find(a => !a.startsWith('--'));
 const root = new URL('../../', import.meta.url).pathname, poses = JSON.parse(readFileSync(root + 'build/tour_camera.json', 'utf8')).poses, n = +(o.n || 200);
 const browser = await chromium.launch({ headless: false, args: ['--hide-scrollbars', '--disable-infobars'] }), page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
 await page.goto((o.url || 'http://localhost:8090/') + '?opening=off&quality=desktop'); await page.waitForFunction(() => window.app?.office?.ready, null, { timeout: 90000 });
 await page.evaluate(() => {
-  const f = app.office; app.pilot.update = () => {}; app.ui.frame = () => {}; f.pace = null; f.fixed = true; f.Q.steady = false; f.fovAcross(84); const draw = f.render.bind(f), any = f.vis.any; f.render = () => {};
+  const f = app.office; app.pilot.update = () => {}; app.ui.frame = () => {}; f.pace = null; f.fixed = true; f.Q.steady = false; f.Q.panes = 0; f.fovAcross(84); const draw = f.render.bind(f), any = f.vis.any; f.render = () => {};
   const grab = () => { const g = f.renderer.getContext(), W = g.drawingBufferWidth, H = g.drawingBufferHeight, b = new Uint8Array(W * H * 4); g.readPixels(0, 0, W, H, g.RGBA, g.UNSIGNED_BYTE, b); return [b, W, H]; };
   window.both = (p, turn, keep) => {
     const c = f.camera; c.position.set(p[0], 1.6, -p[1]); c.rotation.set(p[3], p[2] + turn - Math.PI / 2, 0); f.setVisitor(c.position.x, c.position.z); f.cut = true; f.still.key = ''; draw(1 / 60); const [a, W, H] = grab();

@@ -43,10 +43,10 @@ void main() {
     vLight = vec3(0.);
   #endif
   #ifdef MOVER
-    int m = int(slot / 64. + 1e-3) - 1; vec4 a = texelFetch(uMovers, ivec2(0, m), 0), b = texelFetch(uMovers, ivec2(1, m), 0), c = texelFetch(uMovers, ivec2(2, m), 0), o = texelFetch(uMovers, ivec2(3, m), 0);
-    p = vec4(dot(a, p), dot(b, p), dot(c, p), 1.); n = vec3(dot(a.xyz, n), dot(b.xyz, n), dot(c.xyz, n));
+    int m = int(slot / 64. + 1e-3) - 1; float open = 0.; if (m >= 0) { vec4 a = texelFetch(uMovers, ivec2(0, m), 0), b = texelFetch(uMovers, ivec2(1, m), 0), c = texelFetch(uMovers, ivec2(2, m), 0); open = texelFetch(uMovers, ivec2(3, m), 0).x;   // glass: only the door leaves among the panes move
+    p = vec4(dot(a, p), dot(b, p), dot(c, p), 1.); n = vec3(dot(a.xyz, n), dot(b.xyz, n), dot(c.xyz, n)); }
     #ifdef VX
-      vLight = mix(e9(day), e9(day1), o.x) * uDay + mix(e9(lamps), e9(lamps1), o.x) * uLamps;
+      vLight = mix(e9(day), e9(day1), open) * uDay + mix(e9(lamps), e9(lamps1), open) * uLamps;
     #endif
   #elif defined(VX) && !defined(SEAT)
     vLight = e9(day) * uDay + e9(lamps) * uLamps;
@@ -217,8 +217,9 @@ void main() {
   gl_FragColor = vec4(finish(c), diffuseColor.a);
 }`;
 
-export function glass({ set, maps = {}, lit = false, mover = false, depth = false }) {
-  const d = { ...roomDefines, GLASS: '' }, u = pick(...SHARED, 'uSkyA', 'uSkyB', 'uSkyGain', 'uSkyMix', 'uSkyBand', 'uWindow', 'uPaper', 'uPane', 'uPaneMatrix', 'uPanePlane', 'uPaneEnd'); if (lit) d.VX = ''; if (mover) { d.MOVER = ''; u.uMovers = U.uMovers; } if (maps.cover) { d.COVER = ''; u.uCover = { value: maps.cover }; }
+/** All glass has one material: panes, door leaves, windows, mirrors and jars; cover = the satin stripes, for the panes that are marked with them (glass.js) */
+export function glass({ cover = null, depth = false }) {
+  const d = { ...roomDefines, GLASS: '' }, u = pick(...SHARED, 'uSkyA', 'uSkyB', 'uSkyGain', 'uSkyMix', 'uWindow', 'uPaper', 'uPane', 'uPaneMatrix', 'uPanePlane', 'uPaneEnd'); d.VX = d.MOVER = ''; u.uMovers = U.uMovers; if (cover) { d.COVER = ''; u.uCover = { value: cover }; }
   const m = new THREE.ShaderMaterial({ defines: d, uniforms: u, vertexShader: VERT, fragmentShader: GLASS, clipping: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
   m.forceSinglePass = true; if (depth) { d.DEPTH = ''; m.colorWrite = false; m.depthWrite = true; } m.blending = THREE.CustomBlending; m.blendSrc = THREE.OneFactor; m.blendDst = THREE.OneMinusSrcAlphaFactor; m.blendSrcAlpha = THREE.ZeroFactor; m.blendDstAlpha = THREE.OneFactor; return m;
 }
@@ -235,7 +236,7 @@ varying vec3 vP, vN, vLight; varying vec2 vUv; varying vec4 vRm;
 #endif
 uniform float uWindow;
 ${VIEW}${ROOMS}${SKY}${PANE}
-vec3 look(float room, vec3 d, float lod) { if (room > 250.) return skyLook(d, 0.); int r = int(room + .5); float l; return roomLook(roomBox(vP, d, r, 0., l), lod, r); }
+vec3 look(float room, vec3 d, float lod) { if (room > 250.) return skyLook(vP, d, lod); int r = int(room + .5); float l; return roomLook(roomBox(vP, d, r, 0., l), lod, r); }
 vec3 show(vec3 c) { return uView < .5 ? c : toView(c); }
 void main() {
   #ifdef DEPTH
@@ -246,7 +247,7 @@ void main() {
   float c = clamp(dot(V, N), .01, 1.), t = sqrt(1. - (1. - c * c) / 2.3104), rs = (c - 1.52 * t) / (c + 1.52 * t), rp = (t - 1.52 * c) / (t + 1.52 * c), F = .5 * (rs * rs + rp * rp);
   vec3 a = pow(vec3(.88, .935, .915), vec3(1. / t)), T = (1. - F) * (1. - F) * a / (1. - F * F * a * a), R = F + F * a * T, L = R * paneLook(vP, N, look(here, reflect(-V, N), there > 250. ? mix(4., 2.5, uWindow) : 2.5)), behind = max(look(there, -V, 1.5), vec3(.004));
   #ifdef COVER
-    float film = min(texture2D(uCover, vUv).r * 1.7, .93); L = mix(L, .3 * vLight + 1.15 * look(there, -V, 1.8), film); T *= 1. - film;      // satin film: only soft colours of the room behind come through
+    float film = min(texture2D(uCover, vUv).r * 1.7, .93) * step(.5, vRm.a); if (film > 0.) { L = mix(L, .3 * vLight + 1.15 * look(there, -V, 1.8), film); T *= 1. - film; }      // satin film: only soft colours of the room behind come through
   #endif
   L *= there > 250. ? uWindow : .65; // inner panes: seen as through the polarising filter that interior photographers use. Windows: the sky is shown darker than it is, like a photographer's blended picture, so the room's image in the window pane goes down with it
   vec3 b1 = behind * .5, b2 = behind * 2., d1 = show(b1), d2 = show(b2), e1 = show(b1 * T + L), e2 = show(b2 * T + L); float k = clamp(dot((e2 - e1) / max(d2 - d1, vec3(1e-3)), vec3(.3, .4, .3)), 0., 1.);

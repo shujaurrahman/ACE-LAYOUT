@@ -12,6 +12,11 @@ ol.Library().refresh(); import own_cut; own_cut.scene(); L = ol.look(); S = bpy.
 S.render.use_simplify = bool(opt.get("quick")); S.render.use_persistent_data = True; S.cycles.adaptive_threshold = .02 if opt.get("quick") else .008; EV = json.load(open(ol.path("model/exposures.json"))) if os.path.exists(ol.path("model/exposures.json")) else {}
 
 
+def outside(state):                                                                       # the view outside keeps its brightness when the room is exposed differently
+    import outside_blend as o
+    if "OUTSIDE" in bpy.data.collections: o.level(state, L["states"][state]["outside"], S.view_settings.exposure)
+
+
 def cut_open():
     """Camera rays pass through everything above the cut; for all other rays (light, mirror images) nothing changes."""
     for m in bpy.data.materials:
@@ -28,6 +33,7 @@ def cut_open():
         m = bpy.data.materials.get(k); h = MATS[k]["color"]; t = m.node_tree; e = t.nodes.new("ShaderNodeEmission"); c_ = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
         e.inputs[0].default_value = [*(v / 12.92 if v <= .04045 else ((v + .055) / 1.055) ** 2.4 for v in c_), 1]; e.inputs[1].default_value = 1.25 / 2 ** S.view_settings.exposure
         t.links.new(e.outputs[0], next(n for n in t.nodes if n.type == "OUTPUT_MATERIAL" and n.is_active_output).inputs[0])
+    if "OUTSIDE" in bpy.data.collections: bpy.data.collections["OUTSIDE"].hide_render = True                # from above the floor lies on calm paper
     for o in bpy.data.collections["CEILING"].all_objects: o.visible_camera = False       # also the low ceilings below the cut, as in the browser
     for o in bpy.data.objects:                                                            # the long stone slabs above and below this floor belong to the view through a window
         if o.name.startswith("EXT_STONE_RUN"): o.visible_camera = False
@@ -35,7 +41,7 @@ def cut_open():
 
 views = [v for v in json.load(open(ol.path("model/views.json")))["views"] if not opt.get("views") or v["id"].split("_")[0] in opt["views"].split(",")]
 for v in sorted(views, key=lambda v: bool(v.get("plan"))):
-    t = time.time(); ol.set_state(L, state); ev = EV.get(state, {}).get(v["id"]); plan = v.get("plan"); ol.set_camera(v["eye"], v["look"], v["hfov"], v.get("shift", 0), (W, H), level=not plan); S.view_settings.exposure = ev if ev is not None else S.view_settings.exposure; f = S.render.image_settings; name = f"{out}/{v['id']}{'' if state == 'day' else '_' + state}.png"
+    t = time.time(); ol.set_state(L, state); ev = EV.get(state, {}).get(v["id"]); plan = v.get("plan"); ol.set_camera(v["eye"], v["look"], v["hfov"], v.get("shift", 0), (W, H), level=not plan); S.view_settings.exposure = ev if ev is not None else S.view_settings.exposure; outside(state); f = S.render.image_settings; name = f"{out}/{v['id']}{'' if state == 'day' else '_' + state}.png"
     if plan: cut_open(); f.color_mode = "RGBA"
     else: f.color_mode = "RGB"
     f.file_format = "PNG"; f.color_depth = "16" if plan else "8"; S.render.filepath = name; bpy.ops.render.render(write_still=True); im = bpy.data.images.load(name); a = np.empty(W * H * 4, np.float32); im.colorspace_settings.name = "Non-Color"; im.pixels.foreach_get(a); a = a.reshape(-1, 4)

@@ -10,7 +10,7 @@ from shapely.geometry import Point, Polygon
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(ROOT); sys.path.insert(0, "tools")
 import lightpoints as lp
 import smooth_points as sp
-from lod import Lod, sharpen
+from lod import Lod, hang, places, probes, same_light, sharpen
 STEP, ORIGIN = .0004, np.array([-.5, -3.3, -.1])          # one grid for everything that stands still, metres in three.js axes: x east, y up, z south
 LOD = [5.5, 12]                                           # metres from which the second and the third level of a piece are drawn
 LIGHTER = None                                            # the simplifier, opened in main()
@@ -79,10 +79,18 @@ def write(F, cols, P, N, L=None, lod=None):
     if lod:
         parts = []; body = lod["body"][face[ok]]; X, A = lod["P"][first], lod["A"][first]
         for w, error, prune in lod["steps"]: parts += LIGHTER(X, A, w, t, body, error, prune); t = parts[-1]; body = np.zeros(len(first), np.int64) if not len(t) else near_body(first, lod["body"])[t[:, 0]]
+        if lod.get("alike"): k = slice(lod["lit"], lod["lit"] + lod["lits"]); H = lod["A"][:, k]; more, left = same_light(LIGHTER, X, A, k, lod["weight"], t, body, probes(lod["P"].reshape(-1, 4, 3), H.reshape(-1, 4, H.shape[1]), lod["body"]), *lod["alike"]); parts += more; ALIKE.append(left)
+        if lod.get("leaf"): t = parts[-1]; parts += LIGHTER(X, A, *lod["leaf"][:1], t, near_body(first, lod["body"])[t[:, 0]], *lod["leaf"][1:])      # one more level, only for the images in glass
     src = first                                                            # corners whose place comes from one corner and everything else from another
-    if lod: parts, first, src = upright(parts, first, lod)
-    used = np.unique(np.concatenate([p.reshape(-1) for p in parts])); r = np.full(len(first), -1); r[used] = np.arange(len(used)); first, src = first[used], src[used]; ix = r[np.concatenate(parts)].reshape(-1); assert ix.min(initial=0) >= 0; ix = ix.astype(np.uint16 if len(first) < 65536 else np.uint32); n = np.cumsum([0] + [p.size for p in parts])
-    o = dict(v=len(first), i=len(ix), wide=int(ix.dtype == np.uint32), at={**{k: F.add(c[first if k == "pos" else src]) for k, c in cols.items()}, "index": F.add(ix)})
+    if lod and os.environ.get("DUMP"): import pickle; pickle.dump((parts, first, lod), open(f"{os.environ['DUMP']}/{lod.get('name', 'model')}_{len(first)}.pkl", "wb"))
+    if lod and not lod.get("leaf"): parts, first, src = upright(parts, first, lod)
+    row = np.full(len(first), -1); cols = dict(cols)
+    if lod and lod.get("grain"):
+        parts, first, src, row, more = laid(parts, first, src, lod); size = lod["size"]; g = lod["A"][:, lod["grain"]][src] / size[src]; k = row >= 0; g[k] = more[row[k]] / size[src[k]]
+        up = np.maximum(np.ceil(-g.min(0) - 1e-6), 0); g += up; R = np.maximum(np.ceil(g.max(0) - 1e-3), 1); uv = np.round(np.clip(g / R, 0, 1) * 65535).astype(np.uint16)
+    used = np.unique(np.concatenate([p.reshape(-1) for p in parts])); r = np.full(len(first), -1); r[used] = np.arange(len(used)); first, src = first[used], src[used]; uv = uv[used] if row.max(initial=-1) >= 0 else None; ix = r[np.concatenate(parts)].reshape(-1); assert ix.min(initial=0) >= 0; ix = ix.astype(np.uint16 if len(first) < 65536 else np.uint32); n = np.cumsum([0] + [p.size for p in parts])
+    o = dict(v=len(first), i=len(ix), wide=int(ix.dtype == np.uint32), at={**{k: F.add(uv if k == "uv" and uv is not None else c[first if k == "pos" else src]) for k, c in cols.items()}, "index": F.add(ix)})
+    if uv is not None: o["uv"] = [int(v) for v in R]
     if len(parts) > 1: o["lod"] = [[int(n[i]), int(p.size)] for i, p in enumerate(parts)]
     return o
 
@@ -91,19 +99,48 @@ def upright(parts, first, lod):
     """The simplifier sometimes lets a flat front share a corner with its narrow side or its bevel: the front then takes the light and the gloss of the side and flashes white or black.
     Such a corner keeps its place and takes everything else from the nearest corner of the same body whose own face looks the way the new triangle does."""
     from scipy.spatial import cKDTree
-    P = lod["P"].reshape(-1, 4, 3); own = np.cross(P[:, 2] - P[:, 0], P[:, 3] - P[:, 1]); own /= np.maximum(np.linalg.norm(own, axis=1), 1e-15)[:, None]; P = lod["P"]; A = lod["A"]; lit = A[:, lod["lit"]]; uv = A[:, lod["grain"]] if lod.get("grain") else None; body = lod["body"]; c4 = np.arange(len(P)) // 4
+    P = lod["P"].reshape(-1, 4, 3); own = np.cross(P[:, 2] - P[:, 0], P[:, 3] - P[:, 1]); own /= np.maximum(np.linalg.norm(own, axis=1), 1e-15)[:, None]; P = lod["P"]; A = lod["A"]; lit = np.sqrt((A[:, lod["lit"]:lod["lit"] + lod.get("lits", 1)] ** 2).sum(1)); body = lod["body"]; c4 = np.arange(len(P)) // 4
     X, out, place, rest, n, turn = P[first], [], [first], [first], len(first), .2; tree = cKDTree(np.concatenate([P, own[c4] * turn, body[c4][:, None] * 10.], 1))
     for t in parts:
         t = t.copy().reshape(-1, 3); fn = np.cross(X[t[:, 1]] - X[t[:, 0]], X[t[:, 2]] - X[t[:, 0]]); ar = np.linalg.norm(fn, axis=1); fn /= np.maximum(ar, 1e-15)[:, None]; v = t.reshape(-1); g = np.repeat(fn, 3, 0); o = first[v]
         c = tree.query(np.concatenate([X[v], g * turn, body[c4[o]][:, None] * 10.], 1))[1]; fits = (body[c4[c]] == body[c4[o]]) & ((own[c4[c]] * g).sum(1) > .94) & (np.linalg.norm(P[c] - X[v], axis=1) < .05) & (np.repeat(ar, 3) > 1e-7)
-        side, now = (A[o, :3] * g).sum(1), (A[c, :3] * g).sum(1); off = np.linalg.norm(P[c] - X[v], axis=1); cut = np.zeros(len(v), bool) if uv is None else np.linalg.norm(uv[o] - uv[c], axis=1) > off * 1.5 + .02
-        wrong = fits & ((cut & (now > side - .02)) | ((side < .35) & (now > side + .2)) | ((abs(lit[o] - lit[c]) > .06) & (now > side - .02))); k = np.flatnonzero(wrong)
+        side, now = (A[o, :3] * g).sum(1), (A[c, :3] * g).sum(1)
+        wrong = fits & (((side < .35) & (now > side + .2)) | ((abs(lit[o] - lit[c]) > .06) & (now > side - .02))); k = np.flatnonzero(wrong)
         if len(k): u, w = np.unique(np.stack([o[k], c[k]], 1), axis=0, return_inverse=True); v = v.copy(); v[k] = n + w.ravel(); n += len(u); place.append(u[:, 0]); rest.append(u[:, 1]); FIXED[0] += len(u)
         FIXED[1] += len(v); out.append(v.reshape(-1, 3))
     return out, np.concatenate(place), np.concatenate(rest)
 
 
+SAME = float(os.environ.get("SAME", .015)); ALIKE = []              # a coarser shape may differ by that much in sqrt(light) on 5 % of a body; area that still differs
 FIXED = [0, 0]                                                            # corners put right, corners looked at
+LONG = float(os.environ.get("LONG", 64))                                  # repeats of a picture along one thing, above that every face gets its own shift by whole repeats
+GRAIN = {}                                                                # picture: triangles, how many of them had it stretched, squeezed or turned over, square metres, of these stretched, corners put right
+
+
+def laid(parts, first, src, lod, tol=.0012):
+    """Every triangle of the lighter shapes gets the picture exactly as it lies on the face it stands for. The simplifier lets corners of a front come from a bevel, a narrow side or the next board,
+    and the picture was pulled along there, differently in every shape. -> parts, first, src, row (-1 = the picture's place of corner src, else a row of more), more (places in metres)"""
+    P, G, M = lod["P"], lod["A"][:, lod["grain"]], lod["body"]; Q, H = P.reshape(-1, 4, 3), G.reshape(-1, 4, 2); e1, e2, d1, d2 = Q[:, 2] - Q[:, 0], Q[:, 3] - Q[:, 1], H[:, 2] - H[:, 0], H[:, 3] - H[:, 1]
+    own = np.cross(e1, e2); full = np.linalg.norm(own, axis=1); own /= np.maximum(full, 1e-15)[:, None]; gain = np.full(len(Q), 9.); J = np.zeros((len(Q), 3, 2))
+    for k in range(3):                                                    # the picture is mostly laid on straight along one axis: find it, then points beside the face are right as well
+        a, b = [i for i in range(3) if i != k]; det = e1[:, a] * e2[:, b] - e1[:, b] * e2[:, a]; ok = np.abs(det) > .4 * np.maximum(full, 1e-12); det = np.where(ok, det, 1)
+        m = np.stack([(d1 * e2[:, [b]] - d2 * e1[:, [b]]) / det[:, None], (d2 * e1[:, [a]] - d1 * e2[:, [a]]) / det[:, None]], 1); off = np.where(ok, np.abs(m @ m.transpose(0, 2, 1) - np.eye(2)).max((1, 2)), 9); take = (off < .2) & (off < gain)
+        gain[take] = off[take]; near = np.abs(np.abs(m) - np.round(np.abs(m))).max((1, 2)) < .12; m = np.where(near[:, None, None], np.round(m), m); J[take] = 0; J[np.flatnonzero(take)[:, None], [a, b]] = m[take]
+    rest = np.flatnonzero(gain > 5); E = np.stack([e1, e2], 1)[rest]; J[rest] = np.linalg.pinv(E, rcond=1e-4) @ np.stack([d1, d2], 1)[rest]; mid, mig = Q.mean(1), H.mean(1)
+    from scipy.spatial import cKDTree                                     # points spread over all source faces: the face under the middle of a triangle is the one it stands for
+    lu, lv = np.linalg.norm(Q[:, 1] - Q[:, 0], axis=1), np.linalg.norm(Q[:, 2] - Q[:, 1], axis=1); gap = np.clip(np.minimum(lu, lv) * 1.5, .02, .05); nu, nv = np.maximum(np.ceil(lu / gap), 1).astype(int), np.maximum(np.ceil(lv / gap), 1).astype(int)
+    of = np.repeat(np.arange(len(Q)), nu * nv); i = np.arange(len(of)) - np.repeat(np.cumsum(nu * nv) - nu * nv, nu * nv); x, y = ((i % nu[of] + .5) / nu[of])[:, None], ((i // nu[of] + .5) / nv[of])[:, None]; good = full[of] > 1e-9
+    tree = cKDTree(np.concatenate([(Q[of, 0] * (1 - x) + Q[of, 1] * x) * (1 - y) + (Q[of, 3] * (1 - x) + Q[of, 2] * x) * y, own[of] * .05, M[of][:, None] * 10.], 1)[good]); of = of[good]
+    out, n, F1, S1, row, more = [], len(first), [first], [src], [np.full(len(first), -1)], []; v = GRAIN.setdefault(lod["name"], np.zeros(5)); flat = lambda g: ((g[:, 1] - g[:, 0])[:, 0] * (g[:, 2] - g[:, 0])[:, 1] - (g[:, 1] - g[:, 0])[:, 1] * (g[:, 2] - g[:, 0])[:, 0]) / 2
+    for t in parts:
+        t = np.asarray(t).reshape(-1, 3).copy(); p = P[first[t]]; fn = np.cross(p[:, 1] - p[:, 0], p[:, 2] - p[:, 0]); ar = np.linalg.norm(fn, axis=1); fn /= np.maximum(ar, 1e-15)[:, None]; have = G[src[t]]; d, q = tree.query(np.concatenate([p.mean(1), fn * .05, M[first[t[:, 0]] // 4][:, None] * 10.], 1), k=10); q = of[np.minimum(q, len(of) - 1)]
+        high = np.abs(np.einsum("nkd,ncd->nkc", own[q], p) - (own[q] * mid[q]).sum(2)[:, :, None]).max(2); want = mig[q][:, :, None] + np.einsum("nkcd,nkde->nkce", p[:, None] - mid[q][:, :, None], J[q]); wide = np.abs(want - have[:, None]).max(3)
+        k = np.argmin(d + 5 * high + .04 * (wide > .004).sum(2), 1); i = np.arange(len(t)); r, want = q[i, k], want[i, k]; off = np.abs(want - have).max(2)
+        a = ar / 2; bad = (np.abs(flat(have) - flat(want)) > .25 * np.maximum(np.abs(flat(want)), .3 * a)) & (off.max(1) > tol) & (a > 1e-6); v += [len(t), bad.sum(), a.sum(), a[bad].sum(), 0]
+        i, k = np.nonzero((off > tol) & ((own[r] * fn).sum(1) > .5)[:, None])
+        if len(i): w = want[i, k]; u, at, inv = np.unique(np.concatenate([t[i, k][:, None], np.round(w / .0006)], 1), axis=0, return_index=True, return_inverse=True); o = t[i, k][at]; t[i, k] = n + inv.ravel(); n += len(u); F1.append(first[o]); S1.append(src[o]); row.append(np.arange(len(u)) + sum(map(len, more))); more.append(w[at]); v[4] += len(u)
+        out.append(t)
+    return out, np.concatenate(F1), np.concatenate(S1), np.concatenate(row), np.concatenate(more) if more else np.zeros((0, 2))
 
 
 def near_body(first, body): return body[first // 4]                       # a corner belongs to the body of its face
@@ -256,7 +293,7 @@ def main():
     # uv: whole repeats taken away per chart, or per thing and direction
     ax = np.abs(N.mean(1)).argmax(1) * 2 + (np.take_along_axis(N.mean(1), np.abs(N.mean(1)).argmax(1)[:, None], 1)[:, 0] > 0); grp = np.where(lmf, S["chart"].astype(np.int64), 10 ** 6 + S["thing"].astype(np.int64) * 1000 + mat * 8 + ax); _, gi = np.unique(grp, return_inverse=True)
     lo = np.full((gi.max() + 1, 2), np.inf); np.minimum.at(lo, gi, UV.min(1)); UV -= np.floor(lo + 1e-4)[gi][:, None]; UV = np.maximum(UV, 0)
-    far = np.zeros(gi.max() + 1); np.maximum.at(far, gi, UV.max((1, 2))); long = far[gi] > 8; UV[long] -= np.floor(UV[long].min(1) + 1e-4)[:, None]; UV = np.maximum(UV, 0)      # long rows of small things: face by face, else the numbers get coarse
+    far = np.zeros(gi.max() + 1); np.maximum.at(far, gi, UV.max((1, 2))); long = far[gi] > LONG; UV[long] -= np.floor(UV[long].min(1) + 1e-4)[:, None]; UV = np.maximum(UV, 0)      # long rows of small things: face by face, else the numbers get coarse
     # glass: room on both sides, light on the film
     side = np.full((n, 2), 255, np.int64); gf = np.flatnonzero(glass)
     for f in gf:
@@ -282,9 +319,10 @@ def main():
             lv = lum(L[0][f] + L[1][f]); cols["day"], cols["lamps"] = (rgb9e5(L[i][f].reshape(-1, 3)) for i in (0, 1))
             if ismv: cols["day1"], cols["lamps1"] = (rgb9e5(L1[i][f].reshape(-1, 3)) for i in (0, 1))
         lod = None
-        if k == 2 and not isplan and k_[f[0]] != "leaf":                     # levels of detail for everything with light per corner
-            lit = [np.sqrt(np.maximum(lum(v[0][f] + v[1][f]), 0)).reshape(-1, 1) for v in ((L, L1) if ismv else (L,))]; grain = [(UV[f] * size[f][:, None]).reshape(-1, 2)] if si >= 0 else []; w = lambda light: [.012] * 3 + [light] * len(lit) + [.05] + [.1] * (2 * len(grain))
-            lod = dict(P=q.reshape(-1, 3) * STEP, A=np.concatenate([N[f].reshape(-1, 3), *lit, rep(np.sqrt(lum(C[f])))[:, None], *grain], 1), body=body[f], lit=3, grain=[4 + len(lit), 5 + len(lit)] if grain else None, steps=[(w(.1), [.0003], [0]), (w(.2), [.003, .006], [1, 1])])
+        if k == 2 and not isplan:                                            # levels of detail for everything with light per corner
+            lit = [np.sqrt(np.maximum(lum(v[i][f]), 0)).reshape(-1, 1) for v in ((L, L1) if ismv else (L,)) for i in (0, 1)]; grain = [(UV[f] * size[f][:, None]).reshape(-1, 2)] if si >= 0 else []; w = lambda light: [.012] * 3 + [light] * len(lit) + [.05] + [.1] * (2 * len(grain))
+            lod = dict(name=name[mat[f[0]]], P=q.reshape(-1, 3) * STEP, A=np.concatenate([N[f].reshape(-1, 3), *lit, rep(np.sqrt(lum(C[f])))[:, None], *grain], 1), body=body[f], lit=3, lits=2, grain=[4 + len(lit), 5 + len(lit)] if grain else None, size=np.broadcast_to(size[f][:, None], UV[f].shape).reshape(-1, 2), steps=[(w(.1), [.0003], [0])], weight=w, alike=([.003, .006], SAME, .05))
+            if k_[f[0]] == "leaf": lod.update(grain=None, leaf=([.004] * 3 + [.02] * len(lit) + [.02] + [.03] * (2 * len(grain)), [.02], [0]))      # curved, both sides seen: the picture stays with its corners
         o.update(write(F, cols, P[f], N[f], lv, lod)); o.update({a: 1 for a, v in (("movers", ismv), ("plan", isplan), ("mirror", mirror), ("ceiling", ceil)) if v}); o["box"] = [round(float(v), 3) for v in (*P[f].min((0, 1)), *P[f].max((0, 1)))]
         if ismv: o["rects"] = [[*ways[i], int(home[i])] for i in np.unique(mover[f])]
         elif not isplan: o["rects"] = [[*box(P[f[cell[f] == ce]]), int(ce)] for ce in np.unique(cell[f])]
@@ -294,12 +332,13 @@ def main():
     avg = np.array([(made[m].get("map_avg") or [1, 1, 1]) if made[m].get("map") else [1, 1, 1] for m in name], float); rm = np.stack([u8(np.array([made[m].get("rough", .8) for m in name])[mat]), u8(np.array([float(made[m].get("metal") or 0) for m in name])[mat]), gl.astype(np.uint8), u8(sp[:])], 1); maps = Maps(J, ch); f0 = np.flatnonzero(keep & ~mv & ~plan_part & ~glass & ~up & (k_ != "leaf")); count = {}
     for r in np.unique(region[cell[f0]]):
         f = f0[region[cell[f0]] == r]; o = dict(file=rn[r], form="pal_vx", echo=1); o.update(echo(files[rn[r]], f, S, P, N, C * avg[mat], rm, L, slots(np.arange(n), probe[cell]), maps)); o["box"] = [round(float(v), 3) for v in (*P[f].min((0, 1)), *P[f].max((0, 1)))]; o["rects"] = [[*box(P[f[cell[f] == ce]]), int(ce)] for ce in np.unique(cell[f])]; chunks.append(o); count[rn[r]] = o["i"] // 3
+    for i in range(2): print(f"light of level {i + 1} differs from level {i} by more than {SAME} on {100 * sum(a[i][0] for a in ALIKE) / max(sum(a[i][1] for a in ALIKE), 1e-9):.1f} % of the area")
     print("coarse copies, triangles:", count, "levels:", [sum(o["lod"][i][1] for o in chunks if "lod" in o) // 3 for i in range(3)])
     line = {mo: along(g["P"], g["N"]) for mo, g in G["models"].items()}; rank = {mo: np.argsort(v) for mo, v in line.items()}      # light points in the order of the file
     # chairs
     seats = []; models = {}; F = files["seats"] = File("seats"); first = D["first"]; until = [*first[1:len(J["seats"])], int(first[-1]) if len(first) > len(J["seats"]) else len(D["seats"])]
-    def shade(mo):  # how light falls on a chair of this kind, mean of all places in the office: root of the share of its brightest point
-        y = [lum((D["seats"][a:b] * WINDOW + A["seats"][a:b]).astype(np.float64))[line[mo]] for s, a, b in zip(J["seats"], first, until) if s["model"] == mo]; return np.mean([np.sqrt(v / max(np.percentile(v, 99), 1e-6)).clip(0, 1) for v in y], 0)
+    def shade(mo):  # how light falls on a chair of this kind: root of the brightness, one column for each place in the office, by day and by lamp light
+        return np.stack([np.sqrt(np.maximum(lum(B["seats"][a:b].astype(np.float64) * k), 0))[line[mo]] for B, k in ((D, WINDOW), (A, 1.)) for s, a, b in zip(J["seats"], first, until) if s["model"] == mo], 1)
     for s, e in enumerate(J["seats"]): at = t3(e["at"]); c = cell_at(at[0], at[2]); seats.append(dict(id=e["id"], model=e["model"], at=[round(float(v), 4) for v in at], turn=round(e["turn"], 5), first=int(first[s]), cell=c, room=int(probe[c])))
     for mo, ml in J["seat_mats"].items():
         p, no, uv, mi = t3(H[mo + "_P"]).astype(np.float64), t3(H[mo + "_N"]).astype(np.float64), H[mo + "_UV"].astype(np.float64), H[mo + "_mat"]; p0 = t3(H[mo + "_P0"]).astype(np.float64); no /= np.maximum(np.linalg.norm(no, axis=-1, keepdims=True), 1e-9); ix = rank[mo][G["models"][mo]["index"]]; lo, hi = p.min((0, 1)), p.max((0, 1)); step = float((hi - lo).max() / 65000); parts = []; md = [made[m] for m in ml]; sid = np.array([sets.of(m, d) for m, d in zip(ml, md)]); lk = [look_of(d, m, sid[i] >= 0) for i, (m, d) in enumerate(zip(ml, md))]
@@ -311,7 +350,7 @@ def main():
             else: cols["tint"] = rep(np.concatenate([u8(np.sqrt(np.minimum(g(0), 1))), np.zeros((len(f), 1), np.uint8)], 1)); cols["rm"] = rep(np.stack([u8(g(1)), u8(g(2)), np.zeros(len(f), np.uint8), u8(g(4))], 1))
             cols["pid"] = quad(ix[f][..., None]).reshape(-1).astype(np.uint32); o.update(write(F, cols, quad(p[f]), quad(no[f]))); parts.append(o)
         models[mo] = dict(at=[round(float(v), 5) for v in lo], step=step, box=[round(float(v), 4) for v in (*lo, *hi)], parts=parts, points=len(G["models"][mo]["P"]), low=low(F, p, p0, no, mi, ix, lo, step, md, ml, shade(mo)))
-        print(f"{mo:13s} {sum(o['i'] for o in parts) // 3:6d} triangles in {len(parts)} parts, lighter {[c // 3 for _, c in models[mo]['low']['lod']]}, light points {models[mo]['points']}")
+        print(f"{mo:13s} {sum(o['i'] for o in parts) // 3:6d} triangles in {len(parts)} parts, lighter {[c // 3 for _, c in models[mo]['low']['lod']]}, other light on {' / '.join(f'{100 * a / b:.1f}' for a, b in ALIKE[-1])} %, light points {models[mo]['points']}")
     F = files["seatlight"] = File("seatlight"); count, (day, lamps) = seat_bytes(F, D, A, J["seats"], line); seatlight = dict(file="seatlight", n=count, w=2048, h=math.ceil(count / 2048), first=[int(v) for v in first[:len(seats)]], day=day, lamps=lamps)
     # reflection rooms: the box, and a free place near its middle to look from
     solid = [Polygon(s["ring"]) for s in plan["solids"] if s["y1"] > .9 and len(s["ring"]) > 2]; rooms = []; au = look.get("auto", dict(base=.3, gain=.5, min=.4, max=2.1))
@@ -336,20 +375,20 @@ def main():
     table = {k: F.close() for k, F in files.items()}; zones = [dict(id=z, **{k: f"lm/{z}_{k}.exr" for k in ("day", "lamps")}, **{"small_" + k: f"lm/s/{z}_{k}.exr" for k in ("day", "lamps")}) for z in J["zones"]]
     cs = [dict(id=c, room=int(probe[i]), region=rn[region[i]], zone=int(J["zone_of"][i]) if isinstance(J["zone_of"], list) else J["zone_of"][c], ceil=shape[c][1], ring=[[round(float(a), 3) for a in q] for q in shape[c][0].exterior.coords[:-1]]) for i, c in enumerate(cells)]
     json.dump(dict(version=1, fingerprint=J["fingerprint"], grid=dict(at=ORIGIN.tolist(), step=STEP), look=look, sun=dict(json.load(open("build/bake/sun.json")), solid=[[round(v / 1000, 3) for v in ((a[0] - g, a[1] - g, a[2] + g, a[3] + g))] for s in json.load(open("plan/ace_plan.json"))["shafts_closed"] for a, g in [(s["inner"], 40) if "inner" in s else (s["outer"], -60)]]), files=table, regions=rn, rooms=rooms, cells=cs, zones=zones, materials=sets.list, chunks=chunks, lod=LOD, movers=movers, models=models, seats=seats, seatlight=seatlight), open("web/data/scene.json", "w"), separators=(",", ":"))
+    v = np.array(list(GRAIN.values())); print(f"pictures on lighter shapes: {v[:, 1].sum():.0f} of {v[:, 0].sum():.0f} triangles stretched, {v[:, 3].sum():.1f} of {v[:, 2].sum():.0f} m2; most:", ", ".join(f"{n} {w[1]} ({w[3]:.2f} m2)" for n, w in sorted(GRAIN.items(), key=lambda w: -w[1][3])[:8]))
     print("corners of the coarser copies: put right, looked at", FIXED); LIGHTER.close(); tot = lambda d: sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(d) for f in fs if "/s" != r[-2:]) / 1e6
     print("rooms", [(r["id"], r["at"][0], r["at"][2], r["ev"]["day"], r["ev"]["night"]) for r in rooms]); print("files", {k: f"{v['bytes'] / 1e6:.1f}>{v['packed'] / 1e6:.2f}" for k, v in table.items()}); print(f"MB: geo {tot('web/data/geo'):.1f}, tex {tot('web/data/tex'):.1f}, light maps {tot('web/data/lm'):.1f}, scene.json {os.path.getsize('web/data/scene.json') / 1e6:.2f}"); print(f"EXPORT OK {time.time() - t0:.0f} s")
 
 
-LIGHT = .03   # metres of error that count as much as light against full shade
-
-
 def low(F, p, p0, no, mi, pid, lo, step, md, ml, light):
     """Light copies of a chair as one piece without pictures, three levels: some metres away, far away, for the floor's image and the reflection pictures.
-    The light counts too, so that the shading in the folds stays and the change from one copy to the next is not seen. Measured on p0, the places before front and back of thin cloth were moved apart, so that both collapse alike."""
+    The light counts too, so that the shading stays and the change from one copy to the next is not seen: compared for every place where such a chair stands, in fields as large as 8 pixels are at that distance, and less on dark parts, where light hardly shows.
+    Measured on p0, the places before front and back of thin cloth were moved apart, so that both collapse alike."""
     solid = ~np.array([bool(d.get("alpha_map")) for d in md])[mi]; p, p0, no, mi, pid = (v[solid] for v in (p, p0, no, mi, pid))      # the woven back is drawn whole at every distance: never a second time as a solid sheet
     quad = lambda a: np.concatenate([a, a[:, 2:]], 1); rep = lambda a: np.repeat(a, 4, 0); m = len(p); col = np.array([np.minimum(lin(d.get("color", "#888888")), 1) for d in md])[mi]; q = np.array([look_of(d, k, False)[1:5] for k, d in zip(ml, md)], float)[mi]
     cols = dict(pos=np.concatenate([np.round((quad(p).reshape(-1, 3) - lo) / step).astype(np.uint16), np.zeros((m * 4, 1), np.uint16)], 1), nor=octa(quad(no).reshape(-1, 3)), tint=rep(np.concatenate([u8(np.sqrt(col)), np.zeros((m, 1), np.uint8)], 1)), rm=rep(np.stack([u8(q[:, 0]), u8(q[:, 1]), np.zeros(m, np.uint8), u8(q[:, 3])], 1)), pid=quad(pid[..., None]).reshape(-1).astype(np.uint32))
-    return dict(file="seats", form="seat_pal", **write(F, cols, quad(p), quad(no), None, dict(P=quad(p0).reshape(-1, 3), A=np.concatenate([quad(no).reshape(-1, 3), rep(np.sqrt(lum(col)))[:, None], light[quad(pid[..., None]).reshape(-1)][:, None]], 1), body=mi.astype(np.int64), lit=4, steps=[([.012] * 3 + [.05, LIGHT], [.0018, .005, .014], [1, 1, 1])])))
+    C, V = places(light); r = C.shape[1]; A = np.concatenate([quad(no).reshape(-1, 3), rep(np.sqrt(lum(col)))[:, None], C[quad(pid[..., None]).reshape(-1)] * rep(np.sqrt(lum(col) / .6).clip(.2, 1))[:, None]], 1)
+    return dict(file="seats", form="seat_pal", **write(F, cols, quad(p), quad(no), None, dict(P=quad(p0).reshape(-1, 3), A=A, body=hang(quad(p0), mi), lit=4, lits=r, steps=[], weight=lambda w: [.012] * 3 + [.05] + [w] * r, alike=([.0018, .005, .014], SAME, .1, V, .03, (.07, .16, .16)))))
 
 
 if __name__ == "__main__": main()

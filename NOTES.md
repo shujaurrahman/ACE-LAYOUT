@@ -53,7 +53,7 @@ Newest at the bottom of each section. Facts about the drawing are in `plan/ace_p
 - Lift lobby and reception are lit with 3500 K instead of 3000 K: at 3000 K limestone, plaster and stone wall turned one yellow brown.
 - The brand wall stone is lighter than first planned (#D0C9BE), else it swallowed the letters' glow.
 - Exposure is set per room like a photographer does ("expose for the room, not for the window"). The value comes from the mean baked light of the room and is limited. While walking it follows slowly.
-- Outside the windows stands a real photograph of hills and haze (Poly Haven, CC0, `assets/SOURCES.md`), rearranged by `tools/sky_make.py`: green hill and far city stand in front of the north and east windows, no recognisable building. Day, sunset and night are made from the same picture, so the horizon stays where it is. By day the sky lies at 220 and the land at 190 of 255, the wall beside it at 174.
+- View outside: replaced on 2 January, see the section "2 Jan 2027" below.
 - The sky is shown darker than it really is, as a photographer does when he blends two exposures. So the room's own mirror image in the window glass is turned down with it (`window` per state in `model/look.json`: day .12, sunset .5, night 1), in Blender and in the browser. Without this, pale hard blocks stood in the windows by day.
 - The outside faces of our own building are dark warm stone slabs (`facade`, about 1180 x 800 mm, joints 8 mm), because white walls in full daylight burnt out behind the windows. They also close the floor in the 3D plan view.
 - Downlights have a glowing reflector in two steps instead of a black cone: from the side one sees that they are on.
@@ -116,7 +116,7 @@ Newest at the bottom of each section. Facts about the drawing are in `plan/ace_p
 ## 1 Jan 2027, sun, view and clicks (for critique round 2)
 - **Sun** (`model/look.json`): azimuth 120°, elevation 25°, 15 W/m² (was 137°, 27°, 6). Reason: section 4 asks for a sunlit floor about twice as bright as the shade beside it; before it was about 1.2 times. An assumption like all light.
 - **The direct sun is no longer in the bake.** `tools/bake.py` takes it out of the day light (a second pass with the sun alone and no bounce), the browser adds it live: `web/src/engine/sun.js` draws one depth picture from the sun (4096 × 2048, about 8 mm), made once and again after a door has moved. So edges of sunlight are sharp on every piece and the sun shines on wood, stone and metal. The roof of that picture is the outline of the rooms at 2.69 m.
-- **Outside view** (`tools/sky_make.py`): haze only far away, more light and shade in trees and clouds. Before it looked like fog.
+- **Outside view** (`tools/sky_make.py`): haze only far away. Replaced on 2 January.
 - **Clicks** pass a chair in front of a drawer or a door and open what is behind it. All 154 moving parts can be reached.
 - **Sun and bake together:** the day bake keeps the sun only after its first bounce (light path depth above 1 in the light's own nodes), and `tools/bake.py` writes `build/bake/sun.json`, which the export puts into `scene.json`. Window glass lets 1.003 of the sun's shadow rays pass in Cycles (10,755 sunlit points measured), so nothing is added for glass. The roof in the browser's sun picture is a solid block from 2.52 to 3.42 m over every room; as a thin sheet it let sun onto the walls above the window heads.
 - **Stone and wood** (`tools/tune_textures.py`): slabs differ by -5.5 to +4.5 % in tone, joints are a little darker, veneers have more leaf and grain contrast; the mean colours are unchanged. Stone floor roughness .25, terrazzo .22, stone tops .18, oak .38 to .44, so that floors and tables show a soft sheen.
@@ -146,7 +146,7 @@ Newest at the bottom of each section. Facts about the drawing are in `plan/ace_p
 - **Stair, lower flight:** it goes down through the lower slab into a closed well (`add_slabs`), with one plain batten under the upper half landing. The lamp is an extra, the drawing shows none.
 - **Shafts and the sun:** the inner faces of closed shafts are not in the browser model. For the live sun they are solid blocks (`sun.solid` in `scene.json`).
 - **Narrow wall strips** have texels of 6 mm. `calm()` in `tools/lightmaps.py` evens their grain out along the strip.
-- **Outside by day** comes from an 8k panorama, sunset and night from 4k.
+- **Outside by day** came from an 8k panorama, sunset and night from 4k. Replaced on 2 January.
 - **Film recorder** stops with an error when the graphics card drops the page. Before, it went on with a frozen picture.
 - **Smears in weak light:** `settle()` in `tools/lightmaps.py` splits every smoothed light map into bands from fine to coarse and keeps a band only where the baked picture moves more than its own noise. Shadows and lamp cones stay, smears go. `--raw=1` switches it off, `--just=1 --zones=NAME` looks at one zone alone (30 s).
 - **Sun shadows** are filtered over 10 x 10 depth samples of about 5 mm each, weighted in a circle. Thirteen first samples decide whether a spot is fully lit or fully shaded; only edges take the rest.
@@ -155,7 +155,7 @@ Newest at the bottom of each section. Facts about the drawing are in `plan/ace_p
 - **Brightness per room** comes from the baked light, plus a small correction per room under `auto.trim` in `model/look.json`.
 - **Time limit from the owner, 1 January, 17:27:** finish within 4 hours. Decision: the light calculation of 17:30 is the last full one, and there are at most two more critic rounds (4 and 5). If no stop rule of section 9 is reached by then, the owner's limit ends the rounds and the report says so.
 - **Pushes:** the owner asked on 1 January to keep pushing. Every checked version goes to ACE-LAYOUT, not only the last one.
-- **Outside view:** one photo panorama (Poly Haven, CC0) cut into four wide pieces, so that every side shows the city from above and no side shows trees at eye level. It is a stand-in, not the real site. Sky, clouds and the glow round the sun are made by `tools/sky_make.py`; the sun stands where the sun patches in the rooms come from.
+- **Outside view:** one photo panorama cut into four wide pieces. Replaced on 2 January (the landscape stood mirrored in it).
 - **Veneer:** every second leaf is crown-cut (long arches), the others straight-grained. **Brand wall:** small open pores along the veins. Both in `tools/tune_textures.py`.
 - **Sun highlight** on mat and satin surfaces is capped in the browser, so that a desk in the sun never burns out (`material.js`).
 - **Floors** of limestone and terrazzo are polished: roughness .11 to .12, was .16 to .17. **Privacy band** covers 54 %, was 74 %.
@@ -177,3 +177,20 @@ Newest at the bottom of each section. Facts about the drawing are in `plan/ace_p
 - *Trails:* far things hardly move in the picture while one walks, so they counted as standing still and kept colours of a frame or leaf that had passed (`steady.js walks`). Found before it was published; `web/tests/ghost.test.mjs` looks for it from now on.
 - *Thin lamps mirrored in glass* broke into dashes: brightness in the mirror images limited to 1.5, read with four reads (`shared.js finish`, `panes.js paneSoft`).
 Tests: `calm` (standing, starting, stopping), `change` (time of day), `doors`, `pops` (switch of detail), `shimmer` and `ghost` (real walk), `budget` (limits of draw calls and triangles).
+
+## 2 Jan 2027: view outside, and no more flicker (version 6)
+**View outside.** A street with trees, lawn and hedges is rendered from real plant models, a photographed town stands behind it, the sky is a photographed sky (all Poly Haven, CC0, `assets/SOURCES.md`). Nothing about the real surroundings is known, so height above the street, height of the building and the street are assumptions in the plan file (`NOT_ON_DRAWING_assumed.outside`), and the town is another place. A photo taken from the site can replace it. Chain: `tools/outside_stock.py` (files), `tools/outside.py` (street in Blender), `tools/outside_mix.py` (joins street, town and sky, writes `web/data/sky/*.avif`), `tools/outside_blend.py` (the same for `office.blend`). Day, sunset and night come from the same scene. `tools/sky_make.py` and `tools/sky_web.py` are no longer part of the chain; only `read_hdr` in `sky_web.py` is still used.
+
+**Material pictures in the wrong place.** The exporter stretched the picture of a material on thin parts (blinds, slats, felt): 311 of 3,334 square metres, 9 %. Repaired in `tools/export_web.py` (`laid()`).
+
+**Flicker, causes found and what was done:**
+- *Empty picture* in the opening and at every switch to the view from above and back (91 of 255 in one step): the outside picture is real geometry and slid in front of the floor under the slanted near plane. It now has a fixed depth there (`shared.js BEYOND_V`).
+- *Brightness jump when walking on after a stop:* the eye adapted over time while the smoothing averaged more and more pictures. The exposure now hangs on the place alone (`eye.js`), so nothing changes while the visitor stands.
+- *Shapes that jumped* at the change of detail: the coarse shapes take the light of the fine ones.
+- *Resolution:* the automatic control changed sharpness in visible steps. The screen size is now fixed and only the drawing size glides (`pace.js`).
+- *Glass:* all panes are drawn in one sorted order, and the images in glass are chosen so that they do not come and go.
+- *Floor reflection* ends at the foot of the walls; before, blurred light showed along the skirtings.
+- *Sky through joints:* walls and columns have a dark core, so a joint of a millimetre shows dark and never the sky.
+- *Shut doors* hide what is behind them where the leaf stands, not over the whole depth of the opening (floor in the reveal was missing).
+- A graphics clock in Chrome (`EXT_disjoint_timer_query_webgl2`) is misleading here unless the load is constant. Time per picture is measured with a constant load.
+New tests: `moves` (opening, view from above, jump to a room, turning, tour), `missing` (pictures with something left out), `seats`, `shapes`, `pace`.

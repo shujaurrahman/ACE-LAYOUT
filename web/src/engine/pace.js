@@ -11,16 +11,26 @@ export class FrameStats {
 // Interval of the animation frames while nothing is drawn. Call it on the loading screen. 16.7 or 8.3 ms normally, but 33.3 ms when Chrome saves energy (low battery).
 export async function screenPeriod( n = 20 ) { const a = []; let last = 0; for ( let i = 0; i <= n; i ++ ) { const t = await new Promise( requestAnimationFrame ); if ( i ) a.push( t - last ); last = t; } return pct( a, .5 ); }
 
-// Down when a quarter of the last 24 frames took more than 20 ms (or clearly more than the period of the screen). If the step did not help, the browser is the limit and
-// not the picture: the step is taken back. Up slowly, only when the frames are on time; a step up that had to be taken back is not tried again. Do not call tick() while filming.
-export class AutoPixelRatio {
-	constructor( renderer, { min = .75, max = 1.5, slow = 20, period = 1000 / 60, start = Math.min( devicePixelRatio, max ), onChange = () => {} } = {} ) { Object.assign( this, { renderer, min, max, slow, period, onChange, ratio: start, cap: max, a: [], wait: 60, down: null, raised: false, good: 0 } ); renderer.setPixelRatio( start ); }
-	tick( dt ) {
-		if ( dt > 250 ) { this.a.length = 0; return; } if ( this.wait -- > 0 ) return; this.a.push( dt ); if ( this.a.length < 24 ) return;
-		const late = pct( this.a, .75 ), before = this.down; this.a.length = 0; this.down = null;
-		if ( before && late > before.late * .9 ) { this.period = late; this.set( before.ratio ); return; }                                   // no help: limited by the browser
-		if ( late > Math.max( this.slow, this.period * 1.25 ) ) { this.good = 0; if ( this.raised ) this.cap = this.ratio * .93; this.raised = false; if ( this.ratio > this.min ) { this.down = { late, ratio: this.ratio }; this.set( Math.max( this.min, this.ratio * Math.max( .7, Math.sqrt( 15 / late ) ) ) ); } }
-		else if ( ++ this.good > 8 && this.ratio * 1.08 <= this.cap ) { this.good = 0; this.raised = true; this.set( this.ratio * 1.08 ); }
+// How finely the office is drawn while the visitor moves. The picture on the screen and what it remembers always keep one size: a change of that size is seen as a jump. Only the drawing behind it gets
+// coarser (scale, 1 = full), and it glides there so slowly that no two pictures differ visibly; steady.js makes full sharpness of it again. At rest everything is drawn in full size anyway.
+// Only pictures that really came late count, and only when it lasts: a quarter of 24 pictures, twice in a row. One stutter (another program, a picture that is loaded) changes nothing. If a step did not help,
+// the browser is the limit and not the picture: it is taken back. Up slowly, and a height that had to be given up is tried again only after a long good time.
+// (The graphics clock of the browser, EXT_disjoint_timer_query, is no help: the chip slows down on purpose while it has time. On this Mac it says 22 ms where every picture is ready after 16.7.)
+export class Pace {
+	constructor( renderer, { min = .75, max = 1.5, slow = 20, period = 1000 / 60, down = .3, up = .1, onChange = () => {} } = {} ) {
+		const ratio = Math.min( devicePixelRatio, max ); Object.assign( this, { ratio, slow, period, down, up, onChange, low: Math.min( 1, min / ratio ), scale: 1, goal: 1, cap: 1, a: [], wait: 60, bad: 0, good: 0, tried: null, raised: false } );
+		renderer.setPixelRatio( ratio ); onChange( ratio );
 	}
-	set( v ) { this.ratio = + v.toFixed( 3 ); this.renderer.setPixelRatio( this.ratio ); this.wait = 12; this.onChange( this.ratio ); }
+	/** once before every picture while the visitor moves; dt in ms */
+	tick( dt ) {
+		if ( dt > 250 ) { this.a.length = 0; return; } const d = this.goal - this.scale, s = Math.min( dt, 34 ) / 1000;
+		if ( d ) { this.scale += Math.max( - this.down * s, Math.min( this.up * s, d ) ); this.onChange( this.ratio * this.scale ); this.wait = 12; return; }
+		if ( this.wait -- > 0 ) return; this.a.push( dt ); if ( this.a.length < 24 ) return;
+		const late = pct( this.a, .75 ), before = this.tried; this.a.length = 0;
+		if ( late > Math.max( this.slow, this.period * 1.25 ) ) {
+			this.good = 0; if ( ++ this.bad < 2 ) return; this.bad = 0; this.tried = null;
+			if ( before && late > before.late * .9 ) { this.period = late; this.goal = before.scale; return; }                                   // no help: limited by the browser
+			if ( this.raised ) this.cap = this.scale * .95; this.raised = false; if ( this.scale > this.low ) { this.tried = { late, scale: this.scale }; this.goal = Math.max( this.low, this.scale * Math.max( .7, Math.sqrt( 15 / late ) ) ); }
+		} else { this.bad = 0; this.tried = null; if ( ++ this.good % 8 === 0 ) { if ( this.good >= 150 ) { this.cap = 1; this.good = 0; } if ( this.scale < this.cap ) { this.raised = true; this.goal = Math.min( this.cap, this.scale * 1.08 ); } } }
+	}
 }

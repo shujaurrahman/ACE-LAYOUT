@@ -258,7 +258,8 @@ def set_world(L, state="day"):
 
 
 def set_state(L, state="day"):
-    S = L["states"][state]; set_world(L, state); bpy.context.scene.view_settings.exposure = S["ev"]
+    S = L["states"][state]; set_world(L, state); bpy.context.scene.view_settings.exposure = S["ev"]; import outside_blend as out
+    if out.ready() and "outside" in S: out.add(sys.modules[__name__]); out.level(state, S["outside"], S["ev"])
     for m in bpy.data.materials:
         if m.node_tree and "WINDOW" in m.node_tree.nodes: m.node_tree.nodes["WINDOW"].outputs[0].default_value = S.get("window", 1.)
     for o in bpy.data.objects:

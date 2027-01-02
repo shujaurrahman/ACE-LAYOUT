@@ -7,7 +7,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 out = os.path.join(ROOT, args[0] if args else "deliver/office.blend")
 os.makedirs(os.path.dirname(out), exist_ok=True)
-sys.path.insert(0, os.path.join(ROOT, "tools")); import office_lib as ol; ol.Library().refresh(); import own_cut; own_cut.scene()   # lines of model/materials.json that changed since the scene was packed
+sys.path.insert(0, os.path.join(ROOT, "tools")); import office_lib as ol; ol.Library().refresh(); import own_cut; own_cut.scene(); ol.set_state(ol.look(), "day")   # lines of model/materials.json that changed since the scene was packed
 lost = [i.filepath for i in bpy.data.images if i.source == "FILE" and not i.packed_file and not os.path.exists(bpy.path.abspath(i.filepath))]
 if lost:
     sys.exit("pictures not found: " + ", ".join(lost[:8]))

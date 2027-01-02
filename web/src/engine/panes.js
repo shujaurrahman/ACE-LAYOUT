@@ -1,23 +1,22 @@
 // Real mirror images for glass fronts and toilet mirrors. A reflection picture taken in the middle of a room cannot show a chair in the right place on a pane half a metre beside it,
 // so the most prominent panes get a picture of their own: the scene seen from behind the glass, only as large as the pane is on the screen.
-// The same panes get it walking and standing, and their strength follows from where one stands: nothing appears or disappears when one stops or sets off.
+// The same panes get it walking and standing. A pane brings its image along when it comes into view and keeps it until it leaves: a reflection that comes and goes is seen as flicker.
 // A plane = all panes that stand in one line, { n: [x, z], d, a, b (range along the line), y0, y1, silver, outside }. Door leaves are planes of their own (mover = its number), used only while the door rests.
 import * as THREE from 'three';
-import { U } from './shared.js';
+import { U, PANES } from './shared.js';
 
-export const PANES = 4;
 const P = [], E = new THREE.Matrix4(), v4 = (...a) => new THREE.Vector4(...a);
-const LEAST = .0012, ramp = t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };   // below LEAST nobody sees the image
+const LEAST = .0012, MORE = 2.5, YOUNG = 8, CAP = [238, 1.14e6], BACK = [8, 8e4], GUESS = [20, 9e4], SLIM = .045, ramp = t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };   // below LEAST nobody sees the image; limits of a picture: 250 commands, 1.2 million triangles; SLIM: edges of glass (12 mm), jars and cups are no panes
 const reflectance = c => .08 + .92 * (1 - c) ** 5;
 
 export function panePlanes(meshes) {
   const lines = [], A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(), N = new THREE.Vector3();
   for (const m of meshes) {
-    const { position, rm, slot } = m.geometry.attributes, index = m.geometry.index; if (!rm) continue; const moves = !!m.userData.c.movers;
+    const { position, rm, slot } = m.geometry.attributes, index = m.geometry.index;
     for (let i = 0; i < index.count; i += 3) {
       const [a, b, c] = [0, 1, 2].map(k => index.getX(i + k)); A.fromBufferAttribute(position, a).applyMatrix4(m.matrixWorld); B.fromBufferAttribute(position, b).applyMatrix4(m.matrixWorld); C.fromBufferAttribute(position, c).applyMatrix4(m.matrixWorld);
-      N.crossVectors(B.clone().sub(A), C.clone().sub(A)); if (N.length() < 1e-5) continue; N.normalize(); if (Math.abs(N.y) > .02) continue; if (N.x < -.7 || (N.x < .7 && N.z < 0)) N.negate();
-      const d = N.x * A.x + N.z * A.z, mover = moves ? Math.floor(slot.getX(a) / 64 + 1e-3) - 1 : -1, code = Math.round(rm.getX(a) * (rm.normalized ? 255 : 1)); let g = lines.find(l => l.n[0] * N.x + l.n[1] * N.z > .9995 && Math.abs(l.d - d) < .03 && l.silver === (code === 3) && l.mover === mover); if (!g) lines.push(g = { n: [N.x, N.z], d, silver: code === 3, mover, parts: [] });
+      N.crossVectors(B.clone().sub(A), C.clone().sub(A)); if (N.length() < .02 || N.length() < SLIM * Math.max(A.distanceTo(B), B.distanceTo(C), C.distanceTo(A))) continue; N.normalize(); if (Math.abs(N.y) > .02) continue; if (N.x < -.7 || (N.x < .7 && N.z < 0)) N.negate();
+      const d = N.x * A.x + N.z * A.z, mover = Math.floor(slot.getX(a) / 64 + 1e-3) - 1, code = Math.round(rm.getX(a) * (rm.normalized ? 255 : 1)); let g = lines.find(l => l.n[0] * N.x + l.n[1] * N.z > .9995 && Math.abs(l.d - d) < .03 && l.silver === (code === 3) && l.mover === mover); if (!g) lines.push(g = { n: [N.x, N.z], d, silver: code === 3, mover, parts: [] });
       const s = [A, B, C].map(p => p.z * g.n[0] - p.x * g.n[1]), y = [A.y, B.y, C.y]; g.parts.push([Math.min(...s), Math.max(...s), Math.min(...y), Math.max(...y), code]);
     }
   }
@@ -32,7 +31,7 @@ export function panePlanes(meshes) {
 export class PaneMirrors {
   constructor(planes, layer, coarse = layer) { // coarse: layer with the simple copy of the office, enough for the faint image in clear glass
     this.planes = planes; this.layer = layer; this.coarse = coarse; this.camera = new THREE.PerspectiveCamera(); this.camera.matrixAutoUpdate = this.camera.matrixWorldAutoUpdate = false; this.camera.layers.set(layer); this.size = new THREE.Vector2();
-    this.slots = Array.from({ length: PANES }, (_, i) => ({ i, plane: null, want: false, drawn: false, weight: 0, side: 1, target: null })); this.dark = 0;   // dark: 0 day .. 1 night, windows mirror only at night
+    this.slots = Array.from({ length: PANES }, (_, i) => ({ i, plane: null, own: 0, hold: 0, out: false, cost: GUESS, drawn: false, weight: 0, side: 1, target: null })); this.dark = 0; this.turn = 0; this.limits = { cap: CAP, back: BACK, guess: GUESS, more: MORE };   // dark: 0 day .. 1 night, windows mirror only at night
   }
   #at(p, s, y) { return new THREE.Vector3(p.n[0] * p.d - p.n[1] * s, y, p.n[1] * p.d + p.n[0] * s); }
   /** Door leaf number i stands at this matrix, at rest or still moving */
@@ -54,16 +53,25 @@ export class PaneMirrors {
     }
     return found.sort((a, b) => b[1].silver - a[1].silver || b[0] - a[0]);
   }
-  /** Which panes get a picture, and how strongly it shows. The strength follows from the place of the eye alone: it is nothing where a pane enters or leaves the list, so no image jumps in or out.
-   * A slot keeps its plane until its picture has faded. Gives true while a strength is still on its way. */
-  aim(camera, vis, dt, most = PANES, room = 9) { // room: how many images the picture leaves room for, with fractions, so that one fades before it has to go
-    const list = this.choose(camera, vis), low = Math.max(LEAST, list[most]?.[0] || 0), goal = new Map(list.slice(0, most).map(([sum, p], i) => [p, p.silver ? 1 : ramp((sum / low - 1) / 1.2) * ramp((room - i - 1) / .5)])), step = dt * (room < this.slots.filter(s => s.weight > 0).length ? 5 : 1.6); let moving = false;
-    for (const s of this.slots) s.want = goal.has(s.plane);
-    for (const p of goal.keys()) if (!this.slots.some(s => s.plane === p)) { const s = this.slots.slice(0, most).find(s => !s.want && (s.weight <= 0 || dt > 1)); if (s) Object.assign(s, { plane: p, want: true, drawn: false, weight: 0 }); }
-    for (const s of this.slots) { const to = s.want ? goal.get(s.plane) : 0, was = s.weight; s.weight = s.plane?.silver ? to : was + Math.min(step, Math.max(-step, to - was)); if (Math.abs(to - s.weight) > .002) moving = true; this.#tell(s); }
+  /** Which panes get a picture of their own, and how strongly it shows: own x hold. `own` follows from the size of the pane in the view alone and is nothing where a pane enters or leaves the list. `hold` is 1 from the
+   * first sight on; only a lack of room moves it, slowly. Room: one place for each image, and the limits of a picture (spent: commands and triangles of the view itself, without the images). What has the least light goes
+   * first; who waits comes only when there is clear room (BACK) or in place of one that is much smaller (MORE), so that nothing goes to and fro. Gives true while a strength is on its way. */
+  aim(camera, vis, dt, most = PANES, spent = null) {
+    const list = this.choose(camera, vis), L = this.limits, T = ++this.turn, slots = this.slots.slice(0, most), light = new Map(list.map(([sum, p]) => [p, p.silver ? sum * 50 : sum])), own = p => p.silver ? 1 : ramp((light.get(p) / LEAST - 1) / 2);
+    for (const p of light.keys()) { if (p.seen !== T - 1) p.since = T; p.seen = T; } for (const p of this.planes) if (!p.rests) p.seen = T;   // a moving door leaf is in view all the time: its image fades
+    const free = s => { Object.assign(s, { plane: null, hold: 0, out: false, own: 0 }); return true; }, go = s => { s.out = true; return (dt > 1 || s.own * s.hold * (light.get(s.plane) || 0) <= LEAST * 2) && free(s); };   // at once where nobody can see it
+    for (const s of slots) if (s.plane) { const p = s.plane; if (light.has(p)) s.own = own(p); else if (p.rests || !s.hold) { free(s); continue; } else s.out = true; if (s.out && !s.hold) free(s); }
+    const room = (cost, gone, back) => !spent || [0, 1].every(k => slots.reduce((n, s) => n + (s.plane && !gone.includes(s) ? s.cost[k] : 0), spent[k] + cost[k]) <= L.cap[k] - back * L.back[k]), stay = () => slots.filter(s => s.plane && !s.out).sort((a, b) => light.get(a.plane) - light.get(b.plane));
+    for (let l = stay(); l.length && !room([0, 0], slots.filter(s => s.out), 0); l = stay()) go(l[0]);
+    for (const p of light.keys()) {
+      if (own(p) < .02 || slots.some(s => s.plane === p)) continue; const cost = p.cost || L.guess, small = stay().filter(s => light.get(s.plane) * L.more < light.get(p)), gone = slots.filter(s => s.out), fits = () => slots.some(s => !s.plane || gone.includes(s)) && room(cost, gone, 1);
+      const put = []; while (!fits() && small.length) { const s = small.shift(); gone.push(s); put.push(s); } if (!fits()) continue; put.forEach(go);
+      const s = slots.find(s => !s.plane); if (s && room(cost, [], 1)) Object.assign(s, { plane: p, own: own(p), out: false, cost, hold: dt > 1 || T - p.since <= YOUNG || own(p) * light.get(p) <= LEAST * 2 ? 1 : 0 });
+    }
+    let moving = false; for (const s of this.slots) { const to = s.plane && !s.out ? 1 : 0; if (s.plane) s.hold = Math.min(1, Math.max(0, s.hold + (s.out ? -3 : .8) * dt)); if (s.plane && s.hold !== to) moving = true; s.weight = s.plane ? s.own * s.hold : 0; this.#tell(s); }
     return moving;
   }
-  off() { for (const s of this.slots) { s.weight = 0; s.want = s.drawn = false; this.#tell(s); } }
+  off() { for (const s of this.slots) { Object.assign(s, { plane: null, hold: 0, out: false, own: 0, weight: 0, drawn: false }); this.#tell(s); } }
   #tell(s) { const q = U.uPanePlane.value[s.i]; if (s.plane) q.set(s.plane.n[0], s.plane.n[1], s.plane.d, s.weight); else q.w = 0; }
   /** see(camera, side): the engine shows what stands on the visitor's side and can be seen from behind the glass */
   draw(s, renderer, scene, camera, scale, see) {

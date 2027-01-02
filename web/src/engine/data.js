@@ -43,6 +43,16 @@ export function joined(parts) {
   g.setIndex(new THREE.BufferAttribute(index, 1)); return { geometry: g, first };
 }
 
+/** Sorts the triangles of a piece into fields of `cell` metres, so that only the fields in view are drawn. from, count = its part of the index. Gives [{ range, rect }]; rect = the room in the plan that the triangles of a field take up. */
+export function fields(g, from, count, at, step, cell) {
+  const P = g.attributes.position, I = g.index.array, by = new Map();
+  for (let i = from; i < from + count; i += 3) {
+    let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (let k = 0; k < 3; k++) { const x = P.getX(I[i + k]) * step + at[0], z = P.getZ(I[i + k]) * step + at[2]; if (x < a) a = x; if (x > c) c = x; if (z < b) b = z; if (z > d) d = z; }
+    const key = Math.floor((a + c) / 2 / cell) * 1e3 + Math.floor((b + d) / 2 / cell); let f = by.get(key); if (!f) by.set(key, f = { list: [], rect: [1e9, 1e9, -1e9, -1e9] }); f.list.push(I[i], I[i + 1], I[i + 2]); const r = f.rect; if (a < r[0]) r[0] = a; if (b < r[1]) r[1] = b; if (c > r[2]) r[2] = c; if (d > r[3]) r[3] = d;
+  }
+  let o = from; return [...by.values()].map(({ list, rect }) => { I.set(list, o); o += list.length; return { range: [o - list.length, list.length], rect }; });
+}
+
 const TYPES = { avif: 'image/avif', webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg' };
 export async function picture(url, { srgb = false, half = false, repeat = true, anisotropy = 8 } = {}) {
   const r = await fetch(url); if (!r.ok) throw new Error(`${url}: ${r.status}`); const buf = await r.arrayBuffer(), o = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }, blob = new Blob([buf], { type: TYPES[url.split('.').pop()] });

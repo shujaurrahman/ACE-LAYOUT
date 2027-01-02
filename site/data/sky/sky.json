@@ -1,32 +1,29 @@
 {
  "day": {
-  "file": "sky/day.exr",
-  "small": "sky/day_small.exr",
-  "mean": 5.331634031623766,
-  "band": [
-   0.211181640625,
-   0.5
-  ],
-  "bytes": 5750278
+  "scale": 1.0,
+  "file": "sky/day.avif",
+  "small": "sky/day_small.avif",
+  "bytes": [
+   2180633,
+   522807
+  ]
  },
  "sunset": {
-  "file": "sky/sunset.exr",
-  "small": "sky/sunset_small.exr",
-  "mean": 1.4632098191907037,
-  "band": [
-   0.2109375,
-   0.5
-  ],
-  "bytes": 1274035
+  "scale": 0.8,
+  "file": "sky/sunset.avif",
+  "small": "sky/sunset_small.avif",
+  "bytes": [
+   1303734,
+   488784
+  ]
  },
  "night": {
-  "file": "sky/night.exr",
-  "small": "sky/night_small.exr",
-  "mean": 2.453177512702623,
-  "band": [
-   0.2109375,
-   0.5
-  ],
-  "bytes": 1295455
+  "scale": 0.25,
+  "file": "sky/night.avif",
+  "small": "sky/night_small.avif",
+  "bytes": [
+   995113,
+   369246
+  ]
  }
 }

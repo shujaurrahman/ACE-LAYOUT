@@ -1,0 +1,24 @@
+// Do the light copies of the chairs look like the chair itself?   node web/tests/seats.test.mjs [OUT.json] [--only=NAME,…] [--turns=6] [--shots=FOLDER] [--time=day] [--quality=desktop] [--eval=JS] [--url=]
+// Every model stands alone in the picture, seen from the distance at which its shape changes, from all sides, once in each of the two shapes. Compared are fields of 8 x 8 pixels as they are on a screen 1280 pixels wide.
+import { chromium } from 'playwright'; import { mkdirSync, writeFileSync } from 'node:fs';
+const o = Object.fromEntries(process.argv.slice(2).filter(a => a.startsWith('--')).map(a => { const i = a.indexOf('='); return i < 0 ? [a.slice(2), '1'] : [a.slice(2, i), a.slice(i + 1)]; })), out = process.argv.slice(2).find(a => !a.startsWith('--'));
+const browser = await chromium.launch({ headless: false, args: ['--hide-scrollbars', '--disable-infobars'] }), page = await browser.newPage({ viewport: { width: 640, height: 640 }, deviceScaleFactor: 1 }); let bad = 0; page.on('pageerror', e => { bad++; console.log('page error: ' + e.message.slice(0, 300)); });
+await page.goto(`${o.url || 'http://localhost:8090/'}?opening=off&quality=${o.quality || 'desktop'}${o.time ? '&time=' + o.time : ''}`); await page.waitForFunction(() => window.app?.office?.ready, null, { timeout: 90000 }); await page.addStyleTag({ content: 'body *:not(#view) { visibility: hidden !important }' }); if (o.eval) await page.evaluate(o.eval);
+await page.evaluate(() => {
+  const f = app.office, R = f.renderer, g = R.getContext(), c = f.camera; app.pilot.update = () => {}; app.ui.frame = () => {}; f.pace = null; const loop = f.render.bind(f); f.render = () => {}; f.images.aim = () => false; f.panes?.aim && (f.panes.aim = () => false);
+  const one = () => { f.cut = true; if (f.steady) f.steady.n = 0; loop(1 / 60); const W = g.drawingBufferWidth, H = g.drawingBufferHeight, b = new Uint8Array(W * H * 4); g.bindFramebuffer(g.FRAMEBUFFER, null); g.readPixels(0, 0, W, H, g.RGBA, g.UNSIGNED_BYTE, b); return { b, W, H }; };
+  window.names = () => f.chairs.map(k => k.name);
+  window.pair = (name, turn, turns, D, a, b, pics) => { // a, b: nearness that gives the finer and the coarser shape
+    const k = f.chairs.find(k => k.name === name), s = k.list[Math.floor(k.list.length / 2)], w = .75, h = k.list[0].tall || .55, an = turn / turns * 2 * Math.PI, old = f.Q.near;
+    f.vis.sees = r => r === s.rects[0]; f.setVisitor(s.x, s.z); f.ease = 0; c.position.set(s.x + D * Math.cos(an), 1.6, s.z + D * Math.sin(an)); c.lookAt(s.x, h, s.z); f.fovAcross(2 * Math.atan(w / D) * 180 / Math.PI);
+    f.Q.near = a; one(); const A = one(), ua = pics && R.domElement.toDataURL('image/png'); f.Q.near = b; one(); const B = one(), ub = pics && R.domElement.toDataURL('image/png'); f.Q.near = old;
+    const px = 2 * w / A.W, T = Math.max(1, Math.round(8 * 2 * D * Math.tan(42 * Math.PI / 180) / 1280 / px)), n = Math.floor(A.W / T), q = new Float32Array(n * n), m = [0, 0, 0]; let on = 0, size = 0;
+    for (let y = 0; y < n * T; y++) for (let x = 0; x < n * T; x++) { const i = (y * A.W + x) * 4, d = [0, 1, 2].map(j => B.b[i + j] - A.b[i + j]); q[Math.floor(y / T) * n + Math.floor(x / T)] += (.3 * d[0] + .59 * d[1] + .11 * d[2]) / T / T; if (d[0] || d[1] || d[2]) { on++; d.forEach((v, j) => m[j] += v); size += Math.abs(.3 * d[0] + .59 * d[1] + .11 * d[2]); } }
+    let most = 0, over = 0; q.forEach(v => { most = Math.max(most, Math.abs(v)); if (Math.abs(v) > 3) over++; }); return { most, over, mean: m.map(v => v / Math.max(on, 1)), size: size / Math.max(on, 1), on, ua, ub };
+  };
+});
+const only = o.only?.split(','), names = (await page.evaluate(() => names())).filter(n => !only || only.some(t => n.includes(t))), turns = +(o.turns || 6), res = {};
+for (const n of names) for (const [step, D, a, b] of [['near', 6.75, 99, 6.75 / 7], ['far', 15, 15 / 7, 15 / 12]]) { const all = []; for (let t = 0; t < turns; t++) { const r = await page.evaluate(x => pair(...x), [n, t + .5, turns, D, a, b, !!o.shots]); if (o.shots) { mkdirSync(o.shots, { recursive: true }); for (const k of ['ua', 'ub']) writeFileSync(`${o.shots}/${n}_${step}_${t}_${k}.png`, Buffer.from(r[k].split(',')[1], 'base64')); } delete r.ua; delete r.ub; all.push(r); }
+  const mean = k => all.reduce((s, r) => s + r[k], 0) / all.length, m = [0, 1, 2].map(j => all.reduce((s, r) => s + r.mean[j], 0) / all.length); (res[n] ||= {})[step] = { most: Math.max(...all.map(r => r.most)), over: mean('over'), size: mean('size'), mean: m, turns: all.map(r => +r.most.toFixed(1)) };
+  console.log(`${n.padEnd(22)} ${step.padEnd(4)} most ${Math.max(...all.map(r => r.most)).toFixed(1).padStart(5)}  fields above 3: ${mean('over').toFixed(1).padStart(5)}  points ${mean('size').toFixed(1).padStart(5)}  colour ${m.map(v => v.toFixed(1)).join(' / ')}`); }
+if (out) writeFileSync(out, JSON.stringify(res, null, 1)); await browser.close(); if (bad) process.exitCode = 1;

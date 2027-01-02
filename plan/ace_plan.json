@@ -4431,6 +4431,11 @@
   ],
   "solid_walls_without_windows": "west wall, toilets, lift core",
   "booth_direction": "open towards the collab area (south), high back towards the desks",
+  "outside": {
+   "read_me": "Nothing about the surroundings is known. Height of this floor above the street, height of the building (for its shadow) and the street with trees are assumed; the town behind is a photograph of another place.",
+   "floor_above_street_mm": 8000,
+   "building_height_mm": 14000
+  },
   "site_for_sun": "Gurugram, India: latitude 28.46 N, longitude 77.03 E"
  },
  "check_with_client": [

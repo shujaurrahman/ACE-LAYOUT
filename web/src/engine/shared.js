@@ -77,10 +77,17 @@ vec3 skyLook(vec3 p, vec3 d, float lod) {   // what one sees from p in direction
   if (uSkyMix > .001) { n = textureLod(uSkyB, u, lod); b = lightOf(mix(textureLod(uSkyB, v, lod).rgb, n.rgb, n.a), uSkyGain.y); } return both(a, b) / uExposure;
 }
 `;
-/** The two surfaces of the world outside. They are drawn last of all solid things; a slanted near plane (mirror images) must not push them behind the far plane. */
+/** The two surfaces of the world outside. They are drawn last of all solid things. */
 export const BEYOND_V = /* glsl */`
 uniform vec4 uPaper; varying vec3 vP, vO;
-void main() { vP = position; vO = -(viewMatrix[3].xyz * mat3(viewMatrix)); gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); gl_Position.z = uPaper.a > .999 ? gl_Position.w * .9999999 : min(gl_Position.z, gl_Position.w * .9999999); }`;   // seen from above it is plain paper behind everything: with the slanted near plane its own depth would come before the floor
+void main() { vP = position; vO = -(viewMatrix[3].xyz * mat3(viewMatrix)); gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); 
+  bool slanted = abs(projectionMatrix[0][2]) + abs(projectionMatrix[1][2]) > 1e-6;   // mirror images and the view from above: one fixed depth, the same at every corner, behind everything. A limit at the corners alone bends the surface, and sky or trees come to lie before ceiling and walls
+  #ifdef NEAR
+    const float BEHIND = .999998;
+  #else
+    const float BEHIND = .9999996;
+  #endif
+  gl_Position.z = slanted || uPaper.a > .999 ? gl_Position.w * BEHIND : min(gl_Position.z, gl_Position.w * .9999999); }`;
 export const BEYOND_F = /* glsl */`
 varying vec3 vP, vO;
 void main() {

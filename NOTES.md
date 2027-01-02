@@ -6,7 +6,7 @@ Newest at the bottom of each section. Facts about the drawing are in `plan/ace_p
 
 - The brief says MacBook Air M1. This Mac is an Apple M5 (10 CPU and 8 GPU cores, 16 GB). The limits of section 7 (250 draw calls, 1.2 million triangles, 80 MB) stay as they are.
 - Blender 5.3.1, Node 26.15.1, ffmpeg 9.1 and Open Image Denoise come from Homebrew. An older Node is first in the normal PATH, so start with `export PATH=/opt/homebrew/bin:$PATH`.
-- The Desktop folder is synced to the owner's own iCloud Drive by macOS, and the disk is 96 % full, so "Optimise Mac Storage" takes files away while we work (`find DIR -type f -flags +dataless` shows them; scripts then stop with `TimeoutError: [Errno 60]`). Generated folders are therefore named `NAME.nosync` with a link `NAME` beside them: done for `build` and `web/data`. Nothing of the owner's was moved.
+- **iCloud:** since 2 January 2027 the whole project folder is out of the iCloud sync, as the owner asked (Apple's property "excluded from sync" on the folder; the path did not change). Before that, with a nearly full disk, macOS turned files into placeholders while we worked (`find DIR -type f -flags +dataless` shows them) and Blender waited minutes for its textures. Placeholders must be loaded before a folder is taken out, or their content is lost. The links `build` and `web/data` to folders named `NAME.nosync` stay as they are. There is no copy in the cloud any more.
 - Every Blender script that renders uses `tools/metal_gpu.py`. It switches Metal on, prints the device and stops if there is none.
 - Measured on the white model: still 960 x 540 with 64 samples 3.2 s (16.6 s the first time), bake 2048 x 2048 with 64 samples 13.4 s. The real scene is slower and is timed again before the final bake.
 
@@ -193,4 +193,6 @@ Tests: `calm` (standing, starting, stopping), `change` (time of day), `doors`, `
 - *Sky through joints:* walls and columns have a dark core, so a joint of a millimetre shows dark and never the sky.
 - *Shut doors* hide what is behind them where the leaf stands, not over the whole depth of the opening (floor in the reveal was missing).
 - A graphics clock in Chrome (`EXT_disjoint_timer_query_webgl2`) is misleading here unless the load is constant. Time per picture is measured with a constant load.
+- **Blender, view outside:** the axes of Blender run against the plan (y = minus y). `tools/outside_blend.py` had its middle on the wrong side, so the trees stood 24 m off and were missing in the south rooms. Put right before the last stills.
+- **White patches on the floor, trees in the glass of inner doors (version 6 only, found by the critic of round 9):** the world outside is drawn as large surfaces. In mirror images, whose near plane is slanted, their depth was limited at the corners only, so between the corners they came to lie before ceiling and walls. They now have one fixed depth behind everything (`web/src/engine/shared.js`, BEYOND_V), and the floor mirror counts them as far away (`mirror.js`).
 New tests: `moves` (opening, view from above, jump to a room, turning, tour), `missing` (pictures with something left out), `seats`, `shapes`, `pace`.

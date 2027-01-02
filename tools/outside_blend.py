@@ -6,7 +6,7 @@ import math, os, sys
 import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); AT = ROOT + "/build/outside/"
-MIDDLE, WALL, GROUND, FAR, TOP, PX = (8.7, 12.0, 1.6), (26.4, 29.7), -8.0, 95., 150., 8192 / 360   # as OUTSIDE in shared.js, in the axes of the plan; PX = rows per degree
+MIDDLE, WALL, GROUND, FAR, TOP, PX = (8.7, -12.0, 1.6), (26.4, 29.7), -8.0, 95., 150., 8192 / 360   # as OUTSIDE in shared.js, in Blender's axes (y = minus the y of the plan); PX = rows per degree
 FILES = [f"{s}_{k}.exr" for s in ("day", "sunset", "night") for k in ("far", "near")]
 
 

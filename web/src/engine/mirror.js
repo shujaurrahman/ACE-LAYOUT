@@ -22,7 +22,7 @@ export class FloorMirror {
 				void main(){ ivec2 i = ivec2( gl_FragCoord.xy ); vec2 size = vec2( textureSize( d, 0 ) ); vec4 g = inv * vec4( gl_FragCoord.xy / size * 2. - 1., - 1., 1. ); vec3 v = g.xyz / g.w - eye; float l = length( v.xz ), s = wall( v.xz );
 					if ( l * s > 1. && dot( v, ahead ) > 0. ) { float w = 1. / s; w -= 1.5 * w * w / ( f * ( h - eye.y ) ); vec4 q = to * vec4( eye.x + v.x / l * w, h, eye.z + v.z / l * w, 1. ); i = clamp( ivec2( q.xy / q.w * size ), ivec2( 0 ), ivec2( size ) - 1 ); } // behind the foot of a wall: the blur must not fetch what lies there, so the picture at the foot goes on
 					float z = texelFetch( d, i, 0 ).r; vec4 p = inv * vec4( ( vec2( i ) + .5 ) / size * 2. - 1., z * 2. - 1., 1. );
-					o = vec4( min( texelFetch( c, i, 0 ).rgb, vec3( 200. ) ), z < 1. ? clamp( p.y / p.w - h, 0., 20. ) : 20. ); }` } ) ); // nothing there = far away
+					o = vec4( min( texelFetch( c, i, 0 ).rgb, vec3( 200. ) ), z < .999998 ? clamp( p.y / p.w - h, 0., 20. ) : 20. ); }` } ) ); // nothing there, or the world outside (shared.js BEHIND) = far away
 		this._quad.frustumCulled = false; this._scene = new THREE.Scene(); this._scene.add( this._quad ); this._cam = new THREE.Camera();
 	}
 	// floors: array of Box3 in world space. Without one of them in view nothing is drawn and the material falls back to the probe.

@@ -100,7 +100,8 @@ export class Interface {
   // A little longer than the fade itself: the browser starts it one or two pictures late, and the change must not be seen.
   async jump(change) {
     this.wish = change; if (this.jumping) return; this.jumping = true; const out = calm.matches ? 90 : 250;
-    this.veil(true, out); await wait(out + 50); while (this.wish) { const f = this.wish; this.wish = null; f(); await twoFrames(); }
+    this.veil(true, out); await wait(out + 50); for (const end = performance.now() + 400; +getComputedStyle(this.veilEl).opacity < .995 && performance.now() < end;) await wait(16);      // a busy computer fades later
+    while (this.wish) { const f = this.wish; this.wish = null; f(); await twoFrames(); }
     this.veil(false, 450); this.jumping = false;
   }
   /** To a room or an open area. Some areas are seen from the passage beside them: their name stays until the visitor walks on. */

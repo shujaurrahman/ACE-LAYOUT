@@ -37,3 +37,6 @@ What gave it away most often, and what is done about it:
 | 6 | 0.50 % | 18.15 % | 6.83 | 8.23 | 11 of 12 | own cut of veneer for every board and rib, calmer grain, lighter booths, calmer wall screen, sharper view, faint window reflections (state of the hand-over) |
 | 7 | 0.50 % | 18.15 % | 6.46 | 7.86 | 11 of 12 | woven mix in cloth and felt, calmer desk polish and window reflections, lifted blacks, brighter view outside, own cut for the brand wall's slabs |
 | 8 | 0.50 % | 27.07 % | 5.86 | 8.03 | 11 of 12 | whiter walls, smooth ceiling paint, satin film on the glass, duller leaves, visible weave on the chair mesh, lifted blacks |
+| 9 | 0.50 % | 23.47 % | 6.11 | 7.98 | 11 of 12 | real view outside in three times of day, repaired material pictures, exposure by place, steady picture |
+
+Round 9 judged version 6 before the repair of the floor reflection (version 6.1); it was not repeated. Its critic reported that it was not fully blind: project notes and commit titles loaded into its session, and the lettering in two pictures, name the ACE office.
